@@ -1,0 +1,155 @@
+\section{Separate limits from target and reference copies}
+\label{app:split}
+
+We prove the rates in Section~\ref{sec:joint-risk}. Write
+$\vartheta=(J,k)$ and let $x$ denote the six complex initial
+coherences as in Appendix~\ref{app:floor}. Constants below are
+uniform over the stated parameter rectangle. The target designs
+are fixed, with $h=0.5$ for delayed readout. Each target cell
+receives a fixed positive fraction of $N$ copies. The $R$ reference
+copies use either the single cell of Section~\ref{sec:profile}
+or both cells with fixed positive fractions and fixed $\tau>0$.
+The risk is minimized over estimators of these records, with a
+supremum over $\vartheta$ and states with $\|x\|_*\ge\nu$.
+
+\subsection{Propagation of sampling errors}
+
+For fixed $\tau$ the physical values of $y$ in
+Eq.~\eqref{eq:refmoments} have a strictly positive lower bound.
+Clipping to that global range before using Eq.~\eqref{eq:profile}
+does not change its result. The logarithm on this range is
+Lipschitz. So are the clipped profile and its inverse in the two
+observed moments, by the uniform secant bound and $G-\theta>0$.
+Both sample moments average bounded variables. Consequently
+\[
+ \mathbb E\|\widehat\vartheta-\vartheta\|
+ \le C R^{-1/2}.
+\]
+The constant may be large at short delays. In particular,
+$\partial_k y=\gamma\tau(G-\theta)y$ tends to zero as
+$\tau\downarrow0$.
+
+At fixed $x$, the normalized curve in Eq.~\eqref{eq:decay} is
+uniformly Lipschitz in $\vartheta$ on the bounded time interval
+containing all crossings. This follows by bounding the change of
+each exponential and using the reverse triangle inequality.
+The contraction argument of Eq.~\eqref{eq:stability} then bounds
+the change of the root by a constant times the parameter error.
+For a reconstructed vector $\widehat x$ this gives
+\begin{equation}
+ \begin{aligned}
+ \abs{\widehat T-T}
+ &\le C\bigg(\|\widehat\vartheta-\vartheta\|
+       +\frac{\|\widehat x-x\|_*}{\|x\|_*}\bigg).
+ \end{aligned}
+ \label{eq:joint-stability}
+\end{equation}
+Use a midpoint if $\widehat x=0$. All possible estimates so
+constructed remain bounded.
+
+With seven or nine static cells the linear map recovering $x$
+is independent of $\vartheta$. Its expected reconstruction error
+is $O(N^{-1/2})$. With the original five cells the inverse in
+Eq.~\eqref{eq:rotation} has bounded coefficients and derivatives,
+since $\sin(\Delta h)>0.67$. Subtracting the estimated
+$E_1 M_z$ from a delayed marginal can introduce an error even at
+$x=0$. The resulting bound is $O(N^{-1/2}+R^{-1/2})$.
+
+\subsection{One change of axis}
+
+Let $W=(U+Z)/\sqrt2$. Replace the delayed $UV$ cell by $WV$,
+retaining $YZ$ at the same time. Treat $M_z(0)$ and $M_z(h)$
+as separate unknowns. The delayed $Y$ marginal of spin one
+and $V$ marginal of spin two, together with the known transverse
+part of $M(h)$, give $D_y(h)$ and $D_v(h)$. They determine
+both transverse components of $D(h)$. The delayed first-spin
+$W$ marginal then gives
+\[
+ m_{1z}(h)=\sqrt2\,m_{1w}(h)-m_{1u}(h) .
+\]
+The second-spin $Z$ marginal is observed directly. Their
+difference gives $2D_z(h)$ without propagating $M_z(0)$.
+Recover $A$, $A(h)$ and the three initial $Q_{ij}$ as before.
+They determine $C_{zv}(h)$, hence
+\[
+ C_{uv}(h)=\sqrt2\,C_{wv}(h)-C_{zv}(h) .
+\]
+This completes the recovery of $C_{xx}-C_{yy}$.
+
+Every axis pair here is orthogonal and has at least one transverse
+axis. The scalar and axial diagonal components make zero contribution
+to these correlations. In the stacked moment vector only two
+fixed columns carry population information, one for each $M_z$.
+The reconstruction just given annihilates both for every trial
+$\vartheta$. Thus for exact target probabilities the effect of
+using a wrong generator on the recovered $x$ is bounded by
+$C\|\widehat\vartheta-\vartheta\|\,\|x\|_*$. With sampling noise,
+\[
+ \mathbb E\|\widehat x-x\|_*
+ \le C(N^{-1/2}+\|x\|_* R^{-1/2}).
+\]
+Equation~\eqref{eq:joint-stability} proves all the upper bounds.
+
+\subsection{Matching lower bounds}
+
+At fixed $\vartheta$ the two states of
+Eq.~\eqref{eq:two-point} have identical reference laws.
+The lower bound from Appendix~\ref{app:floor} applies with $N$
+in place of $B$.
+
+For the calibration term fix $J=\pi/4$ and take $k_0=1/2$ and
+$k_1=k_0+\delta$. For either reference design the one-copy
+affinity between the two laws is $1-O(\delta^2)$. Indeed each
+outcome probability is smooth and nonnegative near the interior
+point $k_0$. If it vanishes there its first derivative also
+vanishes, so the change in its square root is still $O(\delta)$.
+Multiplying affinities bounds the total variation of all reference
+outcomes by $C\sqrt R\,\delta$.
+
+With $f(k)=\lambda_2(J,k)$, take the same target $I/4$ with $z=\ii\nu/2$ and its conjugate
+added. This is physical for $\nu\le1/2$. The delayed $UV$,
+$WV$ and $YZ$ cells are insensitive to the imaginary part of $z$.
+The isotropic population change also drops out of all three.
+Thus the target laws in every design under consideration are
+identical for the two generators. Their times $1/f(k_j)$ differ
+by at least $c_1\delta$ with $c_1>0$. Taking
+$\delta=c_0/\sqrt R$ with a sufficiently small fixed $c_0>0$
+makes total variation at most $1/2$. The common-mass argument
+gives the $R^{-1/2}$ lower bound.
+
+\paragraph{A stronger ambiguity of the original five cells.}
+For the same $J,k_0,k_1$, write $E_j(k)$ for the decay factors
+at $h=0.5$, so $\Delta h=\pi/2$. Put $\mu=1/4$ and
+\[
+ b_0=0,\qquad
+ b_1=\mu\,\frac{E_1(k_1)-E_1(k_0)}{E_s(k_1)} .
+\]
+Use the populations $(1/8,1/2,1/8,1/4)$ in energy order, and
+in case $j$ set only
+\[
+ \rho_{S0}=-\ii b_j/2,\qquad z=\ii(\nu-b_j)/2
+\]
+and their conjugates. Since $\partial_k\lambda_1<0$,
+$b_1$ is bounded above and below by positive multiples of
+$\delta$ for small $\delta$. Choose
+$\delta=c_0\min\{\nu,R^{-1/2}\}$ so $0<b_1\le\nu/2$.
+The two $2\times2$ blocks are positive and $C_E(0)=\nu$ in
+both states.
+
+Initially $M_z=\mu$, $D=0$, $A_z=-b_j$ and
+$Q_{xy}=-(\nu-b_j)$, so $C_{xy}=-\nu$. The other two initial
+correlations vanish. At $h$, $A_z(h)=0$ and the delayed
+correlations and transverse marginals vanish. The sole observed
+longitudinal mean is
+\[
+ m_{2z}(h)=E_1(k_j)\mu-E_s(k_j)b_j=E_1(k_0)\mu .
+\]
+All five target laws coincide. The first time is $1/f(k_0)$.
+The second is a two-mode crossing at $k_1$ with slow fraction
+$b_1/\nu$. Since $f(k_1)<f(k_0)$, Eq.~\eqref{eq:deriv-lower}
+bounds the increase from below by a positive constant times
+$b_1/\nu$. Total variation is still at most $1/2$. This gives
+a lower bound of order $\min\{1,1/(\nu\sqrt R)\}$.
+Combining each calibration bound with the target bound by their
+maximum proves the stated orders. The tilted cell distinguishes
+these two cases by also revealing $m_{1z}(h)$.

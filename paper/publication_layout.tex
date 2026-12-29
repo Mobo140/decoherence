@@ -1,0 +1,16 @@
+% Shared manuscript layout: natural text spacing and compact float-only pages.
+\usepackage{multicol}
+\raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt plus 2pt minus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{18pt plus 2pt minus 2pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
+
+% Switching mode flushes both float queues; multicol balances references.
+\newenvironment{publicationreferences}
+  {\onecolumn\clearpage\begin{multicols}{2}\raggedbottom}
+  {\end{multicols}}

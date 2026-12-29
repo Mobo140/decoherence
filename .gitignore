@@ -46,10 +46,6 @@ runs/
 wandb/
 experiments/logs_*.txt
 
-# Smoke (--fast) outputs of the experiment scripts and their provenance;
-# the provenance of full runs is kept next to the CSV it describes.
-experiments/results/*_fast*.csv
-experiments/results/*_fast*.csv.provenance.json
 
 # LaTeX build (sources + PDF живут в paper/paper_1 и paper/paper_2)
 *.aux
@@ -70,10 +66,39 @@ paper/paper_1/main.pdf
 paper/paper_2/main.pdf
 paper/description_ru.pdf
 
-# Побочные файлы latexmk
-*.aux
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-*.out
-*.toc
+# Local runs, exports, checkpoints and credentials
+/experiments/results/
+/output/
+/notebooks/figs/
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.joblib
+*.h5
+.env
+.env.*
+!.env.example
+!scripts/golden_cache/best_1qubit.pt
+!scripts/golden_cache/best_2qubit.pt
+
+# Keep protocols and small reference inputs. Run logs and working notes stay local.
+/notes/*
+!/notes/*protocol*.md
+!/notes/architecture.md
+!/notes/code_guidelines.md
+!/notes/constructor_design.md
+!/notes/physics_notation_ru.md
+!/notes/retired_publication_sources_20261213.json
+!/notes/publication_numerical_audit_20261213.json
+!/notes/research_20261215/
+/notes/research_20261215/*
+!/notes/research_20261215/*PROTOCOL.md
+!/notes/research_20261215/bath_sources/
+!/notes/research_20261215/budget_text.json
+!/notes/research_20261215/ru_publication_claims.json
+!/notes/research_20261215/joint_plan.json
+!/notes/research_20261215/kondo_modulation_sweep.csv
+!/notes/research_20261215/kondo_reactive_sweep.csv
+!/notes/research_20261215/kondo_redfield_compare.csv

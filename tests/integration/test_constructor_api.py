@@ -185,7 +185,8 @@ def test_blocks_lists_every_stage(client):
     assert data["evolve_output"]["evolve.sequential_record"] == "record"
 
 
-@pytest.mark.parametrize("name", ["kondo_xxz", "scenario_b_shots"])
+@pytest.mark.parametrize(
+    "name", ["kondo_xxz", "kondo_xxz_ml", "scenario_b_shots"])
 def test_validate_accepts_the_examples(client, name):
     data = client.post(
         "/api/recipe/validate", json={"recipe": _example(name)}).json()
@@ -255,7 +256,9 @@ def test_save_list_load_round_trip(client, tmp_path):
     assert (tmp_path / "recipes" / "mine-1_a.json").is_file()
     listed = client.get("/api/recipes").json()
     assert listed["saved"] == ["mine-1_a"]
-    assert listed["examples"] == ["kondo_xxz", "scenario_b_shots"]
+    assert listed["examples"] == sorted(p.stem for p in EXAMPLES.glob("*.json"))
+    assert {"kondo_xxz", "kondo_xxz_ml", "scenario_b_shots"} <= set(listed["examples"])
+    assert {"kondo_xxz_ml_local", "kondo_xxz_reactive"} <= set(listed["examples"])
     loaded = client.get("/api/recipes/mine-1_a").json()
     assert loaded["name"] == "mine-1_a"
     assert loaded["recipe"] == recipe

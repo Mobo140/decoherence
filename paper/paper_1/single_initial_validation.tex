@@ -1,0 +1,19 @@
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.27}
+\captionof{table}{Validation errors for the three standalone rules. The first returns the training maximum for a non-decaying slope. The other rules return the training median when the slope or fit-quality criterion fails.}\label{tab:single_initial_validation_en}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Scenario & Procedure & Validation MAE & Valid, \% & Selected \\ \hline
+A & Maximum fallback & $0.808$ & $100.0$ & yes \\ \hline
+A & Median, $R^2\geq0$ & $0.808$ & $100.0$ & -- \\ \hline
+A & Median, $R^2\geq0.7$ & $0.925$ & $93.0$ & -- \\ \hline
+B & Maximum fallback & $1.918$ & $99.5$ & -- \\ \hline
+B & Median, $R^2\geq0$ & $1.892$ & $99.5$ & -- \\ \hline
+B & Median, $R^2\geq0.7$ & $1.741$ & $87.0$ & yes \\ \hline
+C & Maximum fallback & $0.712$ & $99.5$ & -- \\ \hline
+C & Median, $R^2\geq0$ & $0.693$ & $99.5$ & yes \\ \hline
+C & Median, $R^2\geq0.7$ & $0.702$ & $96.5$ & -- \\ \hline
+\end{tabular}
+\end{center}

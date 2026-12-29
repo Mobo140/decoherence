@@ -1,0 +1,111 @@
+\section{When the bath changes during evolution}
+\label{sec:scope}
+
+Equation~\eqref{eq:decay} separates the state-dependent threshold
+exposure from the calendar time needed to accumulate it. The two
+ambiguities in Fig.~\ref{fig:limits} have different remedies.
+Measuring a missing quadrupole distinguishes the states in panel A.
+In panel B even the entire density matrix at every past time is
+identical. For a common unit-intensity prefix ending at $t_0<w_*$
+and a subsequent constant intensity $v$,
+\[
+ \lifetime=t_0+(w_*-t_0)/v .
+\]
+This construction concerns arbitrary positive continuations.
+A stochastic law for the future permits an average-risk forecast
+conditioned on that law.
+
+When $k$ is hidden, the state may also fail to excite enough modes.
+For instance, take the Gibbs state at $J=0.4$ and add a real
+$\rho_{+-}=10^{-4}$ with its conjugate. Its diagonal is stationary
+and the added entry decays at $\lambda_2$. Taking $k=0$ or $0.5$
+and scaling the second prefix intensity by
+$\lambda_2(0)/\lambda_2(0.5)$ makes the full state histories equal.
+Switching both intensities to unity after 20 gives lifetimes 115.72
+and 143.88. A prepared reference pair can supply missing calibration
+information (Appendix~\ref{app:forecast}).
+
+For a separate forecasting experiment we prescribed twenty delays
+from 0 to 19 and used 180\,000 fresh pairs per trajectory. The
+exchange and bath parameters were hidden. The likelihood fit used
+the generator family with unit intensity, while the actual intensity
+varied stochastically.
+Across 600 new simulations a joint likelihood fit to the measured
+modes gave MAE 7.228 and a Transformer trained on 3200 trajectories
+gave 14.950 averaged over three initializations. A small change in
+preparation reversed this ranking when the fit assumed exact purity.
+Estimating the admixture restored much of the accuracy on a separate
+sample. Appendices~\ref{app:forecast} and \ref{app:size} give the
+protocols, controls and sampling uncertainty. These absolute errors
+belong to a different experiment from the calibrated designs.
+
+\section{Discussion}
+
+The count of settings depends on the state class because purity
+relates coherences to populations, while a white admixture can be
+isolated through one principal block. For unrestricted states the
+relative threshold still requires all coherences. Exchange supplies
+a controlled rotation between local differences and two-body
+correlations, which reduces the number of cells when a delay is
+available. These facts concern the specified basis and secular
+dynamics. Anisotropy, unknown level shifts or different initial
+noise would require a new observability analysis.
+
+Restricting static measurements to the Pauli axes costs one extra
+setting for either unknown white admixture or unrestricted states.
+This cost vanishes for pure states. When the generator is unknown,
+a product-state reference reduces the general minimum from nine
+to six cells. With Pauli axes it reduces eleven to seven.
+For fixed positive allocations the worst-case error has the
+same order with or without references. The constants can differ
+substantially. With a maximum delay of 20, estimating decay from a
+known reference amplitude gave lower absolute error than fitting
+two noisy target snapshots in 1195 of 1296 cases. The paired MAE
+reduction was 27.313 time units (95\% interval 25.560 to 29.083).
+
+The distinction between identifiability and precision is most
+pronounced for the single reference. From $y=\ee^{-\lambda_1\tau}$
+in Eq.~\eqref{eq:refmoments}, a small error in $y$ propagates as
+$|\delta\lambda_1|\simeq|\delta y|/(\tau y)$. A short delay
+amplifies measurement error even though the inverse is unique.
+Separating the two reference delays allows the slower signal
+to decay appreciably while preserving a short observation of
+the exchange phase.
+
+In the allocation study the lowest mean error used all nine
+settings adaptively. In the calibration study sharing reference
+data helped when the generator remained constant across four
+targets. Changes in $k$ reversed this gain. Converting these budgets to elapsed
+time requires preparation, switching and readout durations as
+well as the degree of parallel operation. We assumed exact axes
+and reference preparations.
+If preparations see different realizations of the bath, frequencies
+estimate a mixture of probabilities. The relative lifetime of
+one particular realization need no longer be the appropriate
+experimental target.
+
+\paragraph{Scope of the evidence.}
+All numerical data are simulated. The count bounds follow from the
+linear and restricted-state arguments, independently of sampled
+errors. The comparisons at finite budget concern particular
+estimators and source distributions. For the first three primary
+contrasts (five versus nine cells, reference-pair calibration,
+and the initial-window fit) and the subsequent allocation comparison,
+a sensitivity analysis with 30\,000 stratified resamples and
+98.75\% intervals gives, respectively,
+$[0.814,1.111]$, $[0.456,2.683]$, $[-9.407,-6.155]$
+and $[-0.259,-0.026]$. This uses a Bonferroni allocation for
+four contrasts. The later studies used their own samples and
+comparison families. The intervals do not cover all studies
+simultaneously. The $WV$ comparison reuses the cases of the individual calibration experiment.
+
+\section{Conclusion}
+For this exchange model, the accessible decay modes determine the
+number of distinct measurements needed to recover the lifetime.
+The experimental design must also resolve their amplitudes and
+rates at finite precision. Our bounds separate the costs of weak
+initial coherence and uncertain calibration. In the simulated
+designs, spending some of the copy budget on known preparations
+improved precision even at a common maximum delay. How often
+those preparations must be repeated depends on the stability
+of the generator across targets.

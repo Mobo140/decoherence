@@ -1,0 +1,116 @@
+\section{How the initial coherence sets the error scale}
+\label{app:floor}
+
+We prove Eq.~\eqref{eq:floor} for a fixed calibrated generator and
+$\eta=1$. Put $s=\lambda_s$, $f=\lambda_2$, so $0<s<f$. The
+upper bound uses a local design. The lower bound allows any
+measurement on the $B$ copies. It is a two-point comparison
+\cite{Yu1997} in which the continuity of the functional is tested
+against the distinguishability of the laws~\cite{DonohoLiu1991}.
+
+\paragraph{Stability of the relative threshold.}
+Write $x$ for the six complex upper off-diagonal entries and set
+$\|x\|_*=2\sum_j|x_j|$. Let $K_t$ be their linear evolution and
+$T(x)$ the threshold time. Equation~\eqref{eq:contraction}
+holds for every such vector, including a linear estimate that does
+not correspond to a positive matrix. For nonzero $x,y$,
+\[
+ \left\|\frac{x}{\|x\|_*}-\frac{y}{\|y\|_*}\right\|_*
+ \le \frac{2\|x-y\|_*}{\|x\|_*}.
+\]
+At the earlier of the two crossings one normalized curve is
+$1/\ee$. The other is at least $\exp(s|T(x)-T(y)|)/\ee$, since
+it must still decay to the threshold. Their difference is at
+most the left side above, by contraction of $K_t$. Consequently
+\begin{equation}
+ |T(x)-T(y)|\le \frac{2\ee}{s}\frac{\|x-y\|_*}{\|x\|_*}.
+ \label{eq:stability}
+\end{equation}
+This holds for $y=0$ as well if we return the midpoint of the
+lifetime range. The argument does not require differentiability
+of a modulus at zero.
+
+For a fixed identifying design with $m$ cells, let $\pi$ stack
+the outcome probabilities and $b$ their values at $I/4$. The
+row-space condition in Section~\ref{sec:kernel} provides a real
+linear map $L$ with $x=L(\pi-b)$. Use $y=L(\widehat\pi-b)$ for
+the observed frequencies. Write $\|L\|_{2\to *}$ for the operator
+norm from Euclidean distance to $\|\cdot\|_*$. With $B\ge m$,
+allocate counts $n_i$ as evenly as possible. Multinomial variances
+give
+\[
+ \mathbb E\|\widehat\pi-\pi\|_2^2
+ =\sum_i\frac{1-\|\pi_i\|_2^2}{n_i}
+ \le \frac{2m^2}{B}.
+\]
+Combining this estimate with the midpoint rule gives
+\begin{equation}
+ R_B(\nu)\le\min\left\{
+ \frac{1/s-1/f}{2},
+ \frac{2\sqrt2\,\ee\,m\|L\|_{2\to *}}{s\nu\sqrt B}
+ \right\}.
+ \label{eq:risk-upper}
+\end{equation}
+For $B<m$ use the midpoint. The order in Eq.~\eqref{eq:floor}
+is attainable without knowing $\nu$ since the reconstructed
+time itself stays in $[1/f,1/s]$.
+
+\paragraph{Two commuting preparations.}
+In the family
+\begin{equation}
+ \begin{aligned}
+ \rho_p&= I/4+\tfrac{\nu}{2}(D_p+D_p^\dagger),\\
+ D_p&=p\ket S\bra{0_T}+(1-p)\ket{+}\bra{-},
+ \end{aligned}
+ \label{eq:two-point}
+\end{equation}
+the two blocks have a common eigenbasis for $0\le p\le1$.
+Their eigenvalues are $1/4\pm\nu p/2$ and
+$1/4\pm\nu(1-p)/2$. The states are positive semidefinite for
+$\nu\le1/2$ and have $C_E(0)=\nu$. The time $T_p$ solves
+$p\ee^{-sT_p}+(1-p)\ee^{-fT_p}=1/\ee$. Hence
+\begin{equation}
+ \begin{aligned}
+ \frac{dT_p}{dp}
+ &=\frac{\ee^{-sT_p}-\ee^{-fT_p}}
+ {ps\ee^{-sT_p}+(1-p)f\ee^{-fT_p}}\\
+ &\ge\frac{1-\ee^{-(f-s)/f}}{f}=:a>0 .
+ \end{aligned}
+ \label{eq:deriv-lower}
+\end{equation}
+Here $1/f\le T_p\le1/s$ and the denominator is at most $f/\ee$.
+
+Take $p_\pm=1/2\pm h$, with
+$h=\min\{1/4,1/(8\nu\sqrt B)\}$. The one-copy eigenvalue
+vectors $P,Q$ in the common basis have entries at least $1/16$
+and each absolute difference is $\nu h$. Set
+$A=\sum_j\sqrt{P_jQ_j}$. A measurement on the copies is a
+stochastic map from the common eigenbasis labels to the outcomes.
+It cannot increase total variation. Cauchy--Schwarz applied to
+the difference and sum of square roots of the product laws gives
+\[
+ \operatorname{TV}\le\sqrt{1-A^{2B}}
+ \le \sqrt{2B(1-A)}\le4\sqrt B\,\nu h\le1/2 ,
+\]
+since $2(1-A)=\sum_j(\sqrt{P_j}-\sqrt{Q_j})^2\le16\nu^2h^2$.
+The common-mass argument then yields
+\begin{equation}
+ R_B(\nu)\ge
+ \frac{T_{p_+}-T_{p_-}}{2}\big(1-\sqrt{1-A^{2B}}\big)
+ \ge \frac{ah}{2}.
+ \label{eq:risk-lower}
+\end{equation}
+Together with Eq.~\eqref{eq:stability} this proves the rate.
+
+For example, at $J=0.8,k=0.5$, $\nu=0.01$ and $B=63\,000$,
+the two times are 147.24 and 160.55. The upper bound on total
+variation is below 0.247. Using the unrounded affinity gives a
+lower bound of 5.017 on the worst-case MAE. This is compatible
+with smaller average errors for an ensemble that rarely produces
+such weak coherences.
+
+Finally, for $\nu\le1/4$ take $p=0,1$. All eigenvalues are at
+least $1/8$ and $2(1-A)\le2\nu^2$, so
+$\operatorname{TV}\le\sqrt{2B}\,\nu$. The times now attain the
+endpoints. As $\nu\sqrt B\to0$, the minimax MAE therefore tends
+to the exact value in Eq.~\eqref{eq:minimax}.

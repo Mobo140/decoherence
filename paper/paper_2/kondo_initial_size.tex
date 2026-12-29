@@ -1,0 +1,60 @@
+\clearpage
+\section{Training size under prescribed acquisition}
+\label{app:size}
+\label{sec:kondo_initial_window}
+
+\subsection{Data and fitting}
+
+This comparison uses earlier independent simulations of the nominal
+ensemble in Appendix~\ref{app:record}. The measurements are prescribed
+at $0,\ldots,19$ in every split. Predictors use only those measurements.
+For this sample, QuTiP~\cite{qutip} propagated the master equation to
+800. The label is the first threshold crossing interpolated linearly
+between unit-spaced samples. Replacing these labels by the continuous
+modal solution for the same draws changes the larger-network minus
+slope difference from $-5.897$ to $-5.896$ with fixed predictions.
+
+An initial 480 training and 120 validation cases were extended with
+2720 training and 280 validation cases. The training sets are nested,
+the validation set of 400 is common and physical trajectories are
+disjoint across splits. Each size uses three separate initializations.
+The ordinary Transformer~\cite{Vaswani2017} maps the fifteen standardized
+channels to dimension 32 and adds sinusoidal positions. One encoder
+layer uses two heads, feed-forward dimension 64 and zero dropout.
+Mean pooling is followed by a 64-unit GELU regression head. The training
+target is the standardized signed difference $\lifetime-20$.
+Optimization uses Huber loss~\cite{Huber1964}, AdamW~\cite{LoshchilovHutter2019}
+with initial learning rate and weight decay $10^{-3}$ and batches of
+32. The rate halves on a validation plateau with patience 10.
+We keep the best validation weights over at most 100 epochs, with
+early-stopping patience 25. Each size determines
+its own standardization and upper prediction limit from training.
+Update counts differ, so the comparison concerns whole fitting procedures.
+
+For a measured-slope control, expand the Pauli means into a linear
+density estimate in the fixed basis and regress
+$\log\max(\widehat C_E(t),1/\sqrt{1000})$ on time with an intercept.
+Use $\min(800,-1/\widehat s)$ for slope $\widehat s<-10^{-6}$ when all
+coherences exceed the floor and the regression $R^2$ reaches the
+chosen threshold. Otherwise return the training median. Validation
+selected 0 over 0.7 in both arms. Constant controls use their respective
+training medians. Absolute predictions in each arm are restricted
+to $[20,T_{\max}^{\rm train}]$. This restriction would prevent
+accurate dating of earlier events. It plays no role in selecting
+which outcomes enter the test.
+
+\subsection{Paired evaluation}
+Three new cohorts of 200 each were drawn after training and validation.
+For $e_i=\widehat T_i-T_i$, bias is the mean of $e_i$,
+$C_3$ averages a cost assigning triple weight to overestimation,
+and $R^2$ compares squared error with variation around the test mean,
+\[
+ C_3=\frac1n\sum_{i=1}^n[3\max(e_i,0)+\max(-e_i,0)],\qquad
+ R^2=1-\frac{\sum_i e_i^2}{\sum_i(T_i-\overline T_{\rm test})^2}.
+\]
+Negative $R^2$ means larger squared error than the constant test mean.
+That mean is used only in the metric. The cost ratio is a specified
+sensitivity analysis with no hardware calibration.
+
+\input{kondo_initial_size_summary.tex}
+\input{kondo_initial_size_interpretation.tex}

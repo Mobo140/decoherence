@@ -1,0 +1,67 @@
+\section{Transfer under a change in the rate distribution}
+\label{app:transfer}
+The feature networks encode the training distribution through their
+weights. The likelihood estimator uses a sample of possible continuations
+from the same distribution. We froze both methods from
+Section~\ref{sec:matched}, including the prediction cap of 8.8381,
+and drew three new cohorts of 120 matched pairs per condition.
+We retained the original law, scaled the transverse rate $v(t)$ by
+0.75 or 1.20, or replaced it by a constant $v_{\rm pre}$ uniform on $[0.1,0.4]$.
+In a fifth condition the constant rate changed at $t=2$ to an independent
+draw $v_{\rm post}$ from the same uniform distribution. All 1800 pairs crossed
+after prediction and before $t=20$. We kept the true crossing times
+above the cap in the slow, constant and jump conditions (49, 17 and
+3 pairs, respectively).
+
+We compared the mean absolute error over three network initializations
+with the absolute error of the original likelihood estimator on each
+record. In two further comparisons only the likelihood estimator
+assumed a constant rate on the original distribution. For these twelve
+contrasts we resampled records within cohort and profile pattern
+30\,000 times, using percentile intervals at $1-0.05/12$.
+The intervals condition on the trained networks and candidate profiles.
+
+\begin{center}
+\small
+\captionof{table}{MAE on 360 pairs per condition. B denotes damping and
+C dephasing. $\Delta$ is network minus likelihood MAE before rounding.
+The final two rows reuse the original-law records with a constant-rate
+assumption imposed only on the likelihood estimator.}
+\label{tab:transfer}
+\begin{tabular}{|l|c|r|r|r|c|}\hline
+Condition & Channel & BiLSTM & Likelihood & $\Delta$ & 99.58\% interval\\\hline
+Original & B & $0.354$ & $0.283$ & $0.071$ & $[0.032,0.112]$\\\hline
+Original & C & $0.362$ & $0.318$ & $0.044$ & $[0.007,0.083]$\\\hline
+Slower & B & $0.664$ & $0.549$ & $0.115$ & $[0.064,0.167]$\\\hline
+Slower & C & $0.678$ & $0.606$ & $0.073$ & $[0.037,0.110]$\\\hline
+Faster & B & $0.323$ & $0.261$ & $0.062$ & $[0.027,0.099]$\\\hline
+Faster & C & $0.325$ & $0.307$ & $0.018$ & $[-0.013,0.051]$\\\hline
+Constant & B & $0.448$ & $0.338$ & $0.110$ & $[0.074,0.149]$\\\hline
+Constant & C & $0.454$ & $0.414$ & $0.041$ & $[0.012,0.071]$\\\hline
+Jump & B & $0.929$ & $0.933$ & $-0.004$ & $[-0.043,0.035]$\\\hline
+Jump & C & $0.917$ & $0.910$ & $0.007$ & $[-0.024,0.040]$\\\hline
+One-sided error & B & $0.354$ & $0.532$ & $-0.178$ & $[-0.256,-0.098]$\\\hline
+One-sided error & C & $0.362$ & $0.560$ & $-0.198$ & $[-0.275,-0.120]$\\\hline
+\end{tabular}
+\end{center}
+
+An independent bank from the original law changed likelihood MAE by at
+most 0.013. Giving the physical estimator the new distribution instead
+yielded MAEs (B, C) of (0.451, 0.488) for slower decay, (0.208, 0.260)
+for faster decay, (0.153, 0.249) for constant rates and (0.734, 0.730)
+for a jump. These are descriptive controls with additional information.
+
+\subsection{Uncertainty after an independent rate change}
+The constant and jump conditions have identical input distributions.
+In the jump condition $2v_{\rm pre}+v_{\rm post}(T_2-2)=1$. Even if $v_{\rm pre}$ were known, the
+optimal absolute-loss predictor would use the median $m=0.25$ of $v_{\rm post}$,
+giving $2+(1-2v_{\rm pre})/m$. Since the observed counts carry no information
+about $v_{\rm post}$, the population MAE of any prefix predictor is bounded below by
+\[
+ \mathbb E(1-2v_{\rm pre})\,\mathbb E|1/v_{\rm post}-1/m|
+ =\frac{0.5}{0.3}\log\frac{m^2}{0.1\cdot0.4}\simeq0.744 .
+\]
+The equality follows by splitting the uniform integral at $m$.
+This bound applies to the specified jump law and averages over future rates.
+On the 360 sampled pairs the predictor given the exact $v_{\rm pre}$ attained
+0.718. A finite sample can fall below the population bound.

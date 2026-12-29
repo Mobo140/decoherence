@@ -34,6 +34,8 @@ _ROLES = {
 _NOT_BLOCKS = {
     "channels.to_mesolve",    # QuTiP's collapse-operator format
     "observe.model_layout",   # the runner applies it by itself
+    "observe.shot_feature_names",
+    "observe.shot_cost",
 }
 # Everything the runner passes to a block by name, besides ``t_max``.
 _INJECTED = RESERVED | {"record", "rho0", "times"}

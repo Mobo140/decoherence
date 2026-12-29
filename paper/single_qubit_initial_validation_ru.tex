@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\small
+\mathcode46="013B
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\caption{Выбор правила оценки по наклону на валидационной выборке. Доля допустимых окон показывает, как часто правило обходится без замены.}\label{tab:single_initial_validation_ru}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Сценарий & Процедура & MAE & Допустимые, \% & Выбрана \\ \hline
+A & Исходная & $0.808$ & $100.0$ & да \\ \hline
+A & Медиана, $R^2\geq0$ & $0.808$ & $100.0$ & -- \\ \hline
+A & Медиана, $R^2\geq0.7$ & $0.925$ & $93.0$ & -- \\ \hline
+B & Исходная & $1.918$ & $99.5$ & -- \\ \hline
+B & Медиана, $R^2\geq0$ & $1.892$ & $99.5$ & -- \\ \hline
+B & Медиана, $R^2\geq0.7$ & $1.741$ & $87.0$ & да \\ \hline
+C & Исходная & $0.712$ & $99.5$ & -- \\ \hline
+C & Медиана, $R^2\geq0$ & $0.693$ & $99.5$ & да \\ \hline
+C & Медиана, $R^2\geq0.7$ & $0.702$ & $96.5$ & -- \\ \hline
+\end{tabular}
+\end{table}

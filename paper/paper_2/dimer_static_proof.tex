@@ -1,0 +1,158 @@
+\section{Sharp bounds at preparation}
+\label{app:static}
+
+The number of unknown parameters alone gives no lower bound for
+a scalar function. We use a subfamily on which each setting yields
+only one number, and show that the fibres of too few settings cannot
+all lie on level sets of the lifetime.
+
+\paragraph{One quadratic per setting.}
+For a real vector $v=(s,x,y,z)$ put $\mathbf b=(x,y,z)$,
+$u_v=v^Tv$, and define
+\begin{equation}
+ \begin{aligned}
+ \ket{\psi_v}
+ &=\big[(sI-\ii\mathbf b\cdot\boldsymbol\sigma)\otimes I\big]\ket S,\\
+ \rho_v&=\ket{\psi_v}\bra{\psi_v}+(1-u_v)I/4 .
+ \end{aligned}
+ \label{eq:shell}
+\end{equation}
+The pure case has $u_v=1$. The open shell $1/2<u_v<1$ suffices
+for a lower bound with unknown admixture. The normalized pure
+component is maximally entangled, so all local means vanish.
+For a pair of axes the only datum in Eq.~\eqref{eq:joint} is
+\begin{equation}
+ \begin{aligned}
+ F_{\alpha\beta}(v)&=-\alpha^T R_v\beta,\\
+ R_v&=(s^2-\mathbf b^T\mathbf b)I
+       +2\mathbf b\mathbf b^T+2s[\mathbf b]_\times ,
+ \end{aligned}
+ \label{eq:quaternion}
+\end{equation}
+where $[\mathbf b]_\times t=\mathbf b\times t$. This real quadratic
+has two eigenvalues $+1$ and two $-1$. Indeed the $ZZ$ form is
+$-s^2+x^2+y^2-z^2$. Independent rotations of the two axes amount
+to left and right multiplication by unit quaternions, both
+orthogonal changes of the four coordinates. A product of two real
+linear forms has symmetric rank at most two. Each $F_{\alpha\beta}$
+is therefore irreducible over the reals.
+
+\paragraph{Two analytic continuations.}
+Let $r=\sqrt{x^2+y^2}$. The magnitudes of the amplitudes in
+Eq.~\eqref{eq:shell} are $\abs s,r/\sqrt2,\abs z,r/\sqrt2$ in
+energy order. As $M=0$, Eq.~\eqref{eq:pure} for the normalized
+component gives $a+b=0$. There are only two decay rates. The ratio
+of fast to slow coherence weights on $s>0,r>0$ is
+\begin{equation}
+ H(v)=\frac{r^2/2+\sqrt2\,r\abs z}{s(\sqrt2\,r+\abs z)} .
+ \label{eq:ratio}
+\end{equation}
+The normalized curve is $(E_s+H E_2)/(1+H)$, strictly decreasing
+in $H$ at each positive exposure. Determination of the lifetime
+is equivalent here to determination of $H$.
+
+Let $F$ collect all the measured quadratics. On the connected region
+$s>0,r>0,\abs z<r/4$ (intersected with the open shell for
+unknown admixture), let $H_\pm$ denote Eq.~\eqref{eq:ratio}
+with $\abs z$ replaced by $\pm z$. Treat the sphere constraint by
+adjoining $u_v$ to $F$ in the pure case. Equivalently, on the full
+open cone one can rescale two vectors of equal norm to the unit
+sphere. The quadratics scale together and $H$ is unchanged. Call
+the resulting map $G$ in either case.
+
+Suppose $G$ determines $H$. Wherever $DG$ has its maximum rank
+$p$, its fibres are locally smooth by the constant-rank theorem.
+On $z>0$, $dH_+$ must annihilate their tangent spaces, hence lies
+in the row span of $DG$. All $(p+1)$-minors of the augmented
+derivative vanish there. They are real analytic and therefore
+vanish throughout the region. The same argument applies to $H_-$
+starting on $z<0$. Maximum rank holds on a dense open set since
+a nonzero maximal minor is analytic. Both differentials must
+therefore lie in that row span at generic points.
+
+At $z=0$ write $H_\pm=(r/s)f(\pm z/r)$ with
+$f(t)=(1/2+\sqrt2\,t)/(\sqrt2+t)$. Since $f(0)>0$ and
+$f'(0)=3/4$, their differentials are independent there and
+generically. Both functions are invariant under scaling and
+azimuthal rotation. Their common differential kernel is therefore
+exactly
+\[
+ \operatorname{span}\{v,Wv\},\qquad Wv=(0,-y,x,0)
+\]
+at generic points. This space must contain $\ker DG$.
+
+\paragraph{Pure states.}
+Two settings plus $u_v$ leave a nonzero kernel. The norm constraint
+removes the radial direction, so the kernel contains $Wv$.
+Consequently $\partial_\varphi F_j=(\nabla F_j)^TWv=0$ for every
+setting, first generically and then as a polynomial identity.
+
+Only $ZZ$ up to axis signs has this invariance. Indeed, rotation
+of $\mathbf b$ about $z$ conjugates $R_v$ by the same rotation.
+The matrices $R_v$ on the unit sphere span all real $3\times3$
+matrices. To see this, rotations by $\pi$ give the symmetric span
+together with the identity, and differences of opposite quarter
+turns give the skew span. Thus the dyad $\alpha\beta^T$ itself
+must be invariant. Its column and row lines are invariant under
+every axial rotation, forcing both axes to be along $z$.
+All the data plus $u_v$ would have rank at most two, although
+the kernel can have dimension at most one. This contradiction
+proves the three-setting bound.
+
+\paragraph{Unknown admixture.}
+Suppose that the maximum differential rank on the open shell
+is at most three. This includes any three settings. Now $G=F$,
+and $DF$ has a nonzero kernel.
+The radial direction alone cannot lie in it because $DF\,v=2F$
+is generically nonzero. Its dimension must be one,
+since a two-dimensional kernel would contain the radial direction.
+A nonzero kernel vector $\alpha v+\beta Wv$ thus has $\beta\ne0$.
+Applying $DF$ shows that $F,\partial_\varphi F$ are collinear. In particular
+$F_i\partial_\varphi F_j=F_j\partial_\varphi F_i$ holds identically.
+Rank three requires nonproportional components. For any such pair,
+irreducibility and coprimality imply that $F_i$ divides
+$\partial_\varphi F_i$. The derivative is a quadratic or zero,
+so $\partial_\varphi F_i=c_iF_i$ for a real constant. Periodicity
+forces $c_i=0$. Applying this to each component again leaves only
+$ZZ$, contradicting rank three. Four fixed settings are necessary.
+The constructions in Section~\ref{sec:counts} attain both bounds.
+
+\subsection*{Numerical example with nonparallel axes}
+As a concrete instance, let the rows of the following matrices give
+the first and second axes, respectively, before row normalization.
+\[
+ \begin{pmatrix}
+ 1 & 1 & 0.4\\
+ 0.2 & 1 & -0.3\\
+ 1 & -0.2 & 0.7
+ \end{pmatrix},
+ \qquad
+ \begin{pmatrix}
+ -0.3 & 0.2 & 1\\
+ 1 & -0.4 & 0.3\\
+ 0.4 & 0.3 & -1
+ \end{pmatrix}.
+\]
+Take $v=(0.55,0.4,0.45,0.25)$ in Eq.~\eqref{eq:shell}.
+Fixing the first coordinate of the second vector at 0.53 and
+solving for equality of the three quadratics gives, to six decimals,
+\[
+ v'=(0.53,0.383037,0.406018,0.296905).
+\]
+The admixture fractions are 0.2725 and 0.3194. With the unrounded
+solution the largest joint probability difference is below
+$6\times10^{-17}$. For $J=0.8,k=0.5$ the two times are
+168.54 and 167.12. This pair illustrates why the missing
+information need not be recovered by tilting all three axes.
+
+\subsection*{Delayed Pauli measurements}
+For the same rates, consider all 18 Cartesian cells at times zero
+and 0.5. We propagated a basis of traceless Hermitian matrices
+with the full generator. For each subset we stacked the resulting
+probability rows and tested whether adjoining the twelve coordinate
+rows changed its numerical rank, with singular value threshold
+$10^{-10}$. No subset with at most five cells contained the
+required rows. Of $\binom{18}{6}=18\,564$ six-cell subsets, 508
+did. This enumeration is confined to the stated grid. The
+argument in Section~\ref{sec:counts} applies to arbitrary fixed
+delays.

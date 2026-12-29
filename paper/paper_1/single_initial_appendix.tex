@@ -1,0 +1,46 @@
+\section{Sampling and paired estimates}
+\label{app:single_initial_pairs}
+\input{single_initial_sampling.tex}
+
+\subsection{Individual fits}
+\begin{center}
+\small
+\captionof{table}{Individual paired estimates on the same measurement windows.
+For each test cohort and initialization, the first pair of columns gives the
+change in MAE from supplying the two inputs. The last pair gives the effect
+of adding the residual output. Intervals use 2\,000 paired trajectory
+resamples with fixed weights and no multiplicity correction.}
+\label{tab:single_initial_pairs_en}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{|c|c|c|r|c|r|c|}
+\hline
+ & & & \multicolumn{2}{c|}{Add inputs} & \multicolumn{2}{c|}{Add residual output}\\\cline{4-7}
+Regime & Cohort & Init. & $\Delta\MAE$ & 95\% interval & $\Delta\MAE$ & 95\% interval \\\hline
+\input{single_initial_pairs_A.tex}%
+\input{single_initial_pairs_B.tex}%
+\input{single_initial_pairs_C.tex}
+\end{center}
+\clearpage
+\section{Secondary outcomes and control selection}
+\label{app:controls}
+\input{single_initial_bias.tex}
+\bigskip
+\input{single_initial_validation.tex}
+
+\subsection{Sensitivity to sampling and label construction}
+Preserving the six profile counts within every cohort in the bootstrap
+gives 95\% input-effect intervals of $[-0.1166,-0.0654]$ in B
+and $[-0.0111,0.0093]$ in C. We also integrated the rate analytically
+and solved Eq.~\eqref{eq:integral} for the continuous root.
+Rescoring the fixed predictions preserved both input contrasts to
+five decimal places. Of 12\,000 measured test times per regime,
+$\hat P$ exceeded $1+10^{-6}$ at 1\,599, 1\,960 and 889 times,
+respectively. These observations were retained in all three variants.
+
+\subsection{Reproducibility}
+Development seed 20261370 and split seeds 20261371--20261373
+define the three samples. Networks use seeds 20261380--20261382.
+Test cohorts use seeds 20261390--20261392. With Python 3.12.1,
+NumPy 2.4.4, SciPy 1.17.1, QuTiP 5.2.3 and PyTorch 2.11.0 on CPU,
+the stored weights and windows reproduce all 5\,400 validation and
+16\,200 test predictions.

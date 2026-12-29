@@ -1,0 +1,61 @@
+\begin{table*}[t]
+\centering\small
+\caption{Additional paired analysis of the same 600 trajectories per
+regime. The difference is computed after averaging absolute errors over
+the three fitted initializations of each variant. The last column
+uses the two-sided percentile level $1-0.05/6$ across six comparisons.}
+\label{tab:aggregate1}
+\begin{tabular}{|c|l|r|c|c|}
+\hline
+Regime & Change & $\Delta\MAE$ & 95\% interval & 99.17\% interval \\\hline
+A & Add inputs & $-0.0765$ & $[-0.1206,-0.0334]$ & $[-0.1360,-0.0193]$ \\\hline
+A & Add residual output & $-0.0435$ & $[-0.0725,-0.0128]$ & $[-0.0818,-0.0015]$ \\\hline
+B & Add inputs & $-0.0905$ & $[-0.1169,-0.0644]$ & $[-0.1263,-0.0564]$ \\\hline
+B & Add residual output & $+0.0089$ & $[-0.0097,0.0276]$ & $[-0.0161,0.0345]$ \\\hline
+C & Add inputs & $-0.0009$ & $[-0.0110,0.0095]$ & $[-0.0142,0.0131]$ \\\hline
+C & Add residual output & $+0.0036$ & $[-0.0041,0.0112]$ & $[-0.0068,0.0140]$ \\\hline
+\end{tabular}
+\end{table*}
+
+\paragraph{Time-dependent amplitude damping (B).}
+The largest reduction from the two input summaries occurs in B
+(Fig.~\ref{fig:single_initial}). MAE decreases from 0.784 to 0.693
+(11.5\% using unrounded errors). All nine estimates of the difference
+are negative and eight individual intervals lie below zero
+(Table~\ref{tab:single_initial_pairs_en}). With a residual output, MAE
+is 0.702. All nine individual residual contrasts include zero.
+The residual variant has a slightly lower $C_3$ (1.337 versus 1.377).
+Its bias changes from $-0.010$ to $-0.068$, which outweighs the
+increase in twice the MAE. This descriptive cost comparison has
+no paired interval of its own.
+
+\paragraph{Time-dependent dephasing (C).}
+MAE is 0.356 without the two summaries, 0.355 with them and 0.359 with
+a residual output. All nine input-effect intervals include zero.
+Eight residual-effect intervals include zero and one lies above zero.
+The standalone fit has MAE 0.701 in C and 1.951 in B. All individual
+neural comparisons with these particular controls favor the learned
+predictors in both regimes.
+
+\paragraph{Constant damping (A).}
+The measured decay fit gives MAE 0.691. The three neural variants give
+0.526, 0.449 and 0.406, respectively. Four individual intervals for
+adding the inputs and three for adding the residual output lie below
+zero. Table~\ref{tab:aggregate1} and Fig.~\ref{fig:single_initial_contrasts}
+show that both mean differences across
+the fitted initializations are negative even at the wider interval level.
+These conclusions refer to the average loss of the specified fits.
+Individual initializations need not yield the same improvement.
+
+\paragraph{Coverage and sensitivity.}
+All 1\,800 test cases were retained and all crossings were observed.
+Four A labels and one C label exceed the corresponding training
+maxima of 19.35 and 8.84. No B label exceeds 15.67. The selected decay
+fit meets its slope and quality criteria in 99.7\%, 85.7\% and 99.8\%
+of cases in A, B and C. The remaining cases use the stated fallback.
+Table~\ref{tab:single_initial_bias_en} reports signed errors and the
+frequency of overestimation.
+
+Both time-dependent input contrasts were stable to resampling
+by profile and to recomputing the crossing in continuous time
+(Appendix~\ref{app:controls}).

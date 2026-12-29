@@ -1,0 +1,43 @@
+\subsection{Fitting the target without a reference}
+\label{app:self-fit}
+
+A two-time alternative to the minimal design repeats all seven
+static settings at $t=20$. At both times they give the vector
+of singlet--triplet entries, the vector mode $(a+b)/\sqrt2$
+and the quadrupole entries $((a-b)/\sqrt2,z)$. Within each
+nonzero group the ratio of Euclidean norms equals
+$\exp(-\lambda_j t)$ because the singlet--triplet phase is common.
+Hence all rates needed for Eq.~\eqref{eq:decay} are observable
+with exact probabilities. The exchange phase alone is ambiguous
+modulo $2\pi$.
+
+For finite counts we fit the nine- and fourteen-cell records by
+variable projection~\cite{Golub2003}. In both designs each pair
+of axes is orthogonal and includes a transverse axis. Consequently
+the probability vector is $\mathbf{1}/4+L(J,k)x$, with twelve
+coherence coordinates and a single additional coordinate
+proportional to $M_z$. For each trial $J,k$, obtain preliminary
+probabilities by ordinary least squares, floor them at $10^{-4}$
+and renormalize within cells to give $\widetilde p_{ir}$. For
+frequencies $\widehat p_{ir}$ of outcomes $r$ in cells $i$ of
+size $n_i$, minimize
+\[
+ F(J,k)=\min_x\sum_{i,r}
+ \frac{n_i}{\widetilde p_{ir}}\left(
+ \widehat p_{ir}-\tfrac14-[L(J,k)x]_{ir}\right)^2.
+\]
+Only the generator parameters are constrained. Linear coordinates
+need not correspond to a positive state.
+
+Initialize by projecting with weights $n_i$ on a uniform grid of
+nine $k$ values and either 33 or 257 exchange values including
+the endpoints. The short design uses two starts, preferring
+local minima of the grid profile over $J$. For the two-time
+design use one start in each interval of width $2\pi/80$
+beginning at $0.4$, including the final partial interval.
+Add any remaining local minima of the full grid profile.
+Each bounded least-squares refinement can cross internal period
+boundaries. Retain the smallest attained $F$. This does not
+guarantee the global minimum. Refinements use a limit of 100
+function evaluations and tolerances of $10^{-8}$. An estimate
+within $10^{-8}$ of an endpoint counts as a boundary estimate.

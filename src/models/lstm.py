@@ -229,7 +229,9 @@ class LSTMPredictor(ports.IPredictor):
             residual = self._residual(window, values)
             base = phys_rem if self.residual_output else 0.0
             remaining = max(0.0, base + residual)
-            t_decoh_pred = float(np.clip(t_obs + remaining, 0.0, self.t_max))
+            # A training-derived upper cap cannot place an event before observation.
+            t_decoh_pred = float(np.clip(
+                t_obs + remaining, max(0.0, t_obs), max(0.0, t_obs, self.t_max)))
             risk = physics_prior.remaining_to_risk(remaining, horizon)
 
         return value_objects.PredictionResult(
@@ -308,6 +310,7 @@ class LSTMPredictor(ports.IPredictor):
             ckpt[f"{key}_std"] = self.scalers[key].std
         ckpt.update({
             "dt": self.dt,
+            "t_max": self.t_max,
             "hidden_size": self.hidden_size,
             "num_layers": self.num_layers,
             "dropout": self.dropout,
@@ -341,6 +344,7 @@ class LSTMPredictor(ports.IPredictor):
         ckpt = torch.load(io.BytesIO(data), map_location="cpu",
                           weights_only=False)
         p = cls(
+            t_max=ckpt.get("t_max", 10.0),
             hidden_size=ckpt["hidden_size"],
             num_layers=ckpt["num_layers"],
             dropout=ckpt["dropout"],

@@ -86,8 +86,9 @@ def test_every_public_block_function_appears(cat):
                     and not name.startswith("_")):
                 expected.add(f"{stage}.{name}")
     helpers = {
-        "channels.to_mesolve", "observe.model_layout", "observe.combine",
-        "observe.ar1_filter", "target.interpolate_crossing",
+            "channels.to_mesolve", "observe.model_layout", "observe.combine",
+            "observe.ar1_filter", "observe.shot_feature_names",
+            "observe.shot_cost", "target.interpolate_crossing",
         "target.first_crossing", "target.relative_level",
         "target.sudden_death_time", "target.energy_basis_coherence"}
     assert listed == expected - helpers

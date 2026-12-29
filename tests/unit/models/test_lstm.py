@@ -82,6 +82,18 @@ def test_default_predictor_has_seven_physics_scalars():
     assert LSTMPredictor().use_J_scalar is False
 
 
+def test_checkpoint_preserves_nondefault_prediction_cap():
+    ds = _toy_dataset()
+    predictor = LSTMPredictor(t_max=75, hidden_size=8, num_layers=1,
+                              dropout=0.0, use_physics_prior=False)
+    predictor.train(ds, n_epochs=1, batch_size=64, seed=7, verbose=False)
+    loaded = LSTMPredictor.from_bytes(predictor.state_bytes())
+    assert loaded.t_max == 75
+    index = int(ds.val_idx[0])
+    assert loaded.predict(ds.sequences[index], float(ds.t_obs[index]), 1) == predictor.predict(
+        ds.sequences[index], float(ds.t_obs[index]), 1)
+
+
 def test_from_bytes_checkpoint_with_four_physics_scalars_still_predicts():
     """Checkpoints written before the extra scalars were added must load."""
     hidden, n_raw, n_in = 64, 5, 7
@@ -116,3 +128,13 @@ def test_from_bytes_checkpoint_with_four_physics_scalars_still_predicts():
     window[:, -1] = np.linspace(1.0, 0.2, 12, dtype=np.float32)
     pred = loaded.predict(window, 1.0, 1.0)
     assert pred.t_decoh_predicted >= 0.0
+
+
+def test_training_cap_cannot_move_a_prediction_before_observation():
+    ds = _toy_dataset()
+    pred = LSTMPredictor(t_max=2., hidden_size=8, num_layers=1,
+                         dropout=0., use_physics_prior=False)
+    pred.train(ds, n_epochs=1, batch_size=64, seed=7, verbose=False)
+    assert pred.predict(ds.sequences[0], 20., 1.).t_decoh_predicted == 20.
+    assert LSTMPredictor.from_bytes(pred.state_bytes()).predict(
+        ds.sequences[0], 20., 1.).t_decoh_predicted == 20.

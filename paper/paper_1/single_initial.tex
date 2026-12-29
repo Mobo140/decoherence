@@ -1,0 +1,156 @@
+\subsection{Estimating the decay within the window}
+
+Let $M$ be the largest observed training time in the regime and let
+$\clip_{[a,b]}$ truncate a scalar to $[a,b]$. For $y_j=\log(\hat C_j+10^{-8})$
+the ordinary least-squares slope is
+\begin{equation}
+ \hat s=\frac{\sum_j(t_j-\bar t)(y_j-\bar y)}
+                  {\sum_j(t_j-\bar t)^2}.
+\end{equation}
+Here bars denote means over the twenty delays. In numerical evaluation
+we add $10^{-12}$ to the slope denominator and to the total sum of
+squares in the fit score. If the
+coefficient of determination of the log-linear fit is below 0.7, we
+also fit an envelope. With three or more local maxima we use linear
+interpolation between peaks, including an endpoint if it is at least
+as high as its neighbor. Otherwise we use the magnitude of the analytic
+signal after reflection at the window boundaries. We keep the envelope
+fit only if it increases the coefficient of determination, denoted
+$R^2_{\rm fit}$. This rule can respond to fluctuations from finite
+sampling even when the underlying decay is monotone.
+
+The estimated remaining time supplied to the networks is
+\begin{equation}
+ r=\begin{cases}
+  \clip_{[0,M]}(-1/\hat s-2), &\hat s<-10^{-6},\\
+  0, &\text{otherwise}.
+ \end{cases}\label{eq:remaining}
+\end{equation}
+All reported predictions are absolute times bounded by $[2,M]$.
+For the standalone fit we compare three fixed rules. The first uses
+$2+r$ for a decaying slope and $M$ otherwise. The other two use
+$2+r$ when the slope is decaying and $R^2_{\rm fit}$ reaches a
+threshold of 0 or 0.7, and use the training median otherwise.
+Validation mean absolute error (MAE) selects the first rule in A,
+the 0.7 rule in B and the 0 rule in C (Table~\ref{tab:single_initial_validation_en}).
+The envelope check and the fallback serve different purposes.
+The first chooses which curve to fit within a window. The second
+selects when to replace the standalone prediction by the training
+median. Only the latter threshold is selected on validation data.
+The network inputs still follow Eq.~\eqref{eq:remaining}.
+A separate constant predictor always returns the training median
+and requires no measurement.
+
+\subsection{Two changes to one recurrent predictor}
+
+All variants use the three measured Pauli means, $\hat P,\hat C$
+and their two logarithms, with $10^{-8}$ added before taking logs.
+A single bidirectional LSTM layer~\cite{HochreiterSchmidhuber1997}
+with 64 units per direction encodes the twenty samples. Both directions
+operate entirely within the available window. The average of the
+twenty hidden outputs has 128 components. We append the observation
+time, the last measured log-coherence, $R^2_{\rm fit}$, two constant
+zeros and two entries for $(\hat s,r)$. The reference network thus
+retains the fit quality. Only the last two entries change in the
+input comparison.
+
+Let $f$ be the regression head evaluated on this representation and
+transformed back to time units. For each variant we train a separate
+network. Its prediction is
+\begin{equation}
+ \widehat T_2=\clip_{[2,M]}(2+b+f),
+ \quad f\text{ fitted to }T_2-2-b.
+ \label{eq:residual}
+\end{equation}
+The reference network sets the last two entries and $b$ to zero.
+The input-augmented network supplies $(\hat s,r)$ with $b=0$.
+The residual network keeps these entries and sets $b=r$.
+The first comparison therefore tests the benefit of providing
+two explicit summaries of the same data. The second tests a change
+in the regression target and the output formula. Before clipping,
+the time error is exactly $f-(T_2-2-b)$. Each variant standardizes
+its own target, so the Huber transition in physical time units can
+also change in the second comparison.
+
+The head uses a 64-unit hidden layer, GELU activation, dropout 0.3 and
+a linear output. We standardize channels, scalar inputs and regression
+targets using training rows only. The scale of $R^2_{\rm fit}$ has a
+floor of 0.05. We minimize the symmetric Huber loss with transition
+at one standardized unit~\cite{Huber1964}. The auxiliary classification
+loss has zero weight. AdamW~\cite{LoshchilovHutter2019} uses batches
+of 32, initial learning rate $10^{-3}$, weight decay $10^{-3}$ and
+gradient norm clipping at one. A plateau scheduler halves the learning
+rate with patience 10 and floor $10^{-5}$. Training is limited to 100
+epochs and stops after 25 epochs without a validation loss improvement
+greater than $10^{-4}$. We retain the best validation weights.
+
+\section{Evaluation}
+\label{sec:single_initial}
+\subsection{Sampling and comparisons}
+
+Each regime has its own 800 training and 200 validation trajectories.
+After fitting three initializations of each variant and selecting
+the standalone rule, we generated three independent test cohorts of
+200 trajectories per regime. Every method sees the same test cases.
+Cases are retained regardless of the quality of the local fit or the
+position of the crossing. Ordinary training requires observed event
+times. For right-censored test cases only a lower bound is available,
+so point errors would apply to observed events alone.
+
+For a signed error $e_i=\widehat T_{2,i}-T_{2,i}$, we compare the means
+of $|e_i|$. The primary contrasts are input-augmented minus reference,
+and residual minus input-augmented. Within each cohort and
+initialization we resample paired trajectories 2\,000 times and report
+the 2.5th and 97.5th percentiles~\cite{Efron1993}. These conditional
+intervals are unadjusted. The nine combinations share trajectories
+or fitted networks. In Table~\ref{tab:single_initial_en}, we average
+metrics over initializations within each cohort and report the mean
+and sample standard deviation (SD) across cohorts.
+
+For an additional analysis we average the three losses for each
+trajectory before taking paired differences and resampling. We draw
+30\,000 bootstrap samples within cohorts, preserving cohort sizes.
+We show both 95\% intervals and wider Bonferroni intervals for the
+six contrasts. This retrospective calculation reuses the same test
+trajectories. All intervals condition on the fitted networks. They
+exclude variation from a new training set.
+
+\subsection{Secondary measures}
+
+Bias is the mean of $e_i$, and the overestimation fraction is the
+proportion of cases with $e_i>0$. We also report the illustrative cost
+\begin{equation}
+ C_3=\frac1n\sum_{i=1}^{n}\big[3(e_i)_++(-e_i)_+\big],
+ \quad (x)_+=\max(x,0).
+\end{equation}
+Since $3(e)_++(-e)_+=2|e|+e$, the cost equals
+$2\MAE+\mathrm{Bias}$. The factor three is a sensitivity choice
+used only for evaluation. The predictive coefficient
+\begin{equation}
+ R^2=1-\frac{\sum_i e_i^2}{\sum_i(T_{2,i}-\bar T_{\rm test})^2}
+\end{equation}
+is negative when squared error exceeds that of the constant test mean.
+The mean in the denominator is used only to score predictions. This
+coefficient differs from the within-window $R^2_{\rm fit}$.
+
+\section{Results}
+\input{single_initial_summary.tex}
+\input{single_initial_interpretation.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{../figures_fixed/single_mae_en.pdf}
+\caption{MAE in time units. Ticks show cohort means over initializations,
+points and bars the mean and sample SD across cohorts. Panel scales differ.
+Table~\ref{tab:single_initial_en} gives the training-median benchmark.}
+\label{fig:single_initial}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{../figures_fixed/single_effects_en.pdf}
+\caption{Paired MAE changes after averaging losses over initializations.
+Negative values favor the added component. Thick and thin bars show
+95\% and 99.17\% intervals (Table~\ref{tab:aggregate1}). Panel C uses a finer scale.}
+\label{fig:single_initial_contrasts}
+\end{figure*}

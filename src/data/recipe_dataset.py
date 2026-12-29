@@ -20,6 +20,7 @@ from src.domain import value_objects
 
 _SINGLE = "system.single_qubit"
 _DOUBLE = "system.two_qubit"
+_DOUBLE_REACTIVE = "system.two_qubit_kondo_reactive"
 
 
 def _context_config(run: Run) -> types.SimpleNamespace:
@@ -34,7 +35,7 @@ def _context_config(run: Run) -> types.SimpleNamespace:
             n_qubits=value_objects.QubitCount.ONE,
             dissipator=types.SimpleNamespace(operator_type=operator),
             interaction_type=None, J=0.0)
-    if run.system_fn == _DOUBLE:
+    if run.system_fn in (_DOUBLE, _DOUBLE_REACTIVE):
         return types.SimpleNamespace(
             n_qubits=value_objects.QubitCount.TWO,
             dissipator=types.SimpleNamespace(operator_type=operator),
@@ -42,7 +43,8 @@ def _context_config(run: Run) -> types.SimpleNamespace:
                 run.system_params["interaction"]),
             J=float(run.system_params["J"]))
     raise ValueError(
-        f"to_dataset knows the systems {_SINGLE!r} and {_DOUBLE!r}, "
+        f"to_dataset knows the systems {_SINGLE!r}, {_DOUBLE!r} and "
+        f"{_DOUBLE_REACTIVE!r}, "
         f"not {run.system_fn!r}.")
 
 

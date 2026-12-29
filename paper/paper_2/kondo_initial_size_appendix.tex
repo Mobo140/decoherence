@@ -1,0 +1,23 @@
+The primary comparison in this study was the larger network against
+the slope fit. We also compared it with the smaller network. For each
+contrast seven of nine conditional 95\% intervals exclude zero
+(Table~\ref{tab:initial_size_pairs_en}). All nine contrasts with
+the larger arm's training median excluded zero. The same test cases
+are reused across initializations.
+
+\begin{center}
+\includegraphics[width=.73\textwidth]{../figures_fixed/dimer_size_en.pdf}
+\captionof{figure}{(A) Mean absolute errors averaged over three
+initializations for each training size. Lines connect the same
+physical cohorts. (B) Mean paired differences after first averaging
+the three losses per trajectory. The thick segments show 95\%
+intervals. Thin segments give 97.5\% intervals for the two comparisons.}
+\label{fig:kondo_initial_size}
+\end{center}
+
+A retrospective pooled analysis resamples whole trajectories within
+cohort 30\,000 times after averaging the three losses for each case.
+Differences from the slope and the smaller network are $-5.897$
+and $-3.378$, with Bonferroni-adjusted 97.5\% intervals
+$[-8.656,-3.316]$ and $[-4.681,-2.117]$.
+\input{kondo_initial_size_pairs.tex}

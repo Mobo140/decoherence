@@ -1,0 +1,115 @@
+\section{Generator calibration}
+\label{sec:joint-count}
+
+Suppose now that both $J$ and $k$ are unknown. The ranges in
+Section~\ref{sec:law}, $g$, $\theta$ and $\eta=1$ are known.
+In addition to repeated copies of the target state we may prepare
+a known product state under the same generator. We count each
+combination of preparation, axis pair and delay as one cell.
+The list is fixed before any observation.
+
+\paragraph{Minima.}
+Over all targets with $C_E(0)>0$, the minimum is
+\textbf{six cells} with general axes or \textbf{seven} with
+Cartesian axes. Each minimum uses one reference cell.
+If only the target can be prepared, the corresponding minima
+are \textbf{nine} and \textbf{eleven}. The target quantity is
+the time. Individual parameters need not be identifiable in
+every state.
+
+\subsection{Why eight target cells fail}
+
+Set $J=0.6$ and compare $k=0$ and $k=1$. Both generators
+preserve the same full-rank Gibbs state, with populations
+proportional to $(1,\ee^{-12},\ee^{-12},\ee^{-12})$ in the
+order $S,+,0_T,-$. By Eq.~\eqref{eq:modes},
+\[
+ \lambda_s(0)>0.7c>0.6c=\lambda_2(1).
+\]
+Thus every nonzero coherence at $k=0$ crosses earlier than
+every nonzero coherence at $k=1$.
+
+For either generator, map traceless perturbations of this
+state to the three moments per cell. Write $r_k$ for the
+rank on diagonal perturbations. Any successful design must
+work at each fixed $k$. By Section~\ref{sec:kernel} its full
+rank is $12+r_k$. Also $r_k\ge1$. At least one axis must
+have a longitudinal component to see $Q_{xz}$ and $Q_{yz}$,
+and its marginal then sees $M_z$.
+
+With at most eight cells the two images lie in at most
+24 dimensions. Their intersection has dimension at least
+$r_0+r_1$, strictly larger than either diagonal image.
+A real vector space is not the union of two proper subspaces.
+Choose a common record outside both diagonal images. Its
+two preimages have nonzero coherence. Scaling both by the
+same small number and adding the Gibbs state gives positive
+states with equal measurements and distinct times.
+Appendix~\ref{app:self} proves the stronger Cartesian bound
+and gives both optimal target-only designs.
+
+If a reference is used, it supplies no state information at
+fixed $J,k$. The target still requires the five or six cells of
+Section~\ref{sec:counts}. It remains to exhibit a single reference
+cell which identifies the generator.
+
+\subsection{Two moments from one probe}
+\label{sec:profile}
+
+Use $ZZ$ at $h=0.5$ on
+$\ket0\otimes(\ket0+\ket1)/\sqrt2$. Initially
+$M_z=D_z=1/2$ and $A_z=0$. Twice the differences
+$P_{+-}-P_{-+}$ and $P_{++}-P_{--}$ therefore yield
+\begin{equation}
+ \begin{aligned}
+ x&=\ee^{-\lambda_s h}\cos(\Delta h),\\
+ y&=\ee^{-\lambda_1\tau},\qquad \tau=h .
+ \end{aligned}
+ \label{eq:refmoments}
+\end{equation}
+The same two moments are available separately, without the
+factor two, from $\ket{01}$ at $h$ and $\ket{00}$ at any fixed
+$\tau>0$. This second construction lets the slower signal decay
+longer before readout.
+
+Here is a global inversion. Put $\gamma=c/2$, $\xi=1-k$ and
+$G=\Delta/(1-\ee^{-\Delta/\theta})$. For each trial gap
+compute
+\begin{equation}
+ \begin{aligned}
+ \xi_y(\Delta)&=\clip_{[0,1]}\!
+ \left(\frac{-\log y/(\gamma\tau)-2\theta}{G-\theta}\right),\\
+ B_s&=G(1+3\ee^{-\Delta/\theta})/2-\theta,\\
+ s_y(\Delta)&=\gamma(2\theta+\xi_y B_s).
+ \end{aligned}
+ \label{eq:profile}
+\end{equation}
+For $y\le0$ set $\xi_y=1$. The first line inverts
+$\lambda_1=\gamma[2\theta+\xi(G-\theta)]$ subject to its
+physical range. The last line is the corresponding $\lambda_s$.
+
+The function $F_y(\Delta)=\ee^{-h s_y(\Delta)}\cos(h\Delta)$
+is strictly decreasing throughout $[1.6,4.8]$. Indeed,
+$0<G'<1$, $0<B_s<G-\theta$ and
+$\abs{B_s'}<0.515$ by differentiation, using
+$\ee^{-\Delta/\theta}\le\ee^{-8}$ and $G<4.81$.
+On each smooth piece $\abs{\xi_y'}\le1/(G-\theta)$,
+so $\abs{s_y'}<0.006$. In contrast,
+$\sin(h\Delta)>0.67$. Thus
+\[
+ F_y'=-h\ee^{-h s_y}
+ \big[\sin(h\Delta)+s_y'\cos(h\Delta)\big]<-0.32 .
+\]
+Continuity across the clipping points preserves the bound on
+secant slopes. Solve $F_y(\Delta)=x$, choosing the nearer
+endpoint in signal space if necessary. Then $J=\Delta/4$ and
+$k=1-\xi_y(\Delta)$. This proves uniqueness including $k=1$.
+The target cells at $h=0.5$ satisfy the sine condition uniformly,
+completing the proof of the total counts.
+
+For targets read only at preparation, one must likewise add
+one reference to each static count. Even complete knowledge of
+the initial target does not determine $k$. For example,
+$(\ket{+}+\ket{-})/\sqrt2$ and any allowed white admixture
+have lifetime $1/f(k)$, where $f(k)=\lambda_2(J,k)$ and
+$\partial_k f=c(3\theta-G)/2<0$.

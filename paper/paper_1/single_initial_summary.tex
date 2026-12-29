@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.4}
+\caption{Absolute-time prediction errors on new trajectories. Each entry gives the mean and sample SD of three cohort metrics. Neural metrics average the three initialization-specific results within a cohort. A and B denote constant and variable damping, and C denotes variable dephasing.}\label{tab:single_initial_en}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Scenario & Predictor & MAE & $R^2$ & $C_3$ \\ \hline
+A & Measured decay fit & $0.691\pm0.037$ & $0.815\pm0.052$ & $1.664\pm0.133$ \\ \hline
+A & BiLSTM without estimate & $0.526\pm0.045$ & $0.928\pm0.012$ & $0.977\pm0.125$ \\ \hline
+A & BiLSTM + estimate & $0.449\pm0.038$ & $0.951\pm0.004$ & $0.839\pm0.102$ \\ \hline
+A & Residual BiLSTM & $0.406\pm0.033$ & $0.948\pm0.010$ & $0.747\pm0.111$ \\ \hline
+A & Train median & $2.449\pm0.184$ & $-0.113\pm0.016$ & $3.703\pm0.214$ \\ \hline
+B & Measured decay fit & $1.951\pm0.209$ & $-0.251\pm0.190$ & $4.886\pm0.596$ \\ \hline
+B & BiLSTM without estimate & $0.784\pm0.027$ & $0.823\pm0.005$ & $1.556\pm0.071$ \\ \hline
+B & BiLSTM + estimate & $0.693\pm0.058$ & $0.860\pm0.009$ & $1.377\pm0.126$ \\ \hline
+B & Residual BiLSTM & $0.702\pm0.071$ & $0.856\pm0.017$ & $1.337\pm0.163$ \\ \hline
+B & Train median & $2.303\pm0.028$ & $-0.003\pm0.002$ & $4.739\pm0.006$ \\ \hline
+C & Measured decay fit & $0.701\pm0.047$ & $0.631\pm0.068$ & $1.940\pm0.145$ \\ \hline
+C & BiLSTM without estimate & $0.356\pm0.021$ & $0.902\pm0.015$ & $0.743\pm0.053$ \\ \hline
+C & BiLSTM + estimate & $0.355\pm0.018$ & $0.906\pm0.012$ & $0.760\pm0.034$ \\ \hline
+C & Residual BiLSTM & $0.359\pm0.020$ & $0.902\pm0.011$ & $0.728\pm0.034$ \\ \hline
+C & Train median & $1.519\pm0.054$ & $-0.001\pm0.001$ & $3.014\pm0.147$ \\ \hline
+\end{tabular}
+\end{table*}

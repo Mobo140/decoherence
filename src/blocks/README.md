@@ -173,6 +173,14 @@ qubits).
 `record_series(record) -> Observations`
 : `outcome_q1, outcome_q2, ...` as floats.
 
+`likelihood.record_log_likelihood(system, channels, rho0, record) -> RecordLikelihood`
+: forward Born-rule likelihood of one z-basis record.  This is a distinct
+  inference problem from predicting ensemble ``T2E``: each observed outcome
+  conditions the next state.  Compare candidate models with
+  `likelihood.select_model`; feed their per-step log-likelihood ratio to
+  `likelihood.cusum_log_likelihood_ratio` for an explicitly calibrated
+  one-sided drift alarm.
+
 Transforms of `Observations`:
 `combine(*observations)` merges series (duplicate names are an error),
 `select(obs, names)` keeps the named series in that order,

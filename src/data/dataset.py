@@ -8,10 +8,11 @@ from typing import Any
 import numpy as np
 
 
-# Arrays with one entry per window; `censored` may be empty.
+# Arrays with one entry per window; `censored` and `trajectory_id` may be empty
+# for legacy datasets that have no explicit source-trajectory provenance.
 _REQUIRED_PER_WINDOW = (
     "t_obs", "t_decoh_abs", "remaining_time", "risk_labels")
-_OPTIONAL_PER_WINDOW = ("censored",)
+_OPTIONAL_PER_WINDOW = ("censored", "trajectory_id")
 
 
 @dataclasses.dataclass
@@ -47,6 +48,10 @@ class Dataset:
             means the value is unknown.
         censored: True where t_decoh_abs is only a lower bound (the
             threshold was not crossed by t_max). Empty if unknown.
+        trajectory_id: Integer identifier of the physical trajectory that
+            produced a window. It is not a model input; it preserves the
+            grouping needed for split checks and trajectory-level bootstrap.
+            Empty only for legacy datasets without this provenance.
 
     Raises:
         ValueError: If `sequences` is not 3-D, its last axis does not match
@@ -69,6 +74,8 @@ class Dataset:
         default_factory=dict)
     censored: np.ndarray = dataclasses.field(
         default_factory=lambda: np.zeros(0, dtype=bool))
+    trajectory_id: np.ndarray = dataclasses.field(
+        default_factory=lambda: np.zeros(0, dtype=np.int64))
 
     def __post_init__(self) -> None:
         n_windows = len(self.sequences)

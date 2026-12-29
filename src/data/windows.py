@@ -33,6 +33,7 @@ class _Windows:
     t_decoh_abs: list[float] = dataclasses.field(default_factory=list)
     remaining: list[float] = dataclasses.field(default_factory=list)
     risk: list[int] = dataclasses.field(default_factory=list)
+    trajectory_id: list[int] = dataclasses.field(default_factory=list)
     split: list[str] = dataclasses.field(default_factory=list)
     interaction_codes: list[float] = dataclasses.field(default_factory=list)
     dissipator_codes: list[float] = dataclasses.field(default_factory=list)
@@ -236,6 +237,7 @@ def pad_features(sequences: list[np.ndarray]) -> list[np.ndarray]:
 def _add_trajectory_windows(
     rows: _Windows,
     trajectory: value_objects.TrajectoryResult,
+    trajectory_id: int,
     ends: np.ndarray,
     split: str,
     window_length: int,
@@ -259,6 +261,7 @@ def _add_trajectory_windows(
         rows.t_decoh_abs.append(trajectory.t_decoh)
         rows.remaining.append(remaining)
         rows.risk.append(risk)
+        rows.trajectory_id.append(trajectory_id)
         rows.split.append(split)
         rows.interaction_codes.append(interaction)
         rows.dissipator_codes.append(dissipator)
@@ -340,7 +343,7 @@ def build_dataset(
         ends = sample_window_ends(
             valid, samples_per_trajectory, min_window_gap, rng)
         _add_trajectory_windows(
-            rows, traj, ends, split_of[i], window_length, horizon, censored)
+            rows, traj, i, ends, split_of[i], window_length, horizon, censored)
     if not rows.sequences:
         raise RuntimeError(
             "No valid pre-decoherence windows found. "
@@ -377,6 +380,7 @@ def _assemble(
         t_decoh_abs=np.array(rows.t_decoh_abs, dtype=np.float32),
         remaining_time=np.array(rows.remaining, dtype=np.float32),
         risk_labels=np.array(rows.risk, dtype=np.float32),
+        trajectory_id=np.array(rows.trajectory_id, dtype=np.int64),
         train_idx=train_idx,
         val_idx=val_idx,
         test_idx=test_idx,

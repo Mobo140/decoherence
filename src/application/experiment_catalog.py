@@ -30,6 +30,8 @@ class ExperimentEntry:
             is not retried blindly) or "replication" (checks another
             experiment rather than producing a result of its own).
         note: Caveat about how the committed results were produced.
+        publication_eligible: Whether this record supplies evidence retained
+            in the current manuscripts; archival ML studies are False.
     """
 
     id: str
@@ -42,6 +44,7 @@ class ExperimentEntry:
     supports_fast: bool = True
     status: str = "cited"
     note: str = ""
+    publication_eligible: bool = True
 
 
 CATALOG: list[ExperimentEntry] = [
@@ -63,8 +66,11 @@ CATALOG: list[ExperimentEntry] = [
         ("e4_cross_system_p1.csv",), status="cited"),
     ExperimentEntry(
         "E5", "Inverse baseline", "experiments.paper1.e5_inverse_baseline",
-        "1", "C3", "B",
-        ("e5_inverse_baseline.csv",), status="cited"),
+        "-", "-", "B",
+        ("e5_inverse_baseline.csv",), status="superseded",
+        note="Historical mismatched-window CSV remains excluded. The corrected "
+             "comparison is archived in e5_matched_comparison_20261213/summary.json; "
+             "it concerns two specified procedures, not all inverse methods."),
     ExperimentEntry(
         "E6", "2q improved (E6a/b/c)", "experiments.paper2.e6_2qubit_improved",
         "2", "C2", "D, E",
@@ -267,9 +273,20 @@ CATALOG: list[ExperimentEntry] = [
 ]
 
 
-# Paper-cited champions (PROJECT_PLAN / CURRENT_STATUS). The dashboard uses
-# these so the UI does not silently pick a weak row from a mixed CSV.
-CHAMPIONS = [
+# Keep archival records accessible without presenting them as current evidence.
+CATALOG = [dataclasses.replace(
+    entry, paper="-", claim="-",
+    status="superseded" if entry.id.startswith("E") else entry.status,
+    publication_eligible=entry.id in {"R9", "R28"},
+    note=("Archived study; not evidence for the current prescribed-acquisition "
+          "ML comparisons. " + entry.note) if entry.id not in {"R9", "R28"}
+          else entry.note,
+) for entry in CATALOG]
+
+
+# Historical rankings from target-selected acquisition. These remain available
+# as archival metadata, never as current dashboard champions.
+ARCHIVED_CHAMPIONS = [
     {"scenario": "A", "label": "1q σ₋ const", "r2": 1.000,
      "model": "physics_only", "run": "R13 mean", "auroc": 1.000,
      "goal": 0.999},
@@ -287,12 +304,14 @@ CHAMPIONS = [
      "goal": 0.70},
 ]
 
+ARCHIVED_CHAMPIONS = [dict(row, publication_eligible=False)
+                      for row in ARCHIVED_CHAMPIONS]
+CHAMPIONS: list[dict] = []
 CLAIMS = [
-    {"id": "C1", "ok": True, "text": "physics baseline R²≥0.999 ✓"},
-    {"id": "C2", "ok": True, "text": "residual > ablations на B, C ✓"},
-    {"id": "C3", "ok": True, "text": "AUROC 0.947 @ f=0.15 ✓ (R² плато 0.73)"},
-    {"id": "C4", "ok": True, "text": "AUROC 0.942 @ σ=0.05 ✓"},
-    {"id": "C5", "ok": False, "text": "mixed слабее per-Hamiltonian"},
+    {"id": "S1", "ok": True,
+     "text": "Fixed initial window: slope input improves mean MAE in scenario B; no consistent residual gain in B/C."},
+    {"id": "K1", "ok": True,
+     "text": "Matched Kondo test: Transformer MAE 18.81 (480 train) to 15.43 (3200); physical control 21.33."},
 ]
 
 

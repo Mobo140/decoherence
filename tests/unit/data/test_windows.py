@@ -233,6 +233,18 @@ def test_build_dataset_splits_whole_trajectories():
     assert len(ds.train_idx) == 9 and len(ds.val_idx) == 3
 
 
+def test_build_dataset_records_explicit_source_trajectory_ids():
+    ds = _build(samples_per_trajectory=3)
+    assert ds.trajectory_id.dtype == np.int64
+    assert set(ds.trajectory_id) == set(range(6))
+    for trajectory_id in np.unique(ds.trajectory_id):
+        rows = np.where(ds.trajectory_id == trajectory_id)[0]
+        assert len(rows) == 3
+        split_count = sum(np.intersect1d(rows, split_).size > 0 for split_ in
+                          (ds.train_idx, ds.val_idx, ds.test_idx))
+        assert split_count == 1
+
+
 def test_build_dataset_metadata_records_the_construction():
     ds = _build(seed=11)
     assert ds.metadata == {

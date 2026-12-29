@@ -21,6 +21,7 @@ setup(
         'uvicorn>=0.27.0',
     ],
     extras_require={
+        'catboost': ['catboost==1.2.10'],
         # notebooks/figures.ipynb
         'notebook': ['matplotlib>=3.7.0'],
         # tests/ (fastapi's TestClient needs httpx)

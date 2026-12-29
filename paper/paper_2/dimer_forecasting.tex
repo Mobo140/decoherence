@@ -1,0 +1,227 @@
+\section{Forecasting when the environment is incompletely known}
+\label{app:forecast}
+
+The following tests distinguish three sources of uncertainty.
+Calibration may be incomplete, the future dissipation may vary, and
+the assumed state or channel family may be wrong. The data in each
+comparison are common to its estimators. Different comparisons have
+different information budgets and separate evaluation cases.
+
+\subsection{Random intensity and reference-pair calibration}
+
+To specify a distribution of intensity histories we draw $X_0\sim N(0,1)$ and use
+\begin{equation}
+ X_{j+1}=\alpha X_j+\sqrt{1-\alpha^2}\,\xi_j,\qquad
+ \alpha=\ee^{-0.01/\tau},\quad
+ \eta_j=\exp(sX_j-s^2/2),\qquad \xi_j\stackrel{\rm iid}{\sim}N(0,1).
+ \label{eq:ou}
+\end{equation}
+This stationary Ornstein--Uhlenbeck process for the log intensity
+requires no initial burn-in. Coherence itself evolves from preparation.
+We linearly interpolate the positive intensity between samples,
+integrate it and solve $w(t)=w_*$. All copies within a case share the
+same path. The observation horizon for a simulated label is 800.
+Early events retain their initial measurement schedule. Absence of
+a crossing is recorded as right censoring. Neither case occurred
+in the following nominal evaluation samples.
+
+Let $J$ be known and $k=J_0(x)^2$ unknown, with $x$ uniform on $[0,2\pi]$.
+For a reference product state with both spins polarized along $U$,
+an $XY$ readout at delay $h$ yields
+\[
+ m_{1x}=m_{2y}=\ee^{-A}/\sqrt2,\qquad
+ C_{xy}=\ee^{-B'}/2,\qquad A=\lambda_1 w(h),\quad B'=\lambda_2 w(h).
+\]
+The two modes determine $D'=(3A-B')/2=d w(h)$ and
+$Q'=(B'-A)/2=q w(h)$. For positive exposure,
+\begin{equation}
+ k=\frac{GQ'-\theta D'}{GQ'+\theta D'},\qquad
+ w(h)=\frac{D'/G+Q'/\theta}{c}.
+ \label{eq:probe}
+\end{equation}
+This requires precisely the same exposure for reference and target.
+We choose the largest $h=(\pi/2+n\pi)/\Delta\le20$ for nonnegative
+integer $n$. The reference uses 40\% of all shots. The remaining
+60\% are divided equally among the five target cells of
+Table~\ref{tab:sharp}. The free fit maximizes the joint-count
+likelihood over $k,w(h)$. The restricted one sets $w(h)=h$.
+Each uses the same reference outcomes and linear target inversion
+with its estimated calibration. The estimate
+$\max(0,h+\widehat w_*-\widehat w(h))$ continues intensity at one.
+
+Three cohorts each contain 64 pure and 64 mixed states for each of
+the three calibrated $J$ values, with constant and modulated
+($s=0.3,\tau=2$) intensities paired. Among 576 mixed states under
+modulation, the primary comparison at 63\,000 shots gives MAE 11.297
+for the free fit and 9.731 for the restricted one. The difference
+is $+1.566$ $[0.692,2.427]$. At 189\,000 shots the corresponding
+errors are 8.224 and 9.005, with difference $-0.781$
+$[-1.490,-0.097]$. The latter budget is secondary. These results
+illustrate the sampling cost of estimating a second parameter from
+a short decay.
+
+\subsection{A common initial record with hidden exchange and spatial correlation}
+\label{app:record}
+
+In the forecasting studies below, each simulation independently draws a
+Haar pure state and uniform $J\in[0.4,1.2]$, $x\in[0,2\pi]$,
+$s\in[0,0.3]$ and $\tau\in[0.5,2]$, subject to any specified change
+of preparation. All methods receive $20\times15$ measured means.
+At times $0,1,\ldots,19$, each of nine Cartesian settings uses
+1000 fresh pairs, totalling 180\,000 per record. We keep the six
+local means from the three parallel settings and the nine products.
+The other six settings contribute only the product signs. No true
+state, rates, intensity history or admixture fraction enters the
+predictors. At time 20 the requested prediction is the absolute
+time from preparation. The schedule and eligibility are set without
+the unknown crossing. Training labels include the subsequent
+simulated evolution. The shot count covers only the predictor inputs.
+
+For an exact record, $D+\ii A$ in Eq.~\eqref{eq:rotation} rotates
+by $\ee^{\ii\Delta}$ in one time unit. If this signal is nonzero
+the gap is unambiguous over $[1.6,4.8]$, an interval shorter than
+$2\pi$. Nonzero vector and quadrupole components can then provide
+$A,B'$ in Eq.~\eqref{eq:probe} through their decay ratios.
+Section~\ref{sec:scope} gives an exception. With finite measurements
+we use all twenty time points and a constant-intensity working model.
+
+\paragraph{Likelihood.}
+Fit a pure state in a local chart with one reference amplitude
+and three complex ratios, together with $\Delta\in[1.6,4.8]$
+and $k\in[0,1]$. The bath convention, $g$, $\theta$ and the
+functional form of the generator are known. With $n_{tirs}$ the
+parallel-setting counts reconstructed via Eq.~\eqref{eq:joint}
+and $m_{tijv}$ the off-axis counts of product sign $v$, the
+objective, up to constants, is
+\begin{equation}
+ \ell=\sum_{t,i,r,s} n_{tirs}\log P^{ii}_{rs}(t)
+      +\sum_{t,i\ne j,v=\pm1}m_{tijv}\log\frac{1+v C_{ij}(t)}2 .
+ \label{eq:likelihood}
+\end{equation}
+The three summaries of one parallel setting share the same outcomes
+and enter as one multinomial table. Initialize the gap from the
+periodogram of $D+\ii A$, take $k=0.5$, and infer the pure component from the leading eigenvector of the
+averaged inverse-evolved estimates. Maximize with L-BFGS-B for at most
+180 iterations and allow one restart from the last iterate on
+nonconvergence. A vanishing frequency signal or failed fit would
+use the training median. The prediction is the root with unit
+intensity, truncated to the same $[20,615.85]$ range as the larger
+network. The training procedures and controls are specified in
+Appendix~\ref{app:size}.
+
+\begin{center}
+\includegraphics[width=.83\textwidth]{../figures_dimer/dimer_forecast_en.pdf}
+\captionof{figure}{Common initial records, 600 new trajectories.
+(A) Empirical cumulative distribution of absolute errors, averaging
+the three empirical distributions for the Transformer.
+(B) Paired differences in mean absolute error, likelihood fit minus
+the average loss of three fixed Transformers, within each cohort
+and pooled. Bars are 95\% trajectory bootstrap intervals.}
+\label{fig:forecast}
+\end{center}
+
+On three new cohorts of 200 trajectories the mean absolute errors
+of the fit were 7.575, 6.491 and 7.620. The averaged losses of the
+large Transformers were 17.256, 13.149 and 14.446. Pooled MAEs
+were 7.228 and 14.950, giving the primary difference $-7.722$
+$[-9.014,-6.456]$ (Fig.~\ref{fig:forecast}). Averaging predictions
+before scoring gave 13.848. The smaller networks averaged 17.189,
+the measured log slope gave 21.474 and the larger training median
+57.335. All 600 fits converged and none hit the upper cap. The
+absolute errors for $J$ and $k$ averaged 0.000297 and 0.04064.
+The fit uses the physical family explicitly. Its advantage here
+is conditional on this information and on the distribution of paths.
+
+\subsection{Sensitivity to the preparation and dynamics}
+
+A fresh sample of 600 matched triplets separates two changes to the
+nominal simulation. One replaces the initial state by
+$0.9\rho_0+0.1I/4$. The relative time is unchanged because the
+diagonal sector is invariant, even though $I/4$ can evolve.
+The other adds constant dephasing $c\theta\Diss[F_z]$ outside the
+common intensity factor in Eq.~\eqref{eq:generator}. This multiplies
+entry $ij$ by $\exp[-c\theta(m_i-m_j)^2t/2]$ with
+$(m_S,m_+,m_0,m_-)=(0,1,0,-1)$. The physical draws and intensity
+are paired within triplets, with new outcomes in each condition.
+The procedures and weights are unchanged.
+
+\begin{center}\small
+\captionof{table}{Sensitivity to departures from the fitted family.
+All columns except the last are MAEs. Network loss averages individual
+absolute errors. The ensemble averages the three predictions first.
+Intervals in the final column are paired 95\% intervals.}
+\label{tab:stress}
+\begin{tabular}{|l|r|r|r|r|c|}
+\hline
+Condition & Pure fit & Network & Ensemble & Slope & Fit minus network\\ \hline
+Nominal & 7.386 & 14.583 & 13.526 & 24.081 & $-7.197\ [-8.588,-5.840]$\\ \hline
+10\% admixture & 36.456 & 17.799 & 17.089 & 25.905 & $18.657\ [14.558,22.916]$\\ \hline
+Extra dephasing & 17.682 & 22.557 & 21.981 & 15.543 & $-4.874\ [-6.654,-3.227]$\\ \hline
+\end{tabular}
+\end{center}
+
+The primary change in fit-minus-network loss under extra dephasing
+was $+2.323$ $[0.204,4.382]$. The slope gave the smallest measured
+error in this condition. The larger reversal under admixture
+(Table~\ref{tab:stress}) motivated a separate test. Following the
+principle of including preparation uncertainty in dynamical
+estimation~\cite{Samach2022}, we fitted an extra parameter
+$\epsilon\in[0,0.5]$ initialized at 0.05. In the likelihood the
+identity component evolves with
+$p_S(t)=p_{\rm eq}+(1/4-p_{\rm eq})\ee^{-(d+3u)t}$ for
+$p_{\rm eq}=d/(d+3u)$, with $p_S=1/4$ when $d+3u=0$.
+Its parallel correlations are $(1-4p_S)/3$.
+
+On 600 new matched pairs, at 10\% admixture the extended fit gave
+7.938, the pure fit 40.549 and the network 18.827. The primary
+extended-fit minus network difference was $-10.889$
+$[-12.387,-9.461]$. The error in $k$ fell from 0.159 to 0.041 and
+the MAE for $\epsilon$ was 0.00372. At actual purity the extended
+fit gave 7.049 versus 6.814, a cost of $+0.235$ $[0.057,0.425]$.
+The one-parameter family does not cover arbitrary preparation errors.
+
+\subsection{Can supervised calibration improve the fit?}
+\label{app:calibration}
+
+For nominal pure states, let $\widetilde T,\widehat k$ be the
+untruncated fitted time and spatial coefficient. Fit a fractional
+correction $\widetilde T[1+b(\widehat k)]$ on the same 3200 training
+trajectories as the larger Transformer. The continuous linear spline
+$b$ has knots $0,0.05,0.10,0.162,0.25,0.4,0.6,0.8,1$.
+Its nine heights in $[-0.5,0.5]$ minimize total absolute error by
+linear programming, a restricted median regression~\cite{Koenker1978}.
+A scalar control adds the median training
+residual, $-0.630$.
+
+A second control uses the prior implied by uniform separation
+$x$ and $k=J_0(x)^2$. It approximates the observed $\widehat k$
+by a Gaussian perturbation of $k$ clipped to $[0,1]$. Endpoint
+observations use the corresponding Gaussian tail probabilities.
+The posterior median of $k$ on 4096 midpoint nodes in $x$ replaces
+$\widehat k$ in the lifetime calculation, holding the fitted state
+and gap fixed. Validation on 400 separate cases selected a width
+of 0.025 among $0,0.01,0.025,0.05,0.1,0.2$. This is a reduced
+prior-based estimator. It does not integrate the joint posterior
+of the state and intensity path. All four predictions use identical
+training-derived limits.
+
+\begin{center}
+\includegraphics[width=.80\textwidth]{../figures_dimer/dimer_calibration_en.pdf}
+\captionof{figure}{Supervised calibration. (A) Learned fractional
+correction as a function of fitted spatial correlation. (B) Mean
+paired differences in absolute time error on 1200 new trajectories,
+with 95\% intervals. The prior-based comparator uses the distribution
+of the physical separation.}
+\label{fig:calibration}
+\end{center}
+
+Validation slightly favoured the prior-based procedure (7.188 versus
+7.436 for the spline). On three new cohorts of 400, MAEs were
+7.458 for the raw fit, 7.418 for the scalar shift, 7.280 for the
+prior and 7.023 for the learned correction. The primary difference
+against the prior was $-0.258$ $[-0.451,-0.071]$. The difference
+against the raw fit was $-0.435$ $[-0.592,-0.281]$, a reduction
+of 5.8\% (Fig.~\ref{fig:calibration}). Neither the validation data
+nor this test changed the fitted heights. The correction and
+the unknown-admixture fit were evaluated separately. Their
+improvements cannot be added.

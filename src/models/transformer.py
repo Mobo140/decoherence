@@ -39,6 +39,7 @@ from src.data import dataset as dataset_lib
 from src.domain import ports
 from src.domain import value_objects
 from src.models import physics_prior
+from src.training.targets import TargetTransform
 from src.training import loop
 from src.training import losses
 from src.training import standardize
@@ -165,6 +166,8 @@ class TransformerPredictor(ports.IPredictor):
     dim_ff: int = 256
     dropout: float = 0.1
     t_max: float = 10.0
+    target_transform: str = "identity"
+    risk_weight: float = 1.0
 
     net: TransformerNet | None = dataclasses.field(
         default=None, init=False, repr=False)
@@ -176,6 +179,9 @@ class TransformerPredictor(ports.IPredictor):
     device: str = dataclasses.field(default="cpu", init=False, repr=False)
 
     def __post_init__(self) -> None:
+        TargetTransform(self.target_transform)
+        if not np.isfinite(self.risk_weight) or self.risk_weight < 0:
+            raise ValueError("risk_weight must be finite and nonnegative.")
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
 
     @property
@@ -207,8 +213,10 @@ class TransformerPredictor(ports.IPredictor):
             reg_norm, _risk_logit = self.net(x)
             remaining = (float(reg_norm.item()) * self.target_scaler.std
                          + self.target_scaler.mean)
-            remaining = max(0.0, remaining)
-            t_decoh_pred = float(np.clip(t_obs + remaining, 0.0, self.t_max))
+            remaining = float(TargetTransform(self.target_transform).inverse(remaining))
+            # A training-derived upper cap cannot place an event before observation.
+            t_decoh_pred = float(np.clip(
+                t_obs + remaining, max(0.0, t_obs), max(0.0, t_obs, self.t_max)))
             risk = physics_prior.remaining_to_risk(remaining, horizon)
         return value_objects.PredictionResult(
             t_decoh_predicted=t_decoh_pred,
@@ -249,6 +257,18 @@ class TransformerPredictor(ports.IPredictor):
     # Serialisation
     # ------------------------------------------------------------------
 
+    def _build_net(self, n_features: int) -> nn.Module:
+        """Construct the window encoder; training and observation contracts stay shared."""
+        return TransformerNet(n_features, self.d_model, self.n_heads,
+                              self.n_layers, self.dim_ff, self.dropout)
+
+    def _checkpoint_options(self) -> dict:
+        return {}
+
+    @classmethod
+    def _restore_options(cls, checkpoint: dict) -> dict:
+        return {}
+
     def state_bytes(self) -> bytes:
         """Serialises the network, scalers and configuration (torch.save).
 
@@ -267,6 +287,9 @@ class TransformerPredictor(ports.IPredictor):
             "feature_std": self.feature_scaler.std,
             "target_mean": self.target_scaler.mean,
             "target_std": self.target_scaler.std,
+            "t_max": self.t_max,
+            "target_transform": self.target_transform,
+            "risk_weight": self.risk_weight,
             "dt": self.dt,
             "d_model": self.d_model,
             "n_heads": self.n_heads,
@@ -274,6 +297,7 @@ class TransformerPredictor(ports.IPredictor):
             "dim_ff": self.dim_ff,
             "dropout": self.dropout,
             "n_features": self.net.input_proj.in_features,
+            **self._checkpoint_options(),
         }, buf)
         return buf.getvalue()
 
@@ -293,12 +317,12 @@ class TransformerPredictor(ports.IPredictor):
             d_model=ckpt["d_model"], n_heads=ckpt["n_heads"],
             n_layers=ckpt["n_layers"], dim_ff=ckpt["dim_ff"],
             dropout=ckpt["dropout"],
+            t_max=ckpt.get("t_max", 10.0),
+            target_transform=ckpt.get("target_transform", "identity"),
+            risk_weight=ckpt.get("risk_weight", 1.0),
+            **cls._restore_options(ckpt),
         )
-        net = TransformerNet(
-            n_features=ckpt["n_features"], d_model=ckpt["d_model"],
-            n_heads=ckpt["n_heads"], n_layers=ckpt["n_layers"],
-            dim_ff=ckpt["dim_ff"], dropout=ckpt["dropout"],
-        )
+        net = p._build_net(ckpt["n_features"])
         net.load_state_dict(ckpt["state_dict"])
         net.eval()
         p.net = net
@@ -313,20 +337,29 @@ class TransformerPredictor(ports.IPredictor):
     # Training
     # ------------------------------------------------------------------
 
+    def _prepare_fit(self, ds):
+        """Optional measured-context preparation; the ordinary model needs none."""
+
+    def _regression_values(self, ds, idx):
+        return TargetTransform(self.target_transform).forward(ds.remaining_time[idx])
+
+    def _batch_loss(self, batch, reg_loss, bce):
+        xb, yb, rb = (t.to(self.device) for t in batch)
+        reg_pred, risk_pred = self.net(xb)
+        return reg_loss(reg_pred, yb) + self.risk_weight * bce(risk_pred, rb)
+
     def _fit(
         self, ds: dataset_lib.Dataset, options: loop.FitOptions
     ) -> tuple[list[float], list[float]]:
         train = ds.train_idx
         val = ds.val_idx
+        self._prepare_fit(ds)
         self.feature_scaler = standardize.Standardizer.fit(
             ds.sequences[train], axis=(0, 1))
         self.target_scaler = standardize.Standardizer.fit(
-            ds.remaining_time[train])
+            self._regression_values(ds, train))
 
-        self.net = TransformerNet(
-            ds.sequences.shape[-1], self.d_model, self.n_heads,
-            self.n_layers, self.dim_ff, self.dropout,
-        ).to(self.device)
+        self.net = self._build_net(ds.sequences.shape[-1]).to(self.device)
 
         reg_loss = losses.get_loss(options.regression_loss).as_torch()
         bce = nn.BCEWithLogitsLoss()
@@ -337,9 +370,7 @@ class TransformerPredictor(ports.IPredictor):
             Args:
                 batch: Tensors (window, target, risk label) for one batch.
             """
-            xb, yb, rb = (t.to(self.device) for t in batch)
-            reg_pred, risk_pred = self.net(xb)
-            return reg_loss(reg_pred, yb) + bce(risk_pred, rb)
+            return self._batch_loss(batch, reg_loss, bce)
 
         return loop.fit(
             self.net,
@@ -353,6 +384,13 @@ class TransformerPredictor(ports.IPredictor):
             label="Transformer",
         )
 
+    def _batch_arrays(self, ds, idx):
+        return (
+            self.feature_scaler.apply(ds.sequences[idx]),
+            self.target_scaler.apply(self._regression_values(ds, idx)),
+            ds.risk_labels[idx],
+        )
+
     def _loader(
         self,
         ds: dataset_lib.Dataset,
@@ -360,11 +398,7 @@ class TransformerPredictor(ports.IPredictor):
         batch_size: int,
         shuffle: bool,
     ) -> torch_data.DataLoader:
-        arrays = (
-            self.feature_scaler.apply(ds.sequences[idx]),
-            self.target_scaler.apply(ds.remaining_time[idx]),
-            ds.risk_labels[idx],
-        )
+        arrays = self._batch_arrays(ds, idx)
         tensors = [torch.tensor(a, dtype=torch.float32) for a in arrays]
         return torch_data.DataLoader(
             torch_data.TensorDataset(*tensors),

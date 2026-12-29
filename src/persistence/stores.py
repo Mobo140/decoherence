@@ -430,6 +430,9 @@ def predictor_class_registry() -> dict[str, type[ports.IPredictor]]:
     Returns:
         Class name -> class, for every predictor a checkpoint can hold.
     """
+    from src.models.catboost import CatBoostPredictor
+    from src.models.window_encoders import WindowEncoderPredictor
+    from src.models.physics_transformer import PhysicsTransformerPredictor
     from src.models import lstm
     from src.models import physics_only
     from src.models import stretched_exp
@@ -438,6 +441,9 @@ def predictor_class_registry() -> dict[str, type[ports.IPredictor]]:
     return {
         "LSTMPredictor": lstm.LSTMPredictor,
         "TransformerPredictor": transformer.TransformerPredictor,
+        "CatBoostPredictor": CatBoostPredictor,
+        "WindowEncoderPredictor": WindowEncoderPredictor,
+        "PhysicsTransformerPredictor": PhysicsTransformerPredictor,
         "PhysicsOnlyPredictor": physics_only.PhysicsOnlyPredictor,
         "StretchedExpPredictor": stretched_exp.StretchedExpPredictor,
     }
@@ -455,6 +461,10 @@ def infer_predictor_kind(data: bytes) -> str:
         A key of `predictor_class_registry()`; "LSTMPredictor" when
         nothing else matches.
     """
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if "catboost.json" in archive.namelist():
+                return "CatBoostPredictor"
     if data[:1] in (b"{", b"[") or data[:1].lstrip()[:1] == b"{":
         try:
             payload = json.loads(data.decode())
@@ -472,6 +482,10 @@ def infer_predictor_kind(data: bytes) -> str:
             io.BytesIO(data), map_location="cpu", weights_only=False)
         if isinstance(ckpt, dict) and "hidden_size" in ckpt:
             return "LSTMPredictor"
+        if isinstance(ckpt, dict) and "physics_context_version" in ckpt:
+            return "PhysicsTransformerPredictor"
+        if isinstance(ckpt, dict) and "window_encoder_kind" in ckpt:
+            return "WindowEncoderPredictor"
         if isinstance(ckpt, dict) and "d_model" in ckpt:
             return "TransformerPredictor"
     except Exception:  # Not a torch file: fall through to the default.

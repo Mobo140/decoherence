@@ -457,6 +457,70 @@ def kondo_collapse_operators(
     return collapse
 
 
+def kondo_redfield_tensor(
+    hamiltonian: qt.Qobj,
+    spin_ops: SpinOperators,
+    positions: np.ndarray | Sequence[float],
+    *,
+    rho_J: float,
+    kT: float,
+    k_F: float,
+    dim: int,
+    tol: float = 1e-9,
+    secular: bool = False,
+) -> qt.Qobj:
+    """Builds the dissipative Kondo Bloch--Redfield superoperator.
+
+    The tensor keeps the cross terms between distinct Bohr frequencies when
+    ``secular`` is false.  Its bath spectrum is exactly the real, dissipative
+    Korringa spectrum used by :func:`kondo_collapse_operators`; the principal
+    value (Lamb-shift) part belongs to the explicit K2 Hamiltonian branch.
+    Consequently this is trace- and Hermiticity-preserving but, as expected
+    for nonsecular Redfield evolution, not guaranteed completely positive.
+
+    With ``secular=True`` only equal-frequency terms remain and the result is
+    algebraically identical to the Davies Lindbladian constructed from the
+    collapse operators.  This provides a non-negotiable calibration check.
+    """
+    validate_bath_parameters(rho_J, kT, k_F, dim, tol)
+    ham = _check_system(hamiltonian, spin_ops, positions)
+    if rho_J == 0.0:
+        return qt.liouvillian(ham, [])
+    kernel = kernel_matrix(positions, k_F=k_F, dim=dim)
+    weights, modes = np.linalg.eigh(kernel)
+    energies, vectors = np.linalg.eigh(ham)
+    bohr = energies[None, :] - energies[:, None]
+    labels, frequencies = _frequency_groups(bohr, tol)
+    prefactor = math.pi * rho_J ** 2 / 4.0
+    tensor = qt.liouvillian(hamiltonian, [])
+
+    for weight, mode in zip(weights, modes.T):
+        if weight < _MIN_KERNEL_EIGENVALUE:
+            continue
+        for axis in range(3):
+            collective = sum(amplitude * site[axis].full()
+                             for amplitude, site in zip(mode, spin_ops))
+            eigenbasis = vectors.conj().T @ collective @ vectors
+            parts = [qt.Qobj(vectors @ np.where(labels == group, eigenbasis, 0.0)
+                             @ vectors.conj().T, dims=hamiltonian.dims)
+                     for group in range(len(frequencies))]
+            # gamma(w) is the one-sided real bath correlation.  The two
+            # commutator terms below give 2*gamma*D[A] on the diagonal;
+            # gamma = rate/2 therefore recovers the Davies collapse rate.
+            gammas = [0.5 * prefactor * weight * float(bath_rate(w, kT))
+                      for w in frequencies]
+            for left, (a_left, gamma) in enumerate(zip(parts, gammas)):
+                for right, a_right in enumerate(parts):
+                    if secular and left != right:
+                        continue
+                    tensor += gamma * (
+                        qt.spre(a_left) * qt.spost(a_right.dag())
+                        - qt.spre(a_right.dag() * a_left)
+                        + qt.spre(a_right) * qt.spost(a_left.dag())
+                        - qt.spost(a_left.dag() * a_right))
+    return tensor
+
+
 def level_shifts(
     hamiltonian: qt.Qobj,
     spin_ops: SpinOperators,
@@ -546,3 +610,95 @@ def shifted_transitions(
     energies = np.linalg.eigvalsh(hamiltonian.full())
     shifted = energies + shifts
     return shifted[:, None] - shifted[None, :]
+
+
+def rkky_2d_range(k_f_distance: float, short_distance_cutoff: float) -> float:
+    """Returns the regularised 2D parabolic-band RKKY range function.
+
+    The continuum static susceptibility of a two-dimensional parabolic
+    electron gas is proportional to ``J0(x)Y0(x) + J1(x)Y1(x)``.  The
+    contact model is not meaningful at ``x=0``; a finite orbital radius is
+    represented by ``x -> sqrt(x**2 + cutoff**2)``.
+    """
+    if not (math.isfinite(k_f_distance) and k_f_distance >= 0.0):
+        raise ValueError("k_f_distance must be finite and non-negative.")
+    if not (math.isfinite(short_distance_cutoff)
+            and short_distance_cutoff > 0.0):
+        raise ValueError("short_distance_cutoff must be finite and positive.")
+    x = math.hypot(k_f_distance, short_distance_cutoff)
+    return float(special.j0(x) * special.y0(x) + special.j1(x) * special.y1(x))
+
+
+def collective_lamb_shift(
+    hamiltonian: qt.Qobj,
+    spin_ops: SpinOperators,
+    positions: np.ndarray | Sequence[float],
+    *,
+    rho_J: float,
+    kT: float,
+    k_F: float,
+    dim: int,
+    bandwidth: float,
+) -> qt.Qobj:
+    """Returns the second-order collective Lamb-shift Hamiltonian.
+
+    This is the principal-value partner of the same collective bath kernel
+    used by :func:`kondo_collapse_operators`, under a symmetric flat-band
+    convention.  The level-independent term is subtracted by setting the
+    trace of the returned Hamiltonian to zero.  The coefficient is in this
+    module's (both-spin DOS) convention, hence ``(rho_J**2)/8``.
+    """
+    validate_bath_parameters(rho_J, kT, k_F, dim, tol=1.0)
+    if not (math.isfinite(bandwidth) and 2.0 * bandwidth > math.pi * kT):
+        raise ValueError("bandwidth must satisfy 2 * bandwidth > pi * kT.")
+    ham = _check_system(hamiltonian, spin_ops, positions)
+    kernel = kernel_matrix(positions, k_F=k_F, dim=dim)
+    energies, vectors = np.linalg.eigh(ham)
+    elements = _site_elements(spin_ops, vectors)
+    strength = np.einsum(
+        "lL,alkm,aLkm->km", kernel, elements, elements.conj()).real
+    gaps = energies[:, None] - energies[None, :]
+    b_n = np.sum(strength * gaps, axis=1)
+    coefficient = -(rho_J ** 2) / 8.0 * math.log(
+        2.0 * bandwidth / (math.pi * kT))
+    shifts = coefficient * b_n
+    shifts -= shifts.mean()
+    return qt.Qobj(vectors @ np.diag(shifts) @ vectors.conj().T,
+                   dims=hamiltonian.dims)
+
+
+def rkky_2d_hamiltonian(
+    spin_ops: SpinOperators,
+    positions: np.ndarray | Sequence[float],
+    *,
+    rho_J: float,
+    k_F: float,
+    bandwidth: float,
+    short_distance_cutoff: float,
+) -> qt.Qobj:
+    """Returns the two-site 2D RKKY Hamiltonian in the flat-band convention.
+
+    The convention is ``H_RKKY = J_RKKY S1.S2`` with
+    ``J_RKKY = (rho_J**2 * bandwidth / (2*pi)) * F_2(k_F R)`` and ``F_2``
+    the regularised continuum susceptibility above.  It is explicitly a
+    two-spin, 2D parabolic-band model; it must not be used as a generic
+    kernel for other dimensions or material-specific bands.
+    """
+    if len(spin_ops) != 2:
+        raise ValueError("rkky_2d_hamiltonian needs exactly two spin sites.")
+    if not (math.isfinite(rho_J) and 0.0 <= rho_J < 1.0):
+        raise ValueError("rho_J must be finite and in [0, 1).")
+    if not (math.isfinite(k_F) and k_F > 0.0):
+        raise ValueError("k_F must be finite and positive.")
+    if not (math.isfinite(bandwidth) and bandwidth > 0.0):
+        raise ValueError("bandwidth must be finite and positive.")
+    points = np.asarray(positions, dtype=float)
+    if points.ndim == 1:
+        points = points[:, None]
+    if points.shape[0] != 2 or not np.all(np.isfinite(points)):
+        raise ValueError("positions must describe two finite sites.")
+    distance = float(np.linalg.norm(points[1] - points[0]))
+    coupling = (rho_J ** 2 * bandwidth / (2.0 * math.pi)
+                * rkky_2d_range(k_F * distance, short_distance_cutoff))
+    return sum(coupling * spin_ops[0][axis] * spin_ops[1][axis]
+               for axis in range(3))

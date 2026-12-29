@@ -1,0 +1,249 @@
+\section{Paying for calibration}
+\label{sec:joint-risk}
+
+\subsection{The cost of weak coherence}
+
+Divide $B=N+R$ fresh pairs between $N$ target and $R$ reference
+measurements. Let $\mathcal R$ denote the smallest worst-case
+MAE achievable from a specified design, over the generator
+rectangle and $C_E(0)\ge\nu$, $0<\nu\le1/2$. For the two
+reference schemes in Section~\ref{sec:profile}, the target
+geometry determines how the calibration error enters this risk.
+With fixed positive shot fractions within each group, set
+\[
+ u_N=\frac{1}{\nu\sqrt{N}},\qquad v_R=\frac{1}{\sqrt R}.
+\]
+With constants independent of $N,R,\nu$ we obtain
+\begin{equation}
+ \begin{aligned}
+ \mathcal R_{7},\ \mathcal R_{9},\ \mathcal R_{5,W}
+   &\asymp \min\{1,u_N+v_R\},\\
+ \mathcal R_{5,U}&\asymp \min\{1,u_N+v_R/\nu\}.
+ \end{aligned}
+ \label{eq:split-risk}
+\end{equation}
+Here the subscript specifies the target design of
+Table~\ref{tab:sharp}. The original five cells use $UV$.
+In the modified design $WV$ replaces $UV$, with
+$W=(U+Z)/\sqrt2$. All other cells are unchanged.
+
+The distinction comes from one longitudinal mean. The $UV$
+design infers $D_z(h)$ by subtracting an estimate of $M_z(h)$
+from a measured marginal. An error in the decay of a large
+magnetization can mask a small coherence. With $WV$ one can
+recover both longitudinal means at $h$ directly.
+Appendix~\ref{app:split} proves the bounds. For fixed positive
+fractions $R/B$ and $N/B$, both orders reduce to
+Eq.~\eqref{eq:floor}. Their different dependence on $R$ matters
+when the reference budget is small relative to the target budget.
+
+\subsection{How many copies go to the references?}
+
+We simulated a new generator for each mixed target, drawing $J$
+and $k$ independently and uniformly on their respective intervals.
+We stratified each interval into thirds. The nine resulting
+rectangles had equal counts. A pilot of 288 targets compared
+36 plans for seven static settings at $B=63\,000$. The share
+$R/B$ ranged over $0.2,0.4,0.6,0.8$. Within it the share for
+$\ket{01}$ was $0.1,0.25$ or $0.5$, and the delay for
+$\ket{00}$ was $20,80$ or $160$. We retained the smallest pilot
+MAE and, separately, the smallest at delay 20. Both choices
+were fixed before generating three cohorts of 96 cases per
+rectangle, totalling 2592. These cases are separate from the
+calibrated grid experiment.
+
+The selected plan used 2520 pairs at $h=0.5$ and 22\,680 at
+$\tau=160$. The remaining 37\,800 pairs were divided equally
+over the target cells. We charged the same reference outcomes
+in full to each alternative. Target shots were independent
+between the three geometries. Within each geometry, the reduced
+sample was part of the full sample. For every case we computed three
+errors. First, all $B$ copies went to the target with the true
+generator supplied. Second, we retained only the $N$ target
+copies, still with the true generator. Third, on those identical
+$N$ outcomes we substituted the parameters estimated by
+Eq.~\eqref{eq:profile}. All three used Eq.~\eqref{eq:fgls}.
+In both the continuous and grid trials the fit ranges over the
+full parameter rectangle.
+
+\begin{table}[htbp]
+\centering\small
+\caption{MAE at two budgets on 2592 matched mixed targets.
+The cell count refers to the target alone. The last column
+also uses two reference cells.
+The first two columns of errors use externally supplied
+parameters. Only the last pays for their estimation.}
+\label{tab:joint}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{|r|c|r|r|r|}
+\hline
+$B$ & \shortstack{\strut Target\\cells} & \shortstack{\strut Known\\$N=B$} &
+\shortstack{\strut Known\\$N=0.6B$} &
+\shortstack{\strut Estimated\\$R=0.4B$}\\ \hline
+6300 & 5 & 4.755 & 5.982 & 7.372\\ \hline
+6300 & 7 & 3.419 & 4.465 & 5.863\\ \hline
+6300 & 9 & 3.338 & 4.380 & 5.776\\ \hline
+63\,000 & 5 & 1.656 & 2.080 & 2.487\\ \hline
+63\,000 & 7 & 1.105 & 1.421 & 1.898\\ \hline
+63\,000 & 9 & 1.078 & 1.410 & 1.885\\ \hline
+\end{tabular}
+\end{table}
+
+At $63\,000$ pairs the primary increase for seven settings was
+$0.794$ $[0.725,0.864]$. Fewer target copies contributed
+$0.316$, and fitting $J,k$ on the reduced design contributed
+$0.478$ (Fig.~\ref{fig:joint}A). These increments depend on the
+order of substitution. Differences use unrounded errors.
+With calibration included, five minus nine gave $0.602$
+$[0.498,0.705]$ and seven minus nine gave $0.013$
+$[-0.079,0.104]$. The latter does not establish equivalence.
+On 864 additional targets balanced over the original nine grid
+points, the seven-setting increase was $0.874$ $[0.720,1.032]$.
+
+With the delay limited to 20 the pilot assigned 60\% to the
+references. Seven settings then gave MAE 2.773. The sum of
+evolution times of the probes fell from 3\,630\,060 to
+682\,290 model units. Shorter waits and fewer targets both
+enter this comparison. With the single reference at $0.5$ and
+25\,200 repeats, the fitted $k$ reached a boundary in 67.0\%
+of cases. Its MAE was 0.377 versus 0.00772 with two references.
+The minimal six-cell experiment gave time MAE 134.342.
+This poor precision is specific to the short-delay moment
+inversion despite its exact identifiability.
+
+\paragraph{Changing one target axis.}
+We reused these 2592 cases and their reference counts in a
+descriptive comparison of the two five-cell designs. Only the
+$WV$ outcomes were newly drawn. With linear inversion for
+both, the MAEs were 2.519 for $UV$ and 2.891 for $WV$,
+a difference of $+0.373$ $[0.260,0.493]$. Treating the two
+longitudinal means independently removes the worst-case
+amplification in Eq.~\eqref{eq:split-risk}. It cost precision
+on this ensemble at this allocation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{../figures_dimer/dimer_joint_budget_en.pdf}
+\caption{Calibration costs with seven target settings.
+(A) Increases in time MAE from reducing the target count, then
+estimating the generator, and their sum. Each comparison uses
+2592 cases and 63\,000 total preparations.
+(B) In a separate experiment, pooled calibration at the indicated
+reference share is compared with separate 40\% calibrations for
+four targets. Negative differences favour pooling.
+Whiskers are paired 95\% bootstrap intervals over individual
+cases in A and 648 complete blocks in B.}
+\label{fig:joint}
+\end{figure*}
+
+\input{dimer_paid_vs_target.tex}
+
+\subsection{One calibration for four targets}
+\label{sec:shared}
+
+A stable apparatus can provide calibration data for a series of
+preparations. We simulated 648 independent blocks, each with
+four different mixed states and a total budget of 252\,000 pairs.
+There were 24 blocks per rectangle in each of three cohorts.
+The first condition used common $J,k$. In the second, $J$ was
+unchanged and
+\begin{equation}
+ k_i=k+0.08\,v_i k(1-k),\qquad
+ v=(-1,-1/3,1/3,1).
+ \label{eq:drift}
+\end{equation}
+This imposed variation is at most 0.02 from the block centre.
+Each target and its own references share $k_i$. The two
+conditions use the same states with independent measurement noise.
+
+We first compared separate and pooled reference counts at 40\%
+with identical outcomes. A third plan pooled 25\%, freeing
+37\,800 pairs per block for target measurements.
+As a planning approximation, a variance of
+$A/[(1-p)B]+D/(KpB)$ for $K$ targets sharing a reference
+fraction $p$ has minimizer $p/(1-p)=\sqrt{D/(KA)}$
+for $A,D>0$. Halving the pilot odds $0.4/0.6$ at $K=4$
+suggests $p=0.25$. This fixes one alternative without assuming
+MAE optimality.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Time MAE over 648 blocks. Reference counts are
+per block. Only calibration data are shared.}
+\label{tab:shared}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|r|r|r|}
+\hline
+Calibration & References & Fixed $k$ & Varying $k$\\ \hline
+Separate & 100\,800 & 1.934 & 1.917\\ \hline
+Pooled & 100\,800 & 1.615 & 3.011\\ \hline
+Pooled & 63\,000 & 1.548 & 2.944\\ \hline
+\end{tabular}
+\end{table}
+
+For fixed $k$, pooling at 25\% reduced MAE by 19.95\% relative
+to separate calibration. The primary difference was $-0.386$
+$[-0.451,-0.322]$. Pooling alone accounted for $-0.319$ on
+the identical counts. Under Eq.~\eqref{eq:drift} the 25\% plan
+increased error by $1.028$ $[0.934,1.117]$. All three cohorts
+gave these directions. The block sum of evolution times decreased
+from 14\,520\,240 to 9\,075\,150 units. The pooled estimates require the entire
+block. For a serial device, write $a_{01},a_{00},a_{\rm t}$
+for the preparation, reset and readout time per pair in each
+series, in the same units as the delays. With switching costs
+unchanged, the 25\% plan is faster precisely when
+\[
+ a_{\rm t}<0.1(a_{01}+0.5)+0.9(a_{00}+160).
+\]
+Each of the 37\,800 extra target shots replaces one reference
+shot in this proportion. No hardware timings were assumed.
+
+For the individual and block studies we used 10\,000 paired
+bootstrap resamples within cohort and parameter rectangle,
+keeping each block intact. With a Bonferroni allocation over
+the nine individual contrasts at $63\,000$, the primary
+interval is $[0.696,0.891]$. Across the six block contrasts
+the two intervals for pooling at 25\% versus separate calibration
+are $[-0.472,-0.300]$ and $[0.903,1.148]$. The pilot plans
+are held fixed. No time estimate needed the midpoint fallback.
+
+\subsection{When to pool reference data}
+\label{sec:pooling-choice}
+
+Separate and pooled calibration at 40\% use identical
+measurements. This makes it possible to choose between them
+after acquisition. Let $d_i$ be the count of $++$ minus the
+count of $--$ for the long reference of preparation $i$.
+For each four-state block compute
+\[
+ D=\sum_{i=1}^{4}\Big(4d_i-\sum_{j=1}^4d_j\Big)^2 .
+\]
+Under a common outcome law, independent shots are exchangeable
+between the equal-sized groups. Conditional on the pooled counts of
+$++$, $--$ and the remaining outcomes, draw 999 independent
+random reassignments to the four groups. With their statistics
+$D_b$, use
+\[
+ p=\frac{1+\sum_{b=1}^{999}\mathbf{1}\{D_b\ge D\}}{1000}.
+\]
+The observed statistic and its randomized counterparts are
+exchangeable under the null. Counting ties in the upper tail
+makes the probability of $p\le0.05$ at most 5\%
+\cite{Hemerik2018,Phipson2010}. In that event fit the four
+calibrations separately. Otherwise pool them. Only reference
+outcomes enter the decision.
+
+On 864 new blocks, 32 per cohort and rectangle, the rule chose
+separate fits in 44 blocks with constant $k$ and 626 under
+Eq.~\eqref{eq:drift}. With constant $k$ its MAE was 1.614,
+versus 1.890 for separate and 1.573 for pooled fits. With drift
+the respective errors were 1.918, 1.883 and 3.010. Using 10\,000
+paired block resamples and a Bonferroni allocation for four
+contrasts, the difference from separate fits under constant $k$
+was $-0.275$ $[-0.329,-0.222]$, and that from pooling under drift
+was $-1.092$ $[-1.186,-0.993]$. Relative to the better fixed
+choice in each condition the differences were $+0.041$
+$[0.022,0.064]$ and $+0.035$ $[-0.003,0.074]$.
+The test did not identify every changing block. It uses no
+additional shots and offers no guarantee for changes that
+preserve the reference law.

@@ -1,0 +1,13 @@
+
+\subsection{Sampling the rates}\label{app:sampling}
+In A, $\gamma\sim U(0.1,0.8)$. In B and C,
+$\gamma(t)=\sum_{k=0}^4c_k\binom{4}{k}(t/20)^k(1-t/20)^{4-k}$.
+The upper coefficient bound is $G=0.8$ in B and $G=0.2$ in C.
+Six shapes cycle by trajectory index. Random coefficients are independent
+$U(0.05,G)$ draws. For increasing and decreasing profiles we sort the draws accordingly.
+For a peak, $u\sim U(0.05,\min(0.25,0.4G))$ and
+$m\sim U(0.4G,G)$ give $(u,0.6m,m,0.6m,u)$.
+For a step, draw $u$ from the same edge distribution and independently draw $h\sim U(0.5G,G)$.
+The rising profile uses $(u,u,(u+h)/2,h,h)$ and the falling profile reverses that vector.
+The Hamiltonian frequency is independently uniform on $[0.5,2]$.
+These are the fixed profile families for both development and test.

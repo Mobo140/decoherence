@@ -14,10 +14,11 @@ from tests import support
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402  (after selecting the backend)
+import pandas as pd  # noqa: E402
+from src.evaluation import stats  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NOTEBOOK = ROOT / "notebooks" / "pipeline.ipynb"
-RESULTS = ROOT / "experiments" / "results"
 STAGES = 10
 
 
@@ -46,8 +47,9 @@ def test_planned_observation_models_are_text_only():
 
 
 @pytest.mark.slow
-def test_code_cells_run_in_order_and_write_nothing(monkeypatch):
-    monkeypatch.chdir(ROOT)
+def test_code_cells_run_in_order_and_write_nothing(monkeypatch, tmp_path, capsys):
+    # A fresh checkout contains no archived CSV files.
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(plt, "show", lambda *args, **kwargs: None)
     threads = torch.get_num_threads()
     before = support.snapshot_protected_dirs()
@@ -65,10 +67,41 @@ def test_code_cells_run_in_order_and_write_nothing(monkeypatch):
     assert support.snapshot_protected_dirs() == before
     # Stage 8 ends with a table of two seeds, two arms and two conditions.
     assert len(namespace["table"]) == 8
+    output = capsys.readouterr().out
+    for study in ("r13_independent_test", "r22_ar1_noise_training", "r25_esd_data_scaling"):
+        assert study in output
 
 
-@pytest.mark.parametrize("name", [
-    "r13_independent_test.csv", "r22_ar1_noise_training.csv",
-    "r25_esd_data_scaling.csv"])
-def test_published_csvs_read_by_the_notebook_exist(name):
-    assert (RESULTS / name).exists()
+def test_historical_cells_skip_missing_files_and_show_commands(tmp_path, capsys):
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    namespace = {"ROOT": tmp_path, "pd": pd, "stats": stats, "display": lambda _: None}
+    for index in (31, 32, 34, 36):
+        exec("".join(notebook["cells"][index]["source"]), namespace)
+    output = capsys.readouterr().out
+    for module in ("experiments.paper1.r13_independent_test",
+                   "experiments.paper1.r22_ar1_noise_training",
+                   "experiments.paper2.r25_esd_data_scaling"):
+        assert f"python -m {module}" in output
+
+
+def test_historical_cells_read_available_data(tmp_path):
+    folder = tmp_path / "experiments" / "results"
+    folder.mkdir(parents=True)
+    pd.DataFrame([
+        {"scenario": scenario, "variant": arm, "seed": seed, "r2": 0.1 * seed}
+        for scenario in "BC" for arm in ("lstm_only", "physics_lstm") for seed in (1, 2)
+    ]).to_csv(folder / "r13_independent_test.csv", index=False)
+    pd.DataFrame([
+        {"sigma": 0.1, "phi": 0.9, "arm": "clean", "r2": 0.1 * seed}
+        for seed in (1, 2)
+    ]).to_csv(folder / "r22_ar1_noise_training.csv", index=False)
+    pd.DataFrame([
+        {"scenario": "D", "features": "base", "n_traj": 10, "r2": 0.1 * seed}
+        for seed in (1, 2)
+    ]).to_csv(folder / "r25_esd_data_scaling.csv", index=False)
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    shown = []
+    namespace = {"ROOT": tmp_path, "pd": pd, "stats": stats, "display": shown.append}
+    for index in (31, 32, 34, 36):
+        exec("".join(notebook["cells"][index]["source"]), namespace)
+    assert len(shown) == 3

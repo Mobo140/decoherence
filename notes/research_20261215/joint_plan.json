@@ -1,0 +1,4 @@
+{
+  "overall": {"fraction": 0.4, "ratio": 0.1, "delay": 160},
+  "early": {"fraction": 0.6, "ratio": 0.1, "delay": 20}
+}

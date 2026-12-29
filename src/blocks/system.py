@@ -119,3 +119,34 @@ def two_qubit(
         positions=_lattice(2),
         n_qubits=2,
     )
+
+
+def two_qubit_kondo_reactive(
+    J: float,
+    interaction: Literal["XXZ", "TFIM"],
+    rho_J: float,
+    kT: float,
+    k_F: float,
+    spacing: float,
+    bandwidth: float,
+    short_distance_cutoff: float = 0.1,
+) -> System:
+    """Builds a two-qubit system with opt-in flat-band Kondo reactive terms.
+
+    It adds the collective principal-value Lamb shift and the 2D parabolic
+    band RKKY interaction to the bare XXZ/TFIM Hamiltonian.  The dissipative
+    Kondo channel remains a separate ``channels.kondo_bath`` block.
+    """
+    base = two_qubit(J, interaction)
+    if not (math.isfinite(spacing) and spacing >= 0.0):
+        raise ValueError("spacing must be finite and non-negative.")
+    positions = base.positions * spacing
+    lamb = kondo_bath.collective_lamb_shift(
+        base.H, base.spin_ops, positions, rho_J=rho_J, kT=kT, k_F=k_F,
+        dim=2, bandwidth=bandwidth)
+    rkky = kondo_bath.rkky_2d_hamiltonian(
+        base.spin_ops, positions, rho_J=rho_J, k_F=k_F,
+        bandwidth=bandwidth, short_distance_cutoff=short_distance_cutoff)
+    # Keep lattice positions unscaled for downstream channel blocks: they
+    # receive the same explicit ``spacing`` parameter and apply it once.
+    return System(base.H + lamb + rkky, base.spin_ops, base.positions, 2)

@@ -1,0 +1,88 @@
+\subsection{Static measurements along Pauli axes}
+\label{app:cartesian}
+
+At preparation the sharp counts for pure, white-admixed and
+unrestricted states are now three, five and eight. Axis signs only
+relabel outcomes. For unrestricted states all six off-axis entries
+of $C$ are necessary. Each can vary separately and enters
+Eq.~\eqref{eq:coords}. Both $XX$ and $YY$ are necessary to obtain
+their difference. These eight settings suffice. For an unknown
+white admixture, the three parallel settings and $XY,YX$ give
+the populations, $M$ and $A_z$, so Eq.~\eqref{eq:epsilon} applies.
+It remains to show that four Cartesian settings cannot suffice.
+
+View the settings as four marked cells of the $3\times3$ correlation
+matrix. Repeating a cell gives no new exact probability. We distinguish
+three patterns.
+
+\paragraph{A row or column is missing.}
+For product states, changing only a missing component of the Bloch
+vector leaves every recorded probability unchanged. By exchange
+symmetry it suffices to consider the first spin. Put
+$\ket u=(2\ket{0}+\ket{1})/\sqrt5$ and
+$\ket{\pm_x}=(\ket0\pm\ket1)/\sqrt2$ in the single-spin basis.
+
+If $Z$ is missing, compare $\ket u\ket u$ and $(X\ket u)\ket u$.
+Both have nonnegative $a,b$ with $a+b=2\sqrt2/5$ and
+$\abs z=4/25$. The second adds a nonzero singlet--triplet weight.
+By Eq.~\eqref{eq:decay} this strictly increases the time, even
+when $\lambda_s=\lambda_1$.
+
+If $X$ is missing and $\lambda_s<\lambda_1$, take
+$\ket{\pm_x}\ket{+_x}$. The term $\abs z=1/4$ is shared.
+The remaining weight in $C_E/2$ is $1/\sqrt2$, decaying at
+$\lambda_1$ for the plus sign and $\lambda_s$ for the minus sign.
+When $\lambda_s=\lambda_1$, use $\ket{\pm_x}\ket u$ instead.
+Changing sign interchanges $p_S,p_0$ and preserves $p_+,p_-$,
+so the initial coherence and $\abs z$ agree. The plus state
+has $a,b$ of the same sign. The minus state has opposite nonzero
+signs, so $|K_+ a+K_- b|+|K_- a+K_+ b|<E_1(|a|+|b|)$ at every positive
+exposure. Since $E_1=E_s$, this gives a shorter time for the minus
+state. A common rotation about $z$ by $\pi/2$ handles missing $Y$.
+
+\paragraph{Every axis occurs.}
+Exactly one row and one column each have two marks. If their intersection
+is unmarked, the sum of squares in the marked row equals that in
+the marked column on the family~\eqref{eq:shell}. Indeed, both
+equal $u_v^2$ minus the squared intersection entry, by orthogonality
+of $R_v/u_v$. This identity implies generic differential rank
+at most three. The unknown-admixture proof above excludes that rank
+for any number of measured quadratics. It used only a nontrivial
+kernel and irreducibility of the components.
+
+\paragraph{The intersection is marked.}
+In this case separate signed permutations of the two frames bring
+the pattern to $XX,YY,ZZ,XY$. Signs can be chosen to keep both
+rotations proper. This is an orthogonal change of quaternion
+coordinates. We use it only to describe the measurement equations,
+always evaluating $H$ in the original physical frame.
+
+In the transformed coordinates take the four planes
+\[
+ \begin{aligned}
+ P_\pm&=\{(c,\pm c,d,\pm d):c,d\in\mathbb R\},\\
+ Q_\pm&=\{(c,d,\pm c,\pm d):c,d\in\mathbb R\}.
+ \end{aligned}
+\]
+On $P_\pm$ the four selected entries of the scaled rotation are
+$(2(c^2-d^2),0,0,0)$. On $Q_\pm$ only the second can be nonzero,
+with the same value. The two $P$ planes are complementary, as are
+the two $Q$ planes. In each pair at least one plane has physical
+$s$ not identically zero. These two planes are distinct and only
+one can be the plane $r=0$. Choose a plane on which neither
+$s$ nor $r$ vanishes identically.
+
+If the data determined the time, $H$ would be locally constant
+as a function of direction on this plane wherever
+$sr(c^2-d^2)\ne0$. Indeed, place a vector inside the open shell.
+Nearby directions can be rescaled to keep $c^2-d^2$ fixed while
+remaining inside the shell. The ratio $H$ is scale invariant,
+with $|s|$ in Eq.~\eqref{eq:ratio} for either sign of $s$.
+
+Approach the line $s=0$ within the plane. If $r$ is nonzero
+on this line away from the origin, $H$ diverges, contradicting
+constancy on the adjacent open sector. Otherwise $r$ is a positive
+multiple of $|s|$ throughout the plane. Then
+$H=(r/|s|)f(|z|/r)$ with $f$ as above. The ratio $|z|/r$ varies
+and $f$ is strictly increasing on $[0,\infty)$, again contradicting
+local constancy. This exhausts the four-cell patterns.

@@ -11,6 +11,7 @@ miss.
 """
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -19,9 +20,14 @@ from pathlib import Path
 
 import numpy as np
 
+from src.blocks.cache_policy import prune
 from src.blocks.channels import Channel
 from src.blocks.evolve import States
 from src.blocks.system import System
+
+
+_STORE_COUNTS: dict[str, int] = {}
+_DEFAULT_ROOT = Path(__file__).resolve().parents[2] / "data/states"
 
 
 def _digest_arrays(hasher, arrays: Sequence[np.ndarray]) -> None:
@@ -82,10 +88,17 @@ def load(cache_dir: Path, key: str) -> States | None:
     path = _path(cache_dir, key)
     if not path.exists():
         return None
-    with np.load(path) as data:
-        return States(
-            times=data["times"],
-            rho=[np.array(r, dtype=np.complex128) for r in data["rho"]])
+    try:
+        with np.load(path) as data:
+            states = States(times=data["times"],
+                            rho=[np.array(r, dtype=np.complex128) for r in data["rho"]])
+    except FileNotFoundError:
+        return None  # Another process may have evicted a reproducible cache entry.
+    try:
+        os.utime(path, None)  # mtime records successful reuse for eviction.
+    except FileNotFoundError:
+        pass
+    return states
 
 
 def store(cache_dir: Path, key: str, states: States) -> None:
@@ -100,8 +113,21 @@ def store(cache_dir: Path, key: str, states: States) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     target = _path(directory, key)
     temporary = target.with_name(f"{key}.{os.getpid()}.tmp")
-    with open(temporary, "wb") as handle:
-        np.savez(
-            handle, times=np.asarray(states.times, dtype=np.float64),
-            rho=np.asarray(states.rho, dtype=np.complex128))
-    os.replace(temporary, target)
+    policy_directory = (_DEFAULT_ROOT if directory.resolve().is_relative_to(_DEFAULT_ROOT.resolve()) else directory)
+    identity = str(policy_directory.resolve())
+    count = _STORE_COUNTS.get(identity, 0)
+    _STORE_COUNTS[identity] = count + 1
+    if count % 32 == 0 and not directory.is_symlink():
+        prune(policy_directory, apply=True)
+    try:
+        with open(temporary, "wb") as handle:
+            np.savez(handle, times=np.asarray(states.times, dtype=np.float64),
+                     rho=np.asarray(states.rho, dtype=np.complex128))
+        os.replace(temporary, target)
+    except OSError as exc:
+        temporary.unlink(missing_ok=True)
+        if exc.errno not in (errno.ENOSPC, errno.EDQUOT):
+            raise
+        if not directory.is_symlink():
+            prune(policy_directory, apply=True)
+        # The calculated states already exist in memory; a cache is optional.

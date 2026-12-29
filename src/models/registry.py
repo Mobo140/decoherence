@@ -23,6 +23,9 @@ from src.models import lstm
 from src.models import physics_only
 from src.models import stretched_exp
 from src.models import transformer
+from src.models.catboost import CatBoostPredictor
+from src.models.physics_transformer import PhysicsTransformerPredictor
+from src.models.window_encoders import WindowEncoderPredictor
 
 MODELS: Mapping[str, Callable[..., ports.IPredictor]] = types.MappingProxyType({
     "physics_only": functools.partial(
@@ -36,6 +39,9 @@ MODELS: Mapping[str, Callable[..., ports.IPredictor]] = types.MappingProxyType({
     "physics_feature": functools.partial(
         lstm.LSTMPredictor, use_physics_prior=True, residual_output=False),
     "transformer": transformer.TransformerPredictor,
+    "physics_transformer": PhysicsTransformerPredictor,
+    "catboost": CatBoostPredictor,
+    "window_encoder": WindowEncoderPredictor,
     "transformer_large": functools.partial(
         transformer.TransformerPredictor,
         d_model=128, n_heads=4, n_layers=3, dim_ff=512, dropout=0.1),

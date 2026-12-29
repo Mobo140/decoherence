@@ -116,6 +116,16 @@ def test_select_nothing_raises():
         observe.select(_obs(), [])
 
 
+def test_shot_feature_contract_and_cost_exclude_reconstructed_quantities():
+    local = observe.shot_feature_names(2, "local")
+    tomography = observe.shot_feature_names(2, "tomography")
+    assert local == observe.TWO_QUBIT_LOCAL_FEATURES
+    assert tomography[:6] == local and len(tomography) == 15
+    assert not {"purity", "coherence_l1"} & set(tomography)
+    assert observe.shot_cost(2, "local", 1000, 20) == 60_000
+    assert observe.shot_cost(2, "tomography", 1000, 20) == 180_000
+
+
 @pytest.mark.parametrize("missing", observe.MODEL_TAIL)
 def test_model_layout_without_a_tail_series_raises(missing):
     names = [n for n in ("a", *observe.MODEL_TAIL) if n != missing]

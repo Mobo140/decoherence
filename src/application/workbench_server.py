@@ -312,9 +312,10 @@ def create_app(
         """Champions, claims and cache statistics."""
         return {
             "champions": experiment_catalog.CHAMPIONS,
+            "archived_champions": experiment_catalog.ARCHIVED_CHAMPIONS,
             "claims": experiment_catalog.CLAIMS,
             "cache": experiment_catalog.cache_stats(),
-            "paper": "Paper 1 готов · Paper 2: TFIM R² 0.575 < 0.70 (E8c)",
+            "paper": "Both papers: prescribed initial acquisition; historical ML rankings retired.",
         }
 
     @app.get("/api/catalog")

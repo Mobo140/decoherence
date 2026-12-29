@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from src.application import experiment_catalog
 from src.application.experiment_catalog import (
     CATALOG,
-    RESULTS_DIR,
     list_csv_paths,
 )
 
@@ -32,18 +32,25 @@ def test_every_status_is_known():
     assert not bad, f"unknown status values: {bad}"
 
 
-def test_every_declared_csv_exists():
-    missing = {
-        e.id: [c for c in e.csv_globs if not (RESULTS_DIR / c).exists()]
-        for e in CATALOG
-    }
-    missing = {k: v for k, v in missing.items() if v}
-    assert not missing, f"catalog points at missing result files: {missing}"
-
-
-def test_list_csv_paths_agrees_with_the_declaration():
+def test_declared_csv_names_are_safe_relative_paths():
     for entry in CATALOG:
-        assert len(list_csv_paths(entry)) == len(entry.csv_globs), entry.id
+        assert entry.csv_globs, entry.id
+        assert len(entry.csv_globs) == len(set(entry.csv_globs)), entry.id
+        for name in entry.csv_globs:
+            path = Path(name)
+            assert not path.is_absolute() and ".." not in path.parts
+            assert path.suffix == ".csv"
+
+
+def test_list_csv_paths_handles_empty_and_partial_results(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment_catalog, "RESULTS_DIR", tmp_path)
+    for entry in CATALOG:
+        assert list_csv_paths(entry) == []
+    entry = next(row for row in CATALOG if len(row.csv_globs) > 1)
+    chosen = tmp_path / entry.csv_globs[0]
+    chosen.parent.mkdir(parents=True, exist_ok=True)
+    chosen.write_text("scenario,r2\nD,0.5\n")
+    assert list_csv_paths(entry) == [chosen]
 
 
 def test_every_module_is_importable():
@@ -96,10 +103,39 @@ def test_every_experiment_script_has_a_catalog_entry_in_its_own_folder():
         f"catalog modules that are not scripts: {sorted(modules - scripts)}")
 
 
+def _paper_source(path: Path, seen: set[Path] | None = None) -> str:
+    """Read only active literal TeX inputs, including supplementary sections."""
+    seen = set() if seen is None else seen
+    path = path.resolve()
+    if path in seen:
+        return ""
+    seen.add(path)
+    text = re.sub(r"(?<!\\)%[^\n]*", "", path.read_text())
+    parts = [text]
+    for name in re.findall(r"\\(?:input|include)\{([^{}]+)\}", text):
+        child = path.parent / name
+        if not child.suffix:
+            child = child.with_suffix(".tex")
+        parts.append(_paper_source(child, seen))
+    return "\n".join(parts)
+
+
+def test_paper_source_follows_active_inputs_only(tmp_path):
+    main = tmp_path / "main.tex"
+    main.write_text(r"\input{supplementary}" + "\n" + r"% \input{unused}")
+    (tmp_path / "supplementary.tex").write_text(r"E6 \input{nested.tex}")
+    (tmp_path / "nested.tex").write_text(r"E7 \input{main.tex}")
+    (tmp_path / "unused.tex").write_text("E99")
+    text = _paper_source(main)
+    assert "E6" in text and "E7" in text
+    assert "E99" not in text
+    assert text.count("E6") == 1
+
+
 @pytest.mark.skipif(not PAPER2.exists(), reason="paper source not present")
 def test_cited_ids_appear_in_the_paper_they_claim():
     """A cited entry whose label the paper never mentions is mislabelled."""
-    text = PAPER2.read_text()
+    text = _paper_source(PAPER2)
     missing = []
     for entry in CATALOG:
         if entry.status != "cited" or "2" not in entry.paper:

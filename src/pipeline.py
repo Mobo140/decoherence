@@ -151,6 +151,34 @@ class DataSpec:
 
 
 @dataclasses.dataclass(frozen=True)
+class ArchiveDataSpec:
+    """A saved Dataset; optionally physically discard its old test rows."""
+
+    path: str
+    development_only: bool = False
+    horizon: float = 1.0
+
+
+@dataclasses.dataclass(frozen=True)
+class RecipeDataSpec:
+    """Recipe-driven trajectories, using the same Dataset and predictor ports."""
+
+    recipe: str
+    n_trajectories: int = 20
+    window_length: int = 20
+    horizon: float = 1.0
+    samples_per_trajectory: int = 5
+    min_window_gap: int = 20
+    train_ratio: float = .7
+    val_ratio: float = .15
+    context_keys: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if self.n_trajectories < 1:
+            raise ValueError("n_trajectories must be positive.")
+
+
+@dataclasses.dataclass(frozen=True)
 class Augmentation:
     """Noisy copies added to the train and validation windows.
 
@@ -171,8 +199,8 @@ class Augmentation:
 class Bootstrap:
     """A 95% interval of a regression metric from resampled trajectories.
 
-    The windows of one trajectory share its decoherence time, so whole
-    groups of windows with equal true T2 are drawn with replacement.
+    Whole trajectories are drawn by explicit trajectory_id; equal target
+    values do not imply that two physical trajectories are identical.
 
     Attributes:
         metric: Key of the regression metrics in `metrics.METRICS`.
@@ -203,7 +231,7 @@ class EvalSpec:
     observation: str = "exact"
     sigma: float = 0.0
     phi: float = 0.0
-    data: DataSpec | None = None
+    data: DataSpec | RecipeDataSpec | ArchiveDataSpec | None = None
     bootstrap: Bootstrap | None = None
     tags: Params = ()
 
@@ -234,7 +262,7 @@ class ExperimentConfig:
         tags: Columns that describe the arm in every result row.
     """
 
-    data: DataSpec
+    data: DataSpec | RecipeDataSpec | ArchiveDataSpec
     model: str
     model_overrides: Params = ()
     loss: str = "huber"
@@ -242,8 +270,9 @@ class ExperimentConfig:
     batch_size: int = 32
     learning_rate: float = 1e-3
     features: str | None = None
-    train_data: DataSpec | None = None
+    train_data: DataSpec | RecipeDataSpec | ArchiveDataSpec | None = None
     augmentation: Augmentation | None = None
+    train_trajectories: int | None = None
     metrics: tuple[str, ...] = ("r2", "mae", "auroc")
     tests: tuple[EvalSpec, ...] = (EvalSpec(),)
     tags: Params = ()
@@ -320,7 +349,7 @@ def _store(spec: DataSpec, cache: dict[Hashable, object]):
 
 
 def generate(
-    spec: DataSpec, seed: int, cache: dict[Hashable, object]
+    spec: DataSpec | RecipeDataSpec | ArchiveDataSpec, seed: int, cache: dict[Hashable, object]
 ) -> dataset_lib.Dataset:
     """Simulates and windows the data of a spec.
 
@@ -335,6 +364,16 @@ def generate(
     Returns:
         The labelled windows.
     """
+    if isinstance(spec, ArchiveDataSpec):
+        from src.data.archives import load_dataset, development_only
+        def load():
+            ds = load_dataset(pathlib.Path(spec.path))
+            return development_only(ds) if spec.development_only else ds
+        return _memoised(cache, (spec, seed), load)
+    if isinstance(spec, RecipeDataSpec):
+        def simulate():
+            return recipe_windows(spec, recipe_runs(spec, seed), seed)
+        return _memoised(cache, (spec, seed), simulate)
     def build() -> dataset_lib.Dataset:
         """Simulates the trajectories and returns the labelled windows."""
         use_case = generate_dataset.GenerateDatasetUseCase(
@@ -361,11 +400,30 @@ def _select(
     return features.select(dataset, config.features)
 
 
-def _train(
+def training_subset(dataset: dataset_lib.Dataset, n: int | None, seed: int):
+    """Select whole training trajectories; validation/test rows are never sampled."""
+    if n is None:
+        return dataset
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+        raise ValueError('train_trajectories must be a positive integer or None.')
+    if len(dataset.trajectory_id) != len(dataset.sequences):
+        raise ValueError('Training subsets require explicit trajectory IDs.')
+    groups = np.unique(dataset.trajectory_id[dataset.train_idx])
+    if n > len(groups):
+        raise ValueError('Not enough training trajectories for the requested subset.')
+    selected = np.random.default_rng(seed).permutation(groups)[:n]
+    index = dataset.train_idx[np.isin(dataset.trajectory_id[dataset.train_idx], selected)]
+    return dataclasses.replace(dataset, train_idx=index)
+
+
+def fit_model(
     config: ExperimentConfig, training_set: dataset_lib.Dataset, seed: int
 ):
-    model = model_registry.build_model(
-        config.model, **dict(config.model_overrides))
+    training_set = training_subset(training_set, config.train_trajectories, seed)
+    overrides = dict(config.model_overrides)
+    if isinstance(config.data, (RecipeDataSpec, ArchiveDataSpec)):
+        overrides.setdefault("t_max", float(training_set.t_decoh_abs[training_set.train_idx].max()))
+    model = model_registry.build_model(config.model, **overrides)
     return trainer.train(
         model, training_set, epochs=config.epochs,
         batch_size=config.batch_size, lr=config.learning_rate, seed=seed,
@@ -391,23 +449,25 @@ def _test_set(
 
 
 def _interval(
-    scores: value_objects.BacktestMetrics, bootstrap: Bootstrap, seed: int
+    scores: value_objects.BacktestMetrics, bootstrap: Bootstrap, seed: int,
+    groups: np.ndarray
 ) -> dict[str, float]:
     """Bootstraps one metric over the scored trajectories."""
     resamples = stats.group_resample_indices(
-        scores.actuals, bootstrap.resamples, np.random.default_rng(seed))
+        groups, bootstrap.resamples, np.random.default_rng(seed))
     values = stats.bootstrap_values(
         metrics.METRICS[bootstrap.metric], resamples, scores.actuals,
         scores.predictions)
     low, high = stats.percentile_interval(values)
     return {f"{bootstrap.metric}_lo": low, f"{bootstrap.metric}_hi": high,
-            "n_groups": int(len(np.unique(scores.actuals)))}
+            "n_groups": int(len(np.unique(groups)))}
 
 
 def run_experiment(
     config: ExperimentConfig,
     seed: int,
     cache: dict[Hashable, object] | None = None,
+    *, on_evaluation: Callable | None = None,
 ) -> list[dict[str, object]]:
     """Trains the arm's model once and scores it under every test.
 
@@ -438,7 +498,7 @@ def run_experiment(
         training_set = observation.noise_augmented(
             base, aug.copies, np.random.default_rng(seed + aug.seed_offset),
             phi_max=aug.phi_max)
-    model = _train(config, _select(config, training_set), seed)
+    model = fit_model(config, _select(config, training_set), seed)
     rows = []
     for spec in config.tests:
         test, horizon = _test_set(config, spec, seed, cache)
@@ -447,7 +507,12 @@ def run_experiment(
         row = {"seed": seed, **dict(config.tags), **dict(spec.tags)}
         row.update(scores.extra)
         if spec.bootstrap is not None:
-            row.update(_interval(scores, spec.bootstrap, seed))
+            indices = backtest.test_indices(test)
+            if len(test.trajectory_id) != len(test.sequences):
+                raise ValueError("Trajectory bootstrap requires explicit trajectory_id.")
+            row.update(_interval(scores, spec.bootstrap, seed, test.trajectory_id[indices]))
+        if on_evaluation is not None:
+            on_evaluation(config, seed, spec, test, scores)
         row["n_samples"] = scores.n_samples
         row["n_train_windows"] = len(base.train_idx)
         row["n_censored"] = base.metadata.get("n_censored")
@@ -494,3 +559,32 @@ def run_seeds(
         A table of the rows of `iter_rows`.
     """
     return pd.DataFrame(list(iter_rows(configs, seeds)))
+
+
+def validation_scores(model, dataset, *, horizon=1.0):
+    """Score only validation rows; return predictions for transparent auditing."""
+    if not len(dataset.val_idx):
+        raise ValueError("Validation rows are required.")
+    predicted, _ = backtest.predict_windows(model, dataset, dataset.val_idx, horizon=horizon)
+    actual = dataset.t_decoh_abs[dataset.val_idx]
+    return dict(mae=metrics.mae(actual, predicted), r2=metrics.r2(actual, predicted),
+                bias=float(np.mean(predicted-actual))), predicted
+
+
+def recipe_runs(spec: RecipeDataSpec, seed: int):
+    """Generate independent physical runs through the configured recipe blocks."""
+    from src.blocks import runner
+    from src.blocks.cli import load_recipe
+    return runner.run(load_recipe(pathlib.Path(spec.recipe)), spec.n_trajectories, seed)
+
+
+def recipe_windows(spec: RecipeDataSpec, runs, seed: int):
+    """Cut runs into disjoint trajectory groups; expose only declared context."""
+    from src.data.recipe_dataset import to_dataset
+    ds = to_dataset(
+        runs, window_length=spec.window_length, horizon=spec.horizon,
+        samples_per_trajectory=spec.samples_per_trajectory,
+        train_ratio=spec.train_ratio, val_ratio=spec.val_ratio,
+        min_window_gap=spec.min_window_gap, include_censored=False,
+        rng=np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(2,))))
+    return dataclasses.replace(ds, context={k: ds.context[k] for k in spec.context_keys})

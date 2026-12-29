@@ -1,446 +1,134 @@
-# Physics-Informed Early Warning of Quantum Decoherence
+# Decoherence
 
-> *Given only a short partial trajectory of Pauli observables — without knowledge
-> of γ(t) — predict the remaining decoherence time T₂ and emit a calibrated risk
-> score, recovering the exact analytical formula when γ is constant and
-> outperforming pure-physics and pure-ML baselines when γ(t) is unknown.*
+How much can early, noisy measurements tell us about the coherence lifetime of a qubit or a coupled spin pair? This repository contains a simulator, physical estimators and neural predictors for studying that question with synthetic measurements.
 
-**Paper:** *Physics-Informed Early Warning of Quantum Decoherence Under Unknown
-Time-Dependent Dissipation* (in preparation, target: npj Quantum Information /
-Physical Review Applied)
+* **One qubit** — compare decay fitting and BiLSTM predictors with and without a physical estimate. A separate matched experiment compares amplitude damping and dephasing with the same transverse decay profiles.
+* **Two spins** — study which local measurements identify the energy-basis coherence lifetime and how calibration uses part of a finite measurement budget. A separate Transformer benchmark uses an XXZ pair with a Kondo bath and time-dependent modulation.
 
----
+The target is the first time coherence reaches its initial value divided by *e*. The simulator computes this label from the state. Predictors use measurement outcomes on a schedule fixed in advance. Filtering windows by the unknown lifetime would change the population being evaluated. The fixed-window studies below avoid that filter and keep trajectories separate across splits.
 
-## Contents
+## Run a first experiment
 
-- [Physics-Informed Early Warning of Quantum Decoherence](#physics-informed-early-warning-of-quantum-decoherence)
-  - [Contents](#contents)
-  - [Physics background](#physics-background)
-    - [Supported systems](#supported-systems)
-    - [Why γ(t) cannot be assumed known](#why-γt-cannot-be-assumed-known)
-    - [Analytical baseline (constant γ, σ₋)](#analytical-baseline-constant-γ-σ)
-  - [Model architecture](#model-architecture)
-  - [Architecture](#architecture)
-  - [Installation](#installation)
-  - [Quick start](#quick-start)
-    - [1. Interactive UI](#1-interactive-ui)
-    - [2. Programmatic API](#2-programmatic-api)
-    - [3. Single inference](#3-single-inference)
-  - [Running experiments](#running-experiments)
-    - [Reproducing a paper table](#reproducing-a-paper-table)
-    - [Scenario taxonomy](#scenario-taxonomy)
-  - [Analysing results](#analysing-results)
-  - [Plugging in a custom loss](#plugging-in-a-custom-loss)
-  - [Key parameters](#key-parameters)
-  - [Tests](#tests)
-  - [Scientific motivation (extended)](#scientific-motivation-extended)
-
----
-
-## Physics background
-
-A quantum system coupled to an environment evolves according to the **Lindblad
-master equation** (ℏ = 1):
-
-$$\dot{\rho} = -i[H,\rho] + \gamma(t)\sum_k \left(L_k\rho L_k^\dagger - \tfrac{1}{2}\{L_k^\dagger L_k,\rho\}\right)$$
-
-The **decoherence time T₂** is the time at which the L1 coherence
-(sum of |off-diagonal elements|) falls to 1/e of its initial value.
-
-### Supported systems
-
-| System | Hamiltonian | Jump operators |
-| --- | --- | --- |
-| 1-qubit | H = ω σ_z | σ₋ (amplitude damping), σ_z (pure dephasing) |
-| 2-qubit XXZ | H = J(σˣσˣ+σʸσʸ+σᶻσᶻ) | σ₋ per qubit |
-| 2-qubit TFIM | H = J σˣσˣ + h(σᶻ+σᶻ) | σ₋ per qubit |
-
-### Why γ(t) cannot be assumed known
-
-In every physical realisation the dissipation rate is **stochastic and non-stationary**:
-
-| Platform | Source of unknown γ(t) |
-| --- | --- |
-| Superconducting qubits | 1/f flux noise, TLS fluctuators |
-| Spin qubits | Hyperfine interaction with nuclear spin bath |
-| Trapped ions | Laser power drift, micromotion fluctuations |
-| Photonic systems | Cavity leakage rate drifts |
-
-Here γ(t) is parametrised via **degree-4 Bernstein polynomials** (guaranteed non-negative),
-enabling controlled generation of arbitrary smooth dissipation profiles.
-
-### Analytical baseline (constant γ, σ₋)
-
-For constant γ the coherence decays as C(t) = C₀ e^{−γt/2}, so:
-
-```
-slope = d(log C)/dt = −γ/2   →   T₂ = −1/slope
-```
-
-This OLS-slope formula achieves R² ≈ 0.999 and MAE ≈ 0.02 in this regime.
-The LSTM residual corrector extends accuracy to all other regimes.
-
----
-
-## Model architecture
-
-```
-Input observables  (batch, W, F)
-      │                            F = 5 (1-qubit) or 8 (2-qubit) — Pauli + L1 + purity
-      │                                (+ log C, log purity appended inside the net)
-      │
-Physics prior ──────────────────────────────────────────────────────┐
-  OLS (or Hilbert envelope) of log(coherence_l1) → phys_rem         │
-  7 scalars: t_obs, slope, log C, phys_rem, OLS R²,                 │
-             interaction_code, dissipator_code  [+ J if enabled]    │
-                                                                      │
-BiLSTM  (hidden=64, bidirectional, 1 layer)                          │
-  → mean pool over W → (batch, 128)                                  │
-  → concat scalars → (batch, 135)   old Paper-1 ckpt: 4 scalars/132  │
-      │                                                               │
-      ├── Regression head → residual δT                              │
-      │   remaining = phys_rem + δT  ←──────────────────────────────┘
-      │
-      └── Risk head → logit (train auxiliary at dataset Δt)
-              At predict(): risk = σ(−k · (remaining − horizon)), k=5
-              Same mapping as physics_only; the UI slider moves risk.
-```
-
-When `use_physics_prior=False` (lstm_only ablation) the physics scalars are zeroed
-and the network predicts T₂ directly from sequences.
-
----
-
-## Architecture
-
-The pipeline is the three-layer picture *physics → observation model →
-forecast*. Each step is a function or a registry where a variant is chosen
-by a string alias; scripts and the notebook assemble the pipeline from
-these only. Details: `notes/architecture.md`; style rules:
-`notes/code_guidelines.md`.
-
-```
-scenario → simulation → observation → features → windows → model → loss → training → metrics
-```
-
-```
-.
-├── app.py                          # FastAPI workbench, 8 screens
-├── src/
-│   ├── domain/                     # value objects and ports; no torch/qutip
-│   ├── physics/                    # Lindblad systems, measures, Pauli operators
-│   ├── blocks/                     # constructor blocks, recipes, states cache
-│   ├── simulation/                 # QuTipSimulator(alias): facade over recipes
-│   ├── data/                       # scenarios A–E, Dataset, windows,
-│   │                               #   observation.py (OBSERVATIONS),
-│   │                               #   features.py (FEATURE_SETS)
-│   ├── models/                     # predictors; registry MODELS, build_model(alias)
-│   ├── training/                   # shared loop, standardisation, LOSSES
-│   ├── evaluation/                 # METRICS, backtest, paired statistics
-│   ├── persistence/                # trajectory archives, checkpoint stores
-│   ├── pipeline.py                 # ExperimentConfig / run_experiment
-│   ├── reproducibility.py          # seeding, environment_info()
-│   └── application/                # use cases, experiment catalog, workbench
-├── experiments/
-│   ├── common.py                   # harness: CLI, results path, provenance
-│   ├── paper1/, paper2/            # experiments cited in paper 1 / paper 2
-│   ├── checks/, new/               # checks cited only in the description; new directions
-│   ├── j_sweep.py, _config.py      # helpers shared by experiments
-│   ├── run_paper1.py, run_all.py   # chains of experiments
-│   └── results/                    # CSV (+ .provenance.json) of finished runs
-├── notebooks/                      # pipeline.ipynb (walkthrough), figures.ipynb
-├── scripts/golden_outputs.py       # regression check against golden_outputs.json
-├── tests/
-├── paper/                          # LaTeX sources of the papers
-└── checkpoints/
-```
-
-**Registries.** `models.registry.build_model("physics_lstm", **overrides)`,
-`simulation.simulator.QuTipSimulator("correlators")` (aliases of
-`blocks.legacy.ALIAS_PARAMS`), and the alias tables
-`OBSERVATIONS` (`exact`, `gaussian`, `ar1`), `FEATURE_SETS`, `LOSSES`,
-`evaluation.metrics.METRICS`. A new variant is a new entry, not an `if`.
-
-**Pipeline.** `pipeline.ExperimentConfig` describes one arm (data, model,
-loss, epochs, feature set, tests); `pipeline.run_experiment(config, seed)`
-returns one row per test, `iter_rows` / `run_seeds` run arms over seeds.
-
-**Harness.** Experiment scripts share `experiments.common`: `parse_args`
-(`--seeds`, `--fast`, `--tag`, `--out`), `results_path`, and
-`ResultsWriter` / `write_results`, which write the CSV and a
-`<csv>.provenance.json` with the configuration, seeds and software
-versions. `--fast` is a smoke run on reduced data and writes
-`*_fast.csv`, which is git-ignored and never touches a published file.
-
-**Notebook.** `notebooks/pipeline.ipynb` walks through the pipeline stage by
-stage with the same functions; it writes nothing to disk.
-
-**Golden check.** `python -m scripts.golden_outputs` recomputes a fixed set
-of numbers (simulation, windows, training, metrics) and must print
-`golden outputs identical`; it guards refactors against changing results.
-
-The dependency rule: `domain` knows no framework, `application` orchestrates
-use cases, `models` and `training` hold PyTorch, `physics` and `simulation`
-hold QuTiP, `persistence` holds the file stores.
-
----
-
-## Installation
+Use Python 3.12 and a CPU. Run these commands in a shell on macOS or Linux.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Key dependencies: `qutip`, `torch`, `pandas`, `fastapi`, `numpy`, `scipy`, `scikit-learn`
-
----
-
-## Quick start
-
-### 1. Interactive UI
-
-```bash
+git clone --depth 1 https://github.com/Mobo140/decoherence.git
+cd decoherence
+python3.12 -m venv .venv
 source .venv/bin/activate
-python app.py
-# http://localhost:7860
+python -m pip install -r requirements.txt
+python -m scripts.quickstart
 ```
 
-| Screen | What it does |
-| --- | --- |
-| **01 Dashboard** | Champion R² A–E (Paper 1 done, TFIM 0.575 / цель 0.70) |
-| **02 Runs** | Каталог E1–E8, E11 и R1–R28, CSV, Compare, Replay `--fast` / full |
-| **03 Models** | `HamiltonianModelRegistry` (best_XXZ / best_TFIM / 1q) |
-| **04 Simulate** | Пресет сценария A–E (тот же `build_configs`) |
-| **05 Train** | Очередь eN в фоне, UI не блокируется |
-| **06 Predict** | Окно до T₂ + risk alarm (fallback: physics_only) |
-| **07 Backtest** | Таблица чемпионов из CSV статей |
-| **08 Constructor** | Рецепты из блоков `src/blocks`: проверка, предпросмотр, набор данных |
+The example generates 48 training, 12 validation and 20 independent test trajectories. For each of 20 times from 0 to 1.9 it simulates 1,000 measurements per Pauli axis. It trains a small BiLSTM for three epochs, reloads the saved predictor and evaluates it on the test set. No dataset download, trained model or GPU is needed.
 
-### 2. Programmatic API
+Open `output/quickstart/metrics.json` for the seeds, schedule, mean absolute error (MAE) and signed bias in simulation time units. Positive bias means the predictor overestimates the lifetime. The same directory contains `development.npz`, `models/` and `test.npz`. This small run checks the pipeline. Its scores do not estimate manuscript performance.
 
-```python
-from src.domain.value_objects import DissipatorConfig, QubitCount, SystemConfig
-from src.simulation.simulator import QuTipSimulator
-from src.models import registry
-from src.application.generate_dataset import GenerateDatasetCommand, GenerateDatasetUseCase
-from src.application.train_model import TrainModelCommand, TrainModelUseCase
-from src.application.backtest import BacktestCommand, BacktestUseCase
-
-# 1. Define system with unknown time-dependent γ(t)
-config = SystemConfig(
-    n_qubits=QubitCount.ONE,
-    omega=1.0,
-    dissipator=DissipatorConfig.time_dependent(
-        coeffs=(0.2, 0.8, 1.2, 0.4, 0.1),   # Bernstein coefficients
-    ),
-)
-
-# 2. Generate dataset
-simulator = QuTipSimulator()
-dataset = GenerateDatasetUseCase(simulator).execute(
-    GenerateDatasetCommand(configs=[config] * 200, window_length=50)
-)
-
-# 3. Train physics+LSTM predictor (aliases: physics_only, stretched_exp,
-#    lstm_only, physics_lstm, physics_feature, transformer, transformer_large)
-predictor = registry.build_model("physics_lstm")
-TrainModelUseCase(predictor).execute(
-    TrainModelCommand(dataset=dataset, n_epochs=100, seed=0)
-)
-# or in one call: trainer.train(predictor, dataset, epochs=100,
-#                               batch_size=32, lr=1e-3, seed=0)
-
-# 4. Evaluate
-metrics = BacktestUseCase(predictor).execute(BacktestCommand(dataset=dataset))
-print(metrics.summary())
-# → BacktestMetrics(n=... MAE=... RMSE=... R²=... AUROC=...)
-```
-
-### 3. Single inference
-
-```python
-import numpy as np
-from src.application.predict_decoherence import PredictDecoherenceCommand, PredictDecoherenceUseCase
-
-window = ...  # (window_length, n_features) float32 array of recent observables
-result, events = PredictDecoherenceUseCase(predictor).execute(
-    PredictDecoherenceCommand(window=window, t_obs=3.0, horizon=1.0)
-)
-print(f"Predicted T₂: {result.t_decoh_predicted:.3f}")
-print(f"Risk score:   {result.risk_score:.3f}")
-if events:
-    print("⚠ Decoherence alarm triggered!")
-```
-
----
-
-## Running experiments
-
-The experiments are sorted by the paper that cites them (`experiments/paper1/`,
-`experiments/paper2/`), checks no paper cites (`experiments/checks/`) and new
-directions (`experiments/new/`). **`experiments/README.md` is the map**: one
-table per question, with what each experiment does, its main number and where
-it is cited. Replay from the UI (**02 Runs**) or from the shell; every script
-is a module:
+Choose a new directory for each run. To try the dephasing channel instead of amplitude damping, run
 
 ```bash
-python -m experiments.run_paper1 --fast        # Paper 1 smoke (writes *_fast.csv)
-python -m experiments.paper2.e8_improved_2qubit --fast
-python -m experiments.paper1.r22_ar1_noise_training --seeds 42 43 44
-make help                                      # the same commands as make targets
+python -m scripts.quickstart --channel C --output output/dephasing
+python -m scripts.quickstart --help
 ```
 
-Common flags: `--seeds`, `--fast`, `--tag` (suffix of the result name),
-`--out` (result file name); some scripts add their own (`--scenarios`,
-`--n-per`, …; see `--help`). CSV and provenance go to `experiments/results/`.
-Catalog and champions: `src/application/experiment_catalog.py`.
+## Rebuild the fixed-window benchmarks
 
-### Reproducing a paper table
+Run either command independently from the repository root. Full runs simulate thousands of trajectories and train multiple networks. Start with the short example above to check your environment.
 
-1. Run the script that writes the table's CSV (the catalog lists it).
-2. Compare with the committed CSV in `experiments/results/`; the provenance
-   file next to it records the arguments and the software environment.
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m scripts.regenerate one --out output/one
+python -m scripts.regenerate two --out output/two
+```
 
-| Table | Command | Result file |
+| Command | Comparison | Summary |
 | --- | --- | --- |
-| Paper 1, ablation (single run) | `python -m experiments.run_paper1` | `e1_ablation_p1.csv` |
-| Paper 1, ablation with CIs | `python -m experiments.paper1.r13_independent_test` | `r13_independent_test.csv` |
-| Paper 2, cross-system champion | `python -m experiments.paper2.e11_scaling --e11a` | `e11a_cross_system.csv` |
-| Paper 2, champion across seeds | `python -m experiments.paper2.r3_multiseed_scaling` | `r3_multiseed_scaling.csv` |
+| `one` | Constant damping, variable damping and variable dephasing. Decay fit and three BiLSTM variants. | `output/one/results.json` |
+| `two` | Transformer trained on 480 or 3,200 trajectories, compared with slope and median baselines. | `output/two/study/results.json` |
 
-Evolved states are cached on disk in `data/states/` (key: the whole physics;
-the initial state is drawn before the lookup, so a hit does not change the
-numbers). Scripts that still call `scenarios.trajectory_store()` keep a cache
-of trajectories in memory for the life of the process, so the result of a run
-does not depend on files left by earlier runs. For a before/after comparison
-run each side from its own directory with a cold `data/`.
+Both commands generate the inputs, select settings on development data, freeze the fitted predictors and then generate independent test cohorts. The two-spin run builds 600 initial examples and 3,000 additional ones from the [simulation recipe](scripts/recipes/kondo_two_qubit.json). Training uses 480 of the first 600 and 2,720 of the additional 3,000 in the larger arm. The remaining examples are for validation. This benchmark uses Pauli means and correlations. The local measurement study below has a different acquisition budget.
 
-### Scenario taxonomy
+See the [one-qubit protocol](notes/single_qubit_initial_protocol_20261213.md) and [two-spin protocol](notes/kondo_initial_size_protocol_20261213.md) for seeds, contrasts and uncertainty estimates. Numerical results can vary with library versions and hardware.
 
-| Label | System | γ(t) | Notes |
-| --- | --- | --- | --- |
-| A | 1-qubit, σ₋ | constant | Physics formula exact — LSTM residual ≈ 0 |
-| B | 1-qubit, σ₋ | time-dependent | Core difficult case |
-| C | 1-qubit, σ_z | time-dependent | Pure dephasing, different decay form |
-| D | 2-qubit XXZ | time-dependent | Entanglement + decoherence |
-| E | 2-qubit TFIM | time-dependent | Different interaction structure |
+For a long two-spin run, `python -m scripts.regenerate two --help` lists individual stages. Run `origin`, `init`, `development`, `prepare`, `fit`, `freeze`, `test`, then `evaluate` with the same `--out`. The development stage accepts half-open ranges in multiples of ten, for example `--start 0 --stop 100`. Complete all 3,000 rows before preparation. Run `fit` once per seed from 20261350 through 20261352 and `test` once per seed from 20261360 through 20261362.
 
----
+## Manuscript experiments
 
-## Analysing results
+### One qubit · matched profiles and likelihood
+
+The matched experiment shares transverse measurement counts across channels. The following commands train the predictors, freeze them, generate paired tests and compare the predictions with a likelihood estimator. Read each upper limit from its own training run.
 
 ```bash
-jupyter notebook notebooks/figures.ipynb
-```
-
-The notebook generates:
-
-| Figure | Content |
-| --- | --- |
-| Fig 1 | E1 ablation bar charts (R², MAE, AUROC by variant and scenario) |
-| Fig 2 | E2 window sweep: R² and AUROC vs. observation fraction |
-| Fig 3 | E3 noise sweep: MAE and AUROC vs. noise σ |
-| Fig 4 | E4 cross-system bar chart |
-| Fig 5 | E5 direct vs. inverse comparison |
-| Fig 6 | Live demo: fresh trajectory with online predictions |
-| Validation | Physics-only R²≥0.999 check on constant-γ trajectories |
-
-All figures are saved as PDF to `notebooks/figs/`.
-
----
-
-## Plugging in a custom loss
-
-```python
-from src.domain.ports import ILossFunction
-from src.training.losses import get_loss
-
-# Built-in losses (aliases in src.training.losses.LOSSES)
-loss = get_loss("huber")          # HuberLoss(delta=1.0)
-loss = get_loss("mae")            # L1
-loss = get_loss("quantile_0.9")   # Pinball loss at q=0.9
-
-# Custom loss — implement ILossFunction
-class MyLoss(ILossFunction):
-    @property
-    def name(self): return "my_loss"
-    def __call__(self, preds, targets): ...
-    def as_torch(self): return MyTorchModule()
-
-# Use it in training
-TrainModelUseCase(predictor).execute(
-    TrainModelCommand(dataset=ds, regression_loss="huber")
+(
+  set -e
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+  root=output/matched
+  mkdir -p output
+  for stage in train freeze test; do
+    python -m scripts.single_matched "$stage" --root "$root"
+  done
+  read_cap() {
+    python -c 'import json,sys; print(json.load(open(sys.argv[1]))["selected"]["cap"])' "$1"
+  }
+  cap_b=$(read_cap "$root/selection_B.json")
+  cap_c=$(read_cap "$root/selection_C.json")
+  for seed in 20262021 20262022 20262023; do
+    python -m scripts.single_likelihood --input "$root/test_$seed.npz" \
+      --output "$root/likelihood_$seed.npz" --seed "$seed" --cap-b "$cap_b" --cap-c "$cap_c"
+  done
+  python -m scripts.single_matched_stats --root "$root" \
+    --seeds 20262021 20262022 20262023 --output "$root/summary.json"
 )
 ```
 
----
-
-## Key parameters
-
-| Parameter | Symbol | Default | Meaning |
-| --- | --- | --- | --- |
-| `omega` | ω | 1.0 | Qubit transition frequency |
-| `gamma_const` | γ | — | Constant dissipation rate (mutually exclusive with `gamma_coeffs`) |
-| `gamma_coeffs` | — | — | Bernstein coefficients for time-dependent γ(t) ≥ 0 |
-| `dissipator` | L | σ₋ | Jump operator: `sigma_minus` or `sigma_z` |
-| `t_max` | T | 10.0 | Simulation end time |
-| `dt` | dt | 0.1 | Simulation time step |
-| `decoherence_threshold` | θ | 1/e | Relative coherence threshold for T₂ definition |
-| `window_length` | W | 50 | Timesteps in the observation window |
-| `horizon` | Δt | 1.0 | Time window for binary risk label |
-| `use_physics_prior` | — | True | Embed OLS-slope estimate as physics prior (False → lstm_only) |
-| `noise.sigma` | σ | 0.0 | Gaussian measurement noise standard deviation |
-
----
-
-## Tests
+The [matched protocol](notes/single_matched_protocol_20261220.md) defines the primary contrasts. To probe sensitivity to a change in the distribution of decay rates, use the frozen networks from that run and the [distribution shift protocol](notes/single_shift_protocol_20261220.md).
 
 ```bash
-python -m pytest tests/ -q        # or: make test
-python -m scripts.golden_outputs  # or: make golden
+python -m scripts.single_shift --matched output/matched --root output/shift
+for seed in 20262101 20262102 20262103; do
+  python -m scripts.single_shift_likelihood --root output/shift --seed "$seed"
+done
+python -m scripts.single_shift_stats --root output/shift --output output/shift/summary.json
 ```
 
-`pytest.ini` puts the repository root on the path. The tests cover
-physics (T₂, Lindblad, censoring), predictors, the registries, the Hamiltonian
-model registry, the experiment harness and
-catalog, the notebook, and the invariants that make the reported metrics
-meaningful:
+### Spin pair · measurements and calibration
 
-- **Split integrity** — the train/val/test split is trajectory-level (several
-  windows share one trajectory's T₂, so a per-window split would leak), no
-  window reaches its own decoherence time, and normalisation statistics are
-  fitted on training rows only.
-- **Cache robustness** — a run interrupted mid-write must not poison the
-  trajectory archive store.
-- **Seeding** — same seed gives identical data and identical weights, and no
-  experiment script builds a training command without a seed.
-- **Catalog integrity** — ids unique and matching the labels the papers cite,
-  declared CSVs present, modules importable.
-- **Replication fidelity** — R1 and R2 build the predictors of the
-  experiments they check, R3 and R4 call those experiments rather than
-  copying them, and an experiment function returns rows instead of writing a
-  champion CSV.
+Start with a pilot of the [target-only study](notes/research_20261215/TARGET_ONLY_PROTOCOL.md). The second command verifies the saved records and recomputes the summary.
 
----
+```bash
+python -m scripts.dimer_target_only_study --phase pilot --out output/pair-pilot
+python -m scripts.dimer_target_only_study --summarize output/pair-pilot
+```
 
-## Scientific motivation (extended)
+For the full comparison, use `--phase final` and a new output directory. The [shared-budget study](notes/research_20261215/SHARED_BUDGET_PROTOCOL.md) and [pooling control](notes/research_20261215/POOLING_CONTROL_PROTOCOL.md) can also be run independently.
 
-The closest related work is **arXiv 2505.06928** (*Unraveling Quantum Environments:
-Transformer-Assisted Learning in Lindblad Dynamics*, Phys. Rev. A 2025), which solves
-the **inverse problem** — reconstructing γ(t) from a full trajectory. Our work is
-complementary and distinct:
+```bash
+python -m scripts.dimer_shared_budget --phase final --out output/shared
+python -m scripts.dimer_pooling_control --phase final --out output/pooling
+```
 
-| Aspect | arXiv 2505.06928 | This work |
-| --- | --- | --- |
-| Goal | Reconstruct γ(t) | Predict remaining T₂ |
-| Task type | Inverse problem (offline) | Early warning (online) |
-| Input | Full trajectory required | **Partial early window only** |
-| Output | γ(t) Bernstein coefficients | T₂ + risk score |
-| Physics prior | None (pure Transformer) | OLS slope = −γ/2 embedded |
-| Analytical limit | No — pure ML | Yes — recovers exact formula when γ = const |
+To charge both generator calibration and target readout to a single budget, use the [prespecified allocations](notes/research_20261215/joint_plan.json) from the [joint-budget protocol](notes/research_20261215/JOINT_BUDGET_PROTOCOL.md).
 
-The key practical advantage: our approach is **online** (works from f ≈ 0.15 of
-the total trajectory) and **directly actionable** (outputs T₂ remaining and a
-calibrated alarm probability) without requiring a full simulation forward pass.
+```bash
+python -m scripts.dimer_joint_budget --phase final \
+  --plan notes/research_20261215/joint_plan.json --out output/joint
+```
+
+## Tests, workbench and papers
+
+* Run `python -m pytest -q -rs` for the [test suite](tests/README.md). Two checks of historical predictions and nested splits require the original local archives and are skipped in a clean checkout. Table consistency checks use a compact numerical reference. Install `catboost` separately to test the optional tabular predictor.
+* Run `python -m uvicorn src.application.workbench_server:create_app --factory --host 127.0.0.1 --port 7860` and open [the workbench](http://127.0.0.1:7860). The historical catalog has no stored results on a fresh checkout.
+* Explore the historical [pipeline notebook](notebooks/pipeline.ipynb) and [Kondo constructor](notebooks/kondo_ml_constructor.ipynb) with a Jupyter kernel using the same environment. Jupyter is optional.
+* Build the [one-qubit manuscript](paper/paper_1/main.tex) and [spin-pair manuscript](paper/paper_2/main.tex) with `make pdf`. Build the [Russian technical report](paper/description_ru.tex) with `make pdf-ru`. These targets require latexmk and a TeX installation with Russian language support.
+
+## Repository layout and generated files
+
+| Path | Contents |
+| --- | --- |
+| [src/](src/) | Physics, measurement simulation, datasets, model registry, training and evaluation |
+| [scripts/](scripts/) | Study drivers, numerical checks and figure generation |
+| [experiments/](experiments/) | Earlier experiments, including historical window-selection protocols. Use the fixed-window commands above for current comparisons. |
+| [paper/](paper/) | Manuscript sources, figure inputs and compact plotting tables |
+| [notes/](notes/) | Study protocols, notation and numerical references |
+
+Generated trajectories, prediction archives, model checkpoints, caches and local exports stay outside version control. Use `output/` for new runs. Some older scripts write to `experiments/results/`. Small CSV tables under `notes/research_20261215/` provide reference values for the [Kondo bath checks](notes/research_20261215/bath_sources/README.md). The small files in [scripts/golden_cache/](scripts/golden_cache/) are regression fixtures for the golden checks. They are independent of the training runs above.

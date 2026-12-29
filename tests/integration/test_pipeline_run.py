@@ -165,12 +165,12 @@ def test_run_experiment_bootstrap_columns_match_the_manual_interval():
     model = registry.build_model("physics_only")
     scores = backtest.evaluate(model, dataset)
     resamples = stats.group_resample_indices(
-        scores.actuals, 20, np.random.default_rng(SEED))
+        dataset.trajectory_id[backtest.test_indices(dataset)], 20, np.random.default_rng(SEED))
     values = stats.bootstrap_values(
         metrics.r2_unguarded, resamples, scores.actuals, scores.predictions)
     low, high = stats.percentile_interval(values)
     assert (row["r2_unguarded_lo"], row["r2_unguarded_hi"]) == (low, high)
-    assert row["n_groups"] == len(np.unique(dataset.t_decoh_abs))
+    assert row["n_groups"] == len(np.unique(dataset.trajectory_id))
     assert row["r2_unguarded"] == metrics.r2_unguarded(
         scores.actuals, scores.predictions)
     assert 0.0 <= row["auroc_pairwise"] <= 1.0

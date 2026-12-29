@@ -1,0 +1,15 @@
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.4}
+\captionof{table}{Matched training-size comparison. Entries are means and sample standard deviations across three cohorts after averaging initialization-specific metrics within each cohort. Bias, MAE and $C_3$ are in time units.}\label{tab:initial_size_en}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Predictor, train & MAE & $R^2$ & Bias & $C_3$ \\ \hline
+Transformer, 480 & $18.81\pm0.52$ & $0.881\pm0.022$ & $-1.64\pm1.58$ & $35.98\pm2.62$ \\ \hline
+Transformer, 3200 & $15.43\pm0.49$ & $0.921\pm0.015$ & $-1.74\pm0.97$ & $29.12\pm1.33$ \\ \hline
+Measured slope, 480 & $21.16\pm1.96$ & $0.825\pm0.006$ & $-8.04\pm1.41$ & $34.27\pm3.52$ \\ \hline
+Measured slope, 3200 & $21.33\pm2.11$ & $0.819\pm0.008$ & $-7.75\pm1.11$ & $34.91\pm3.96$ \\ \hline
+Train median, 480 & $57.95\pm2.59$ & $-0.095\pm0.011$ & $-28.69\pm1.06$ & $87.21\pm4.39$ \\ \hline
+Train median, 3200 & $58.01\pm2.70$ & $-0.085\pm0.010$ & $-27.23\pm1.06$ & $88.79\pm4.62$ \\ \hline
+\end{tabular}
+\end{center}

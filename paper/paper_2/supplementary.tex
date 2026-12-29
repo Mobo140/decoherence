@@ -1,0 +1,76 @@
+\clearpage
+\subsection{Trajectory-level contrasts and individual fits}
+\label{app:kondo_initial_size}
+\input{kondo_initial_size_appendix.tex}
+
+\clearpage
+\section{Numerical reproducibility}
+\label{app:replay}
+Each study fixes random streams before evaluation, with no
+stopping based on the sign of a difference. The table gives
+the three equal-sized evaluation cohorts per study. The grid
+studies use nine parameter pairs, and the continuous calibration
+studies use nine equal rectangles.
+
+\begin{center}\small
+\captionof{table}{Physical simulation seeds for evaluation. Each range
+is inclusive. Matched changes in state preparation or dynamics share
+a case identifier.}
+\label{tab:cohorts}
+\begin{tabular}{|l|l|l|}
+\hline
+Question & Seeds & Cases per cohort\\ \hline
+Cell count & 152611\,--\,152613 & 1152 per state class\\ \hline
+Reference calibration & 152631\,--\,152633 & 192 per state class\\ \hline
+Likelihood versus network & 152651\,--\,152653 & 200\\ \hline
+Adaptive allocation & 152711\,--\,152713 & 864\\ \hline
+Changes of preparation and dynamics & 152731\,--\,152733 & 200 triplets\\ \hline
+Supervised correction & 152751\,--\,152753 & 400\\ \hline
+Joint fit of admixture & 152771\,--\,152773 & 200 pairs\\ \hline
+Static admixture readout & 152801\,--\,152803 & 864 triplets\\ \hline
+Calibration within budget & 153111\,--\,153113 & 864 targets\\ \hline
+Calibration on the original grid & 153121\,--\,153123 & 288 targets\\ \hline
+Sharing calibration data & 153211\,--\,153213 & 216 four-state blocks\\ \hline
+Pooling by reference counts & 153311\,--\,153313 & 288 four-state blocks\\ \hline
+References versus target copies & 153411\,--\,153413 & 432 targets\\ \hline
+Training-size comparison & 20261360\,--\,20261362 & 200\\ \hline
+\end{tabular}
+\end{center}
+
+The individual, sharing, pooling and target-only pilots used
+153101, 153201, 153301 and 153401. The corresponding stratified
+bootstrap seeds were 153119 (153129 for the grid), 153219,
+153319 and 153419. The
+descriptive $WV$ comparison used 153131--153133 only for the
+replacement cell, and 153139 for 5000 stratified paired resamples.
+For generator estimation, we clipped the magnetization in
+Eq.~\eqref{eq:refmoments} to its physical range at each trial gap
+and used 60 bisections. The lifetime inversion used 64 bisections
+with upper endpoint $1/\widehat\lambda_s$.
+For numerical safety an estimate with all twelve real coordinates
+below $10^{-12}$ in absolute value would receive the midpoint of
+the inferred time range. This convention is for the finite
+experiments. The analytical rates in Appendix~\ref{app:split}
+use a fallback only for an exactly zero reconstructed vector.
+
+The training extension uses seed 20261353, the split 20261354 and
+the network initializations 20261350--20261352. In the initial-window
+comparison, measured windows and crossing labels, split indices,
+validation decisions, fitted weights and predictions are retained.
+The subsequent simulations draw measurement noise only for the
+specified prefix. In the training-size sample the entire measurement
+sequence was sampled in setting order before retaining the prefix.
+This difference changes specific random draws under a fixed seed,
+while leaving the conditional distribution of the observed counts
+unchanged for independent shots.
+
+The modal solution was compared with independent exponentiation of
+the full superoperator. Additional checks include the singlet and
+triplet limits, the positivity and normalization of the simulated
+states, marginal and joint probabilities, the rank of the measurement
+map, finite differences of Eq.~\eqref{eq:sensitivity} and reconstruction
+of paired intervals from individual errors. Numerical examples support
+the identities used in the proofs. They cannot establish uniform
+lower bounds by themselves. Simulation and estimation use Python
+3.12.1, NumPy 2.4.4, SciPy 1.17.1, QuTiP 5.2.3 and PyTorch 2.11.0
+on CPU.

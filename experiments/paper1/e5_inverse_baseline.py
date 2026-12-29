@@ -1,32 +1,9 @@
-"""Experiment E5 — Direct prediction vs. inverse-problem baseline.
+"""E5: compare direct time regression with supervised rate reconstruction.
 
-Goal
-----
-Show that at short observation windows a direct T₂ predictor beats the
-two-step inverse route (reconstruct γ → integrate Lindblad).
-
-Claim
------
-C3: at f ≤ 0.20, direct physics+LSTM T₂ prediction outperforms inverse
-    (fit γ coefficients with a Transformer, then forward-integrate).
-
-Scenarios
----------
-B (1q σ₋ time-dep γ) — the Paper 1 regime where γ(t) is unknown.
-
-Metrics
--------
-R², MAE, RMSE, AUROC vs window fraction. Success: direct R² ≫ inverse R²
-at the same f (Paper 1: 0.92 vs −0.86).
-
-Output
-------
-experiments/results/e5_inverse_baseline[_<tag>][_fast].csv
-
-Usage
------
-    python -m experiments.paper1.e5_inverse_baseline --fast
-    python -m experiments.paper1.e5_inverse_baseline
+This numerical control uses exact ensemble observables in scenario B.
+It is not a finite-shot or single-record experiment and is not a full
+reproduction of any external inverse-dynamics method. Each window is
+associated with its source configuration through an explicit trajectory ID.
 """
 from __future__ import annotations
 
@@ -39,9 +16,10 @@ from torch.utils import data as torch_data
 
 from experiments import common
 from src.application import backtest
-from src.application import generate_dataset
 from src.application import train_model
 from src.data import scenarios as scenario_lib
+from src.data import windows
+from src.evaluation import backtest as evaluation_backtest
 from src.domain import value_objects
 from src.evaluation import metrics
 from src.models import registry
@@ -62,10 +40,9 @@ class GammaReconstructorPredictor:
     Step 2: given the reconstructed coefficients, the Lindblad equation is
     forward-simulated with QuTiP and T₂ is read off.
 
-    This is the fair analogue of arXiv 2505.06928 applied to the T₂ task.
-    Its weakness at short windows is that the reconstruction is
-    ill-conditioned: many γ(t) curves fit a short partial observation,
-    which gives a high T₂ prediction variance.
+    Only training trajectories supply coefficient targets. Forecasts use
+    reconstructed coefficients and the known system definition, without
+    access to the true rate coefficients of a test trajectory.
     """
 
     def __init__(self, simulator: simulator_lib.QuTipSimulator) -> None:
@@ -86,6 +63,7 @@ class GammaReconstructorPredictor:
         n_epochs: int = 100,
         lr: float = 1e-3,
         verbose: bool = True,
+        t_obs: np.ndarray | None = None,
     ) -> None:
         """Trains the MLP window -> γ Bernstein coefficients.
 
@@ -95,9 +73,13 @@ class GammaReconstructorPredictor:
             n_epochs: Training epochs.
             lr: AdamW learning rate.
             verbose: Whether to print the loss every 20 epochs.
+            t_obs: Known observation times, normalized using training rows only.
         """
         n_windows = sequences.shape[0]
         flat = sequences.reshape(n_windows, -1).astype(np.float32)
+        self._uses_t_obs = t_obs is not None
+        if self._uses_t_obs:
+            flat = np.column_stack((flat, np.asarray(t_obs, dtype=np.float32)))
         self._mean = flat.mean(axis=0)
         self._std = flat.std(axis=0) + 1e-8
         normed = (flat - self._mean) / self._std
@@ -134,6 +116,7 @@ class GammaReconstructorPredictor:
         self,
         window: np.ndarray,
         system_config: value_objects.SystemConfig,
+        t_obs: float = 0.,
     ) -> float:
         """Reconstructs γ(t), forward-simulates and returns T₂.
 
@@ -141,6 +124,7 @@ class GammaReconstructorPredictor:
             window: One observation window, shape (T, F).
             system_config: The system whose dissipator is replaced by the
                 reconstructed one.
+            t_obs: Known time at the end of the observation window.
 
         Returns:
             The decoherence time of the simulated system.
@@ -150,7 +134,10 @@ class GammaReconstructorPredictor:
         """
         if self._mlp is None:
             raise RuntimeError("Not trained.")
-        normed = (window.flatten()[np.newaxis] - self._mean) / self._std
+        flat = window.flatten()[np.newaxis]
+        if getattr(self, "_uses_t_obs", False):
+            flat = np.column_stack((flat, [t_obs]))
+        normed = (flat - self._mean) / self._std
         self._mlp.eval()
         with torch.no_grad():
             coeffs = self._mlp(
@@ -175,17 +162,17 @@ class GammaReconstructorPredictor:
 
 
 def _extract_gamma_targets(
-    trajectories: Sequence[value_objects.TrajectoryResult],
+    configs: Sequence[value_objects.SystemConfig],
     n_coeffs: int = N_COEFFS,
 ) -> np.ndarray:
-    """Reads the Bernstein coefficients from the trajectories' configs.
+    """Reads Bernstein coefficients from the supplied source configurations.
 
     A constant γ is replicated to `n_coeffs` values; a shorter coefficient
     list is padded with its last value.
     """
     targets = []
-    for trajectory in trajectories:
-        dissipator = trajectory.system_config.dissipator
+    for config in configs:
+        dissipator = config.dissipator
         if dissipator.gamma_const is not None:
             targets.append([dissipator.gamma_const] * n_coeffs)
         elif dissipator.gamma_coeffs is not None:
@@ -200,9 +187,11 @@ def _extract_gamma_targets(
     return np.array(targets, dtype=np.float32)
 
 
-def _direct_row(dataset, fraction: float, seed: int, n_epochs: int) -> dict:
+def _direct_row(dataset, fraction: float, seed: int, n_epochs: int,
+                on_prediction=None) -> dict:
     """Trains physics + LSTM on the windows and scores it."""
-    direct = registry.build_model("physics_lstm")
+    direct = registry.build_model(
+        "physics_lstm", t_max=float(dataset.t_decoh_abs[dataset.train_idx].max()))
     train_model.TrainModelUseCase(direct).execute(
         train_model.TrainModelCommand(
             dataset=dataset, n_epochs=n_epochs, batch_size=32,
@@ -210,6 +199,8 @@ def _direct_row(dataset, fraction: float, seed: int, n_epochs: int) -> dict:
     result = backtest.BacktestUseCase(direct).execute(
         backtest.BacktestCommand(dataset=dataset, horizon=1.0))
     print(f"  Direct: {result.summary()}")
+    if on_prediction is not None:
+        on_prediction("direct_physics_lstm", fraction, dataset, result.predictions, 0)
     return {
         "method": "direct_physics_lstm",
         "window_fraction": fraction,
@@ -220,45 +211,52 @@ def _direct_row(dataset, fraction: float, seed: int, n_epochs: int) -> dict:
     }
 
 
-def _inverse_row(simulator, configs, dataset, fraction: float,
-                 median_t2: float, n_epochs: int) -> dict:
-    """Reconstructs γ, forward-simulates and scores the T₂ estimates."""
-    print("  Training γ reconstructor...")
-    trajectories = [simulator.simulate(cfg) for cfg in configs]
-    gamma_targets = _extract_gamma_targets(trajectories)
+def trajectory_indices(dataset, indices, n_configs):
+    """Resolve source configurations; never infer identity from a window row."""
+    ids = np.asarray(dataset.trajectory_id)
+    if (len(ids) != len(dataset.sequences) or not np.issubdtype(ids.dtype, np.integer)
+            or np.any(ids < 0) or np.any(ids >= n_configs)):
+        raise ValueError("Every window needs a valid explicit source trajectory ID.")
+    return ids[indices]
 
-    test_seqs = dataset.sequences[dataset.test_idx]
-    test_t_decoh = dataset.t_decoh_abs[dataset.test_idx]
-    train_gamma = np.array([
-        gamma_targets[i % len(gamma_targets)] for i in dataset.train_idx])
+
+def _inverse_row(simulator, configs, dataset, fraction: float,
+                 n_epochs: int, *, seed=42,
+                 on_prediction=None) -> dict:
+    """Train on matched source rates and score the same test rows as direct."""
+    train_ids = trajectory_indices(dataset, dataset.train_idx, len(configs))
+    test_idx = evaluation_backtest.test_indices(dataset)
+    test_ids = trajectory_indices(dataset, test_idx, len(configs))
+    # Test configurations never supply rate labels to the learner.
+    train_gamma = _extract_gamma_targets([configs[int(i)] for i in train_ids])
+    torch.manual_seed(seed)
     reconstructor = GammaReconstructorPredictor(simulator)
     reconstructor.train_gamma_reconstruction(
         dataset.sequences[dataset.train_idx], train_gamma,
-        n_epochs=n_epochs, verbose=True)
-
-    predictions = []
-    for i, sequence in enumerate(test_seqs):
+        n_epochs=n_epochs, verbose=True, t_obs=dataset.t_obs[dataset.train_idx])
+    cap = float(dataset.t_decoh_abs[dataset.train_idx].max())
+    fallback = float(np.median(dataset.t_decoh_abs[dataset.train_idx]))
+    predictions, failures = [], 0
+    for idx, source_id in zip(test_idx, test_ids):
         try:
-            t2_pred = reconstructor.predict_t2(
-                sequence, configs[i % len(configs)])
-        except Exception:  # pylint: disable=broad-except
-            # A reconstructed γ can make the solver fail; score such
-            # windows as the pilot median instead of dropping them.
-            t2_pred = float(median_t2)
-        predictions.append(t2_pred)
-
-    predictions = np.array(predictions)
-    actuals = test_t_decoh.astype(np.float64)
-    row = {
-        "method": "inverse_gamma_reconstruct",
-        "window_fraction": fraction,
-        "mae": metrics.mae(actuals, predictions),
-        "rmse": metrics.rmse(actuals, predictions),
-        "r2": metrics.r2(actuals, predictions),
-        "auroc": float("nan"),
-    }
-    print(f"  Inverse: MAE={row['mae']:.4f}  RMSE={row['rmse']:.4f}  "
-          f"R²={row['r2']:.4f}")
+            predicted = reconstructor.predict_t2(
+                dataset.sequences[idx], configs[int(source_id)], float(dataset.t_obs[idx]))
+            if not np.isfinite(predicted):
+                raise FloatingPointError("Nonfinite reconstructed forecast.")
+        except (RuntimeError, ValueError, FloatingPointError):
+            predicted = fallback
+            failures += 1
+        t_obs = float(dataset.t_obs[idx])
+        predictions.append(float(np.clip(predicted, t_obs, max(t_obs, cap))))
+    predictions = np.asarray(predictions)
+    actuals = dataset.t_decoh_abs[test_idx].astype(np.float64)
+    if on_prediction is not None:
+        on_prediction("inverse_gamma_reconstruct", fraction, dataset, predictions, failures)
+    row = dict(method="inverse_gamma_reconstruct", window_fraction=fraction,
+               mae=metrics.mae(actuals, predictions), rmse=metrics.rmse(actuals, predictions),
+               r2=metrics.r2(actuals, predictions), auroc=float("nan"), failures=failures)
+    print(f"  Inverse: MAE={row['mae']:.4f} RMSE={row['rmse']:.4f} "
+          f"R2={row['r2']:.4f}, fallbacks={failures}", flush=True)
     return row
 
 
@@ -268,6 +266,7 @@ def run(
     n_per: int = 80,
     n_epochs: int = 100,
     recon_epochs: int = 80,
+    on_prediction=None,
 ) -> list[dict[str, object]]:
     """Compares the direct and the inverse predictor on scenario B.
 
@@ -286,24 +285,30 @@ def run(
     configs = scenario_lib.build_configs(
         n_per_scenario=n_per, seed=seed)["B"]
 
-    pilot_t2 = [simulator.simulate(cfg).t_decoh for cfg in configs[:20]]
+    np.random.seed(seed + 100000)
+    pilot_configs = scenario_lib.build_configs(
+        n_per_scenario=20, seed=seed + 100000)["B"]
+    pilot_t2 = [simulator.simulate(cfg).t_decoh for cfg in pilot_configs]
     median_t2 = float(np.median(pilot_t2))
     dt = float(configs[0].dt)
     print(f"Median T₂ (pilot): {median_t2:.2f},  dt={dt}")
 
-    generator = generate_dataset.GenerateDatasetUseCase(
-        simulator, store=scenario_lib.trajectory_store())
+    np.random.seed(seed)
+    trajectories = [simulator.simulate(cfg) for cfg in configs]
     rows = []
     for fraction in FRACTIONS:
         window_length = max(5, int(round(fraction * median_t2 / dt)))
         print(f"\n{'=' * 60}\nWindow fraction f={fraction:.2f}  "
               f"window_length={window_length}\n{'=' * 60}")
-        dataset = generator.execute(generate_dataset.GenerateDatasetCommand(
-            configs=configs, window_length=window_length, horizon=1.0,
-            samples_per_trajectory=5, seed=seed))
-        rows.append(_direct_row(dataset, fraction, seed, n_epochs))
+        dataset = windows.build_dataset(
+            trajectories, window_length=window_length, horizon=1.0,
+            samples_per_trajectory=5, train_ratio=.7, val_ratio=.1,
+            min_window_gap=0, include_censored=False, seed=seed,
+            rng=np.random.default_rng(seed))
+        rows.append(_direct_row(dataset, fraction, seed, n_epochs, on_prediction))
         rows.append(_inverse_row(
-            simulator, configs, dataset, fraction, median_t2, recon_epochs))
+            simulator, configs, dataset, fraction, recon_epochs,
+            seed=seed, on_prediction=on_prediction))
     return rows
 
 

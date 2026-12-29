@@ -102,7 +102,8 @@ def test_transformer_predict_output_is_in_range(transformer_dataset):
     window = ds.sequences[ds.test_idx[0]]
     t_obs = float(ds.t_obs[ds.test_idx[0]])
     result = p.predict(window, t_obs=t_obs, horizon=1.0)
-    assert 0.0 <= result.t_decoh_predicted <= 10.0
+    # Observation may be later than the training-derived cap.
+    assert t_obs <= result.t_decoh_predicted <= max(t_obs, 10.0)
     assert 0.0 <= result.risk_score <= 1.0
 
 

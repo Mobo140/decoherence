@@ -2,13 +2,14 @@
 
     python paper/paper_1/figures/replicated_figures.py
 
-Reads experiments/results/{r13_independent_test,r15_noise_variants,
+Reads experiments/results/{r13_trajectory_audit,r15_noise_variants,
 r16_noise_aware_training,r18_alarm_timing_bins}.csv and writes
 fig_r13_independent.pdf, fig_r15_noise.pdf, fig_r16_noise_aware.pdf and
 fig_r18_timing.pdf next to this file.
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -18,9 +19,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
 RES = ROOT / "experiments" / "results"
 OUT = Path(__file__).parent
-plt.rcParams.update({"font.size": 9, "figure.dpi": 150})
+from src.visualization.publication import apply_publication_style, save_publication_figure, MODEL_COLOURS
+apply_publication_style()
 
 LABELS = {
     "physics_only": "physics_only",
@@ -33,24 +36,22 @@ LABELS = {
 
 
 def fig_r13() -> None:
-    d = pd.read_csv(RES / "r13_independent_test.csv")
-    g = d.groupby(["scenario", "variant"])[["r2", "r2_lo", "r2_hi"]].mean()
+    d = pd.read_csv(RES / "r13_trajectory_audit.csv")
+    g = d.groupby(["scenario", "variant"])["r2"].agg(["mean", "std"])
     variants = list(LABELS)
-    fig, ax = plt.subplots(figsize=(6.6, 2.6))
-    w = 0.13
-    for k, v in enumerate(variants):
-        x = np.arange(2) + (k - (len(variants) - 1) / 2) * w
-        m = np.array([g.loc[(sc, v), "r2"] for sc in "BC"])
-        lo = m - np.array([g.loc[(sc, v), "r2_lo"] for sc in "BC"])
-        hi = np.array([g.loc[(sc, v), "r2_hi"] for sc in "BC"]) - m
-        ax.bar(x, m, w, yerr=[lo, hi], capsize=2, label=LABELS[v])
-    ax.set_xticks([0, 1])
-    ax.set_xticklabels(["B: amplitude damping", "C: dephasing"])
-    ax.set_ylabel("$R^2$")
-    ax.set_ylim(0.45, 1.02)
-    ax.legend(fontsize=6, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.28))
-    fig.tight_layout()
-    fig.savefig(OUT / "fig_r13_independent.pdf")
+    names = ["Slope estimate", "Stretched exponential", "BiLSTM", "BiLSTM + slope", "Residual BiLSTM", "Transformer"]
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.2), sharey=True)
+    positions = np.arange(len(variants))[::-1]
+    for ax, sc, title in zip(axes, "BC", ["A  Amplitude damping", "B  Dephasing"]):
+        for position, variant in zip(positions, variants):
+            value = g.loc[(sc, variant)]
+            ax.errorbar(value["mean"], position, xerr=value["std"], fmt="o",
+                        color=MODEL_COLOURS[variant], capsize=3, markersize=5)
+        ax.set(xlabel="$R^2$", title=title, ylim=(-.6, 5.6))
+        ax.set_yticks(positions, names)
+    axes[1].tick_params(labelleft=False)
+    save_publication_figure(fig, OUT / "fig_r13_independent.pdf")
+
 
 
 def fig_r15() -> None:
@@ -58,18 +59,17 @@ def fig_r15() -> None:
     g = d.groupby(["variant", "sigma"])["r2"]
     sig = sorted(d.sigma.unique())
     pos = np.arange(len(sig))
-    fig, ax = plt.subplots(figsize=(3.3, 2.5))
-    for v, style in [("physics_only", "o-"), ("lstm_only", "s-"),
-                     ("physics_lstm", "D-"), ("transformer", "^-")]:
-        ax.plot(pos, g.mean()[v].values, style, ms=3, label=v)
-    ax.set_xticks(pos)
-    ax.set_xticklabels([f"{x:g}" for x in sig])
-    ax.set_xlabel(r"noise $\sigma$")
-    ax.set_ylabel("$R^2$")
-    ax.set_ylim(-0.3, 1.05)
-    ax.legend(fontsize=6, loc="lower left")
-    fig.tight_layout()
-    fig.savefig(OUT / "fig_r15_noise.pdf")
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6))
+    for variant, style in [("lstm_only", "s-"), ("physics_lstm", "D-"), ("transformer", "^-")]:
+        axes[0].plot(pos, g.mean()[variant].values, style, label=variant)
+    axes[1].plot(pos, g.mean()["physics_only"].values, "o-", label="physics_only")
+    for ax, title in zip(axes, ["A  Learned predictors", "B  Slope reference"]):
+        ax.set_xticks(pos, [f"{x:g}" for x in sig])
+        ax.set(xlabel=r"noise $\sigma$", ylabel="$R^2$", title=title)
+    axes[0].set_ylim(0, 1.02)
+    axes[1].axhline(0, color=".6", linestyle=":", linewidth=.8)
+    save_publication_figure(fig, OUT / "fig_r15_noise.pdf")
+
 
 
 def fig_r16() -> None:
@@ -93,7 +93,7 @@ def fig_r16() -> None:
     ax.set_ylim(0.2, 0.9)
     ax.legend(fontsize=5.5, loc="lower left")
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r16_noise_aware.pdf")
+    save_publication_figure(fig, OUT / "fig_r16_noise_aware.pdf")
 
 
 def fig_r18() -> None:
@@ -115,7 +115,7 @@ def fig_r18() -> None:
     axes[0].set_ylabel("trajectories within 10%")
     axes[1].legend(fontsize=6, loc="lower right")
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r18_timing.pdf")
+    save_publication_figure(fig, OUT / "fig_r18_timing.pdf")
 
 
 def fig_r21() -> None:
@@ -153,7 +153,7 @@ def fig_r21() -> None:
     a2.legend(fontsize=5.5, loc="lower left")
     a1.set_ylim(0.2, 1.05)
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r21_correlated_noise.pdf")
+    save_publication_figure(fig, OUT / "fig_r21_correlated_noise.pdf")
 
 
 if __name__ == "__main__":

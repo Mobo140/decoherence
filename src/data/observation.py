@@ -26,7 +26,7 @@ from src.data import dataset as dataset_lib
 # Per-window arrays that noise_augmented repeats for every noisy copy.
 _PER_WINDOW_FIELDS = (
     "sequences", "t_obs", "t_decoh_abs", "remaining_time", "risk_labels",
-    "censored",
+    "censored", "trajectory_id",
 )
 
 # Range of the noise level (log-uniform) used for training augmentation.

@@ -1,0 +1,87 @@
+\subsection{Do references justify their cost?}
+\label{sec:matched-cost}
+
+Paying for calibration reduced precision relative to a
+generator supplied externally. If the generator is unknown,
+one can instead spend every shot on the target.
+We compared these choices on 1296 new cases at $B=63\,000$.
+There were 48 cases per rectangle in each of three cohorts,
+separate from a pilot of 36.
+
+Both primary plans allowed delays up to 20. The reference
+plan used 3780 and 34\,020 shots at $0.5$ and 20 on the probes
+and 3600 shots per initial target setting. The target-only plan
+used the same seven settings at preparation and at 20.
+Taking $\lfloor682\,290/(7\cdot20)\rfloor=4873$ shots per
+late setting left 4127 per initial setting. The summed evolution
+times were 682\,290 and 682\,220, respectively. Their difference
+is below $0.011\%$. Every target observation preceded the
+crossing by design, since
+\[
+ \lifetime\ge1/\lambda_2>2/[c(4.81+3\theta)]>47.
+\]
+
+These plans use nine cells (seven target and two reference)
+and fourteen cells (seven at each delay), respectively.
+The comparison matches the number of copies and maximum delay.
+The exact minima of six and nine in Section~\ref{sec:joint-count}
+answer a different question about how many distinct probability
+tables suffice with unlimited replication.
+
+For each target-only design we fitted the unknown state
+coordinates and both generator parameters to the joint counts
+(Appendix~\ref{app:self-fit}). We included the minimal nine-cell
+design with 7000 shots per cell. Comparisons used common shots
+up to the smaller allocation wherever preparation, axes and time
+coincided. Each plan paid for its full allocation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Time errors on 1296 matched targets. The first
+two plans have the same maximum delay. Bias is positive
+for overestimation. The last column is the 90th percentile
+of absolute error. All plans use 63\,000 pairs.}
+\label{tab:target-only}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|r|r|r|}\hline
+Plan & MAE & Bias & 90th\\ \hline
+References to 20 & 2.861 & $+0.048$ & 6.624\\ \hline
+Target at 0 and 20 & 30.174 & $+4.289$ & 81.611\\ \hline
+Target to 1.5 & 157.581 & $+72.388$ & 358.759\\ \hline
+References to 160 & 1.923 & $-0.038$ & 4.384\\ \hline
+Known generator & 1.096 & $-0.062$ & 2.573\\ \hline
+\end{tabular}
+\end{table}
+
+At maximum delay 20 the primary difference in MAE, target
+only minus references, was $27.313$ $[25.560,29.083]$.
+The three cohort differences were 28.411, 26.534 and 26.993.
+The reference plan had lower absolute error on 1195 of
+1296 states. The median absolute errors were 1.794 with
+references and 15.948 without them (Fig.~\ref{fig:target-only}).
+With 10\,000 paired resamples within cohort and rectangle and
+a Bonferroni allocation for four contrasts the primary interval
+was $[25.105,29.575]$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{../figures_dimer/dimer_target_only_en.pdf}
+\caption{Matched measurements with delay at most 20.
+(A) Empirical cumulative distributions of absolute time error.
+(B) Each point represents one state. Points above the diagonal
+favour the reference plan. Error axes use $\log(1+x)$ spacing
+with ticks in the original time units.}
+\label{fig:target-only}
+\end{figure*}
+
+The shortest design had the largest error
+(Table~\ref{tab:target-only}). Even the fastest coherence
+mode loses less than 3.3\% of its amplitude by 1.5.
+The fitted $k$ reached a boundary in 1061 cases, compared
+with 159 for target readout at 0 and 20 and 14 for the
+reference plan to 20. Both target-only fits reported
+convergence for every state. The reference magnetization
+starts at a known value, while the target amplitudes must
+be inferred from noisy observations. The errors quantify
+these particular procedures. They do not bound the accuracy
+of every design without a reference.

@@ -1,0 +1,91 @@
+\section{Matched transverse decay}
+\label{sec:matched}
+The original B and C ensembles differ in both the distribution of
+transverse decay rates and the evolution of $Z$. To separate these
+effects we draw $\gamma_C$ as in C and set $\gamma_B=4\gamma_C$.
+Write $v=\gamma_B/2=2\gamma_C$ and $V(t)=\int_0^t v(s)\,ds$.
+For a common initial Bloch vector $(x_0,y_0,z_0)$ and coefficient $\omega$,
+Eq.~\eqref{eq:lindblad} gives
+\begin{align}
+ x+iy&=(x_0+iy_0)e^{2i\omega t-V(t)},\\
+ z_B&=(1+z_0)e^{-2V(t)}-1,\qquad z_C=z_0.
+\end{align}
+We use these solutions directly and solve $V(T_2)=1$ in continuous
+time. Both channels receive the same simulated $X,Y$ counts and
+independently sampled $Z$ counts. Thus the slope and implied time
+agree exactly within each pair. The longitudinal data also enter
+the estimated purity. Each prediction uses only its own channel
+and costs 60\,000 preparations.
+
+We train anew on 800 pairs, validate on 200 and freeze the 18
+networks before drawing three cohorts of 200 test pairs each.
+Splits and initialization seeds are common across channels.
+The training procedure and slope selection follow the original study.
+
+\subsection{Likelihood under a known profile law}
+Let $k_{bj}$ count positive outcomes along axis $b$ at delay $t_j$.
+First we fit $z_0$, the initial azimuth, $\omega$ and a constant
+local rate by least squares on all 60 measured means. We retain
+the smallest residual sum of squares over starting values of $\omega$
+0.6, 1.0, 1.4 and 1.8, with $\omega\in[0.5,2]$ and local rate
+in $[0,0.8]$. We keep the first three parameter estimates and
+replace the local rate by each of 6144
+independent candidate profiles, 1024 per pattern. For candidate $h$
+the solution gives $p_{hbj}=(1+m_{hb}(t_j))/2$. Independence of
+preparations gives weights
+\begin{equation}
+ w_h\propto\prod_{b,j}p_{hbj}^{k_{bj}}
+ (1-p_{hbj})^{N-k_{bj}},\qquad \sum_h w_h=1.
+\end{equation}
+Binomial coefficients cancel. The weighted median of candidate
+crossings, clipped to the training limits, minimizes weighted absolute
+loss. This plug-in calculation uses the channel and profile law,
+with no access to the realized parameters. It ignores uncertainty
+in the fitted state and frequency.
+
+\subsection{Paired tests}
+Let $D_j$ be the absolute error with features minus that without
+features in channel $j$, averaging errors over initializations first.
+We prespecified $D_B-D_C$ and the likelihood error minus the
+feature-network error in each channel. We resample intact pairs
+within cohort and profile pattern 30\,000 times. Percentile intervals
+at $1-0.05/3$ apply a Bonferroni correction across the three contrasts
+conditional on these fits and candidates.
+
+\begin{center}
+\small
+\captionof{table}{MAE on 600 matched pairs. The two columns share
+the same crossing times. The final row repeats the calculation
+with independent candidate profiles.}
+\label{tab:matched1}
+\begin{tabular}{|l|r|r|}\hline
+Estimator & Damping & Dephasing\\\hline
+Slope extrapolation & 0.6565 & 0.6565\\\hline
+Base BiLSTM & 0.4062 & 0.3495\\\hline
+With features & 0.3619 & 0.3535\\\hline
+Residual & 0.3535 & 0.3674\\\hline
+Likelihood & 0.2677 & 0.3309\\\hline
+Independent repeat & 0.2676 & 0.3318\\\hline
+\end{tabular}
+\end{center}
+All 600 pairs were retained. Both slope fits used the validation-selected
+0.7 quality threshold and the training median as fallback.
+The mean feature effects in Table~\ref{tab:matched1} were $-0.0443$
+in B and $+0.0040$ in C. Their respective unadjusted 95\% intervals
+were $[-0.0648,-0.0246]$ and $[-0.0077,0.0158]$.
+Their difference was $-0.0483$ with adjusted interval
+$[-0.0728,-0.0240]$. The likelihood estimator reduced MAE relative
+to the feature network by 0.0942 in B and 0.0226 in C. The signed
+intervals were $[-0.1213,-0.0670]$ and $[-0.0440,-0.0018]$,
+respectively. The upper endpoint in C is close to zero.
+In each channel the likelihood estimator had lower MAE in all
+three cohorts.
+
+\paragraph{Retrospective comparison.}
+On the original 600 records per regime, the same procedure with the
+respective profile laws gave MAEs of 0.2243, 0.4947 and 0.3254 in
+A, B and C. An independent set of candidates gave 0.2241, 0.4903
+and 0.3252. A used 6144 uniform constant rates. Profiles without
+a crossing by the simulation horizon retained their weight at the
+training cap. These descriptive results use the original test sets
+and are separate from the three prespecified contrasts.

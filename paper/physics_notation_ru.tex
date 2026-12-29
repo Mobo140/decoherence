@@ -1,0 +1,62 @@
+\chapter*{Список обозначений}
+\phantomsection
+\addcontentsline{toc}{chapter}{Список обозначений}
+\begingroup
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.38}
+\newcommand{\physrow}[2]{#1 & #2\\\hline}
+\newcommand{\physhead}[1]{\par\medskip\noindent{\large\bfseries #1}\par\smallskip}
+\newenvironment{physlist}{\par\noindent\begin{tabular}{|p{.253\linewidth}|p{.686\linewidth}|}\hline}{\end{tabular}\par}
+Полагаем $\hbar=1$. Энергия и угловая частота выражены в одних
+единицах, время --- в обратных. Операторы обозначаем без шляпок
+по принятому в квантовой механике соглашению~\cite{Sakurai2020}.
+Шляпка над измеряемой величиной обозначает её оценку по данным.
+
+\physhead{Состояние и измерение}
+\begin{physlist}
+\physrow{$\ket\psi,\ \bra\psi,\ A^\dagger$}{Вектор состояния, сопряжённый ему бра-вектор и эрмитово сопряжённый оператор.}
+\physrow{$I,\ H,\ \rho$}{Единичный оператор, гамильтониан и матрица плотности системы. Для системы со средой $\rho=\Tr_{\rm bath}\rho_{\rm tot}$.}
+\physrow{$\langle A\rangle,\ \widehat\rho$}{Среднее $\Tr(\rho A)$ и оценка матрицы плотности по измерениям.}
+\physrow{$X,Y,Z$}{Матрицы Паули $\sigma_x,\sigma_y,\sigma_z$. Для пары $XY=X\otimes Y$.}
+\physrow{$\ell,\ i,j$}{Номер спина $\ell=1,2$ и оси $i,j\in\{x,y,z\}$. Например, $\sigma_{1i}=\sigma_i\otimes I$.}
+\physrow{$m_i,\ m_{\ell i}$}{Среднее $\langle\sigma_i\rangle$ одного кубита и локальное среднее $\langle\sigma_{\ell i}\rangle$ для пары.}
+\physrow{$C_{ij}$}{Совместное среднее $\langle\sigma_i\otimes\sigma_j\rangle$. Связный коррелятор равен $C_{ij}-m_{1i}m_{2j}$.}
+\physrow{$N,\ n_+,\ \widehat m_i$}{Число приготовлений для одной настройки и задержки, число исходов $+1$ и оценка $2n_+/N-1$.}
+\physrow{$P,\ \widehat P$}{Чистота $\Tr(\rho^2)$ и её оценка. Для одного кубита $P=(1+\sum_i m_i^2)/2$.}
+\end{physlist}
+
+\physhead{Эволюция одного кубита}
+\begin{physlist}
+\physrow{$\omega,\ \omega_0$}{Коэффициент в $H=\omega Z$ и угловая частота перехода $\omega_0=2\omega$. При $\omega>0$ верхний уровень есть $\ket0$.}
+\physrow{$\sigma_\pm$}{Операторы $(X\pm\mathrm iY)/2$. В выбранном базисе $\sigma_-=\ket1\bra0$.}
+\physrow{$L,\ \mathcal D[L]$}{Оператор скачка и диссипатор $\mathcal D[L]\rho=L\rho L^\dagger-\tfrac12\{L^\dagger L,\rho\}$.}
+\physrow{$\gamma(t),\ \Gamma(t)$}{Коэффициент перед $\mathcal D[L]$ и его интеграл $\Gamma(t)=\int_0^t\gamma(s)\dd s$.}
+\physrow{$\kappa,\ v(t),\ V(t)$}{Скорость спада когерентности $v=\kappa\gamma$ и её интеграл $V=\kappa\Gamma$. Для $L=\sigma_-$ имеем $\kappa=1/2$, для $L=Z$ имеем $\kappa=2$.}
+\physrow{$v_{\rm pre},\ v_{\rm post}$}{Значения $v$ до и после скачка в опыте со сменой среды.}
+\physrow{$C(t),\ T_2$}{Когерентность $2|\rho_{01}(t)|=C(0)e^{-V(t)}$ и первое время достижения уровня $C(0)/e$ при $C(0)>0$.}
+\end{physlist}
+
+\clearpage
+\physhead{Два спина и обменное взаимодействие}
+\begin{physlist}
+\physrow{$\mathbf S_\ell,\ \mathbf F$}{Спин $\mathbf S_\ell=\boldsymbol\sigma_\ell/2$ и полный спин $\mathbf F=\mathbf S_1+\mathbf S_2$. При восстановлении единиц $S_{\ell i}=\hbar\sigma_{\ell i}/2$.}
+\physrow{$\ket{F,m}$}{Общее собственное состояние $\mathbf F^2$ и $F_z$ с собственными значениями $F(F+1)$ и $m$.}
+\physrow{$\ket S,\ \ket{+},\ \ket{0_T},\ \ket{-}$}{Синглет $\ket{0,0}$ и триплет $\ket{1,1},\ket{1,0},\ket{1,-1}$ в порядке записи. Запятая отличает $\ket{F,m}$ от произведения $\ket{ab}=\ket a\otimes\ket b$.}
+\physrow{$J,\ \Delta$}{Обмен между спинами и щель $E_T-E_S=4J$ для $H=J(XX+YY+ZZ)=4J\mathbf S_1\cdot\mathbf S_2$, $J>0$.}
+\physrow{$J_K,\ \mathbf s(\mathbf r)$}{Обмен локализованного спина с электронами и плотность спина электронов в точке $\mathbf r$.}
+\physrow{$\rho_F,\ g,\ c$}{Плотность состояний на уровне Ферми по обеим проекциям спина, безразмерная связь $g=\rho_F J_K$ и коэффициент $c=\pi g^2/4$.}
+\physrow{$k_F,\ d_{\rm sep},\ k$}{Волновое число Ферми, расстояние и пространственная корреляция. В двумерной изотропной среде $k=J_0(k_Fd_{\rm sep})^2$, где $J_0$ --- функция Бесселя.}
+\physrow{$\theta,\ \omega_{\rm B},\ G$}{Температура в единицах энергии $\theta=k_{\rm B}T_{\rm bath}$, боровская частота $\omega_{\rm B}=E-E'$ для перехода $E\to E'$ и тепловой множитель $G(\omega_{\rm B})$.}
+\physrow{$d,\ u,\ q$}{Из одной компоненты триплета в синглет переход идёт со скоростью $d$, обратно в неё --- со скоростью $u$. При $\eta=1$ суммарная скорость выхода из синглета равна $3u$. Коэффициент коллективного шума равен $q$.}
+\physrow{$\mathcal L,\ \eta(t),\ w(t)$}{Диссипативная часть генератора пары, безразмерный множитель интенсивности и $w(t)=\int_0^t\eta(s)\dd s$. В отличие от $V(t)$ величина $w(t)$ имеет размерность времени.}
+\end{physlist}
+
+\physhead{Когерентность и прогноз времени}
+\begin{physlist}
+\physrow{$C_E(t),\ T_2^E$}{Сумма модулей внедиагональных элементов $\rho(t)$ в фиксированном энергетическом базисе и первое время достижения $C_E(0)/e$ при $C_E(0)>0$. В триплете ось квантования фиксирована вдоль $z$.}
+\physrow{$t_{\rm obs},\ T,\ \widehat T$}{Момент прогноза, целевое время от приготовления ($T_2$ или $T_2^E$) и его оценка. Оставшееся время равно $T-t_{\rm obs}$.}
+\physrow{$e_i,\ \mathrm{MAE}$}{Ошибка $\widehat T_i-T_i$ для случая $i$ и среднее значение $|e_i|$ по выборке. Положительная ошибка означает завышение времени.}
+\end{physlist}
+\endgroup
+\clearpage

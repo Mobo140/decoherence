@@ -1,0 +1,1164 @@
+{
+  "ordered": true,
+  "documents": {
+    "en": "paper/paper_2/dimer_joint_budget.tex",
+    "abstract": "paper/paper_2/main.tex",
+    "ru": "paper/dimer_joint_budget_ru.tex",
+    "cal": "paper/dimer_calibration_ru.tex",
+    "conclusion": "paper/report_current_discussion_ru.tex",
+    "advisor": "paper/advisor_summary_ru.tex",
+    "ke": "paper/paper_2/dimer_paid_vs_target.tex",
+    "kr": "paper/dimer_paid_vs_target_ru.tex",
+    "roadmap": "paper/experiment_path_ru.tex",
+    "keproc": "paper/paper_2/supplementary.tex",
+    "statistics": "paper/report_current_statistics_ru.tex",
+    "details": "notes/research_20261215/TARGET_ONLY.md"
+  },
+  "sources": {
+    "I": "experiments/results/dimer_readout_20261215/joint_final/summary.json",
+    "IM": "experiments/results/dimer_readout_20261215/joint_final/manifest.json",
+    "G": "experiments/results/dimer_readout_20261215/joint_grid/summary.json",
+    "GM": "experiments/results/dimer_readout_20261215/joint_grid/manifest.json",
+    "J": "experiments/results/dimer_readout_20261215/shared_final/summary.json",
+    "JM": "experiments/results/dimer_readout_20261215/shared_final/manifest.json",
+    "P": "experiments/results/dimer_readout_20261215/pooling_final/summary.json",
+    "PM": "experiments/results/dimer_readout_20261215/pooling_final/manifest.json",
+    "T": "experiments/results/dimer_readout_20261215/tilt_control/summary.json",
+    "TM": "experiments/results/dimer_readout_20261215/tilt_control/manifest.json",
+    "IP": "experiments/results/dimer_readout_20261215/joint_pilot/summary.json",
+    "L": "notes/research_20261215/dimer_self_lower.json",
+    "B": "notes/research_20261215/shared_checks.json",
+    "K": "experiments/results/dimer_readout_20261215/target_only_final/summary.json",
+    "KM": "experiments/results/dimer_readout_20261215/target_only_final/manifest.json",
+    "KC": "notes/research_20261215/target_only_final_checks.json",
+    "KP": "notes/research_20261215/target_only_pilot_checks.json",
+    "KD": "notes/research_20261215/dimer_target_comparison.json"
+  },
+  "blocks": [
+    {
+      "doc": "abstract",
+      "anchor": "In 2592 simulated mixed states",
+      "checks": [
+        ["2592", "I.budgets.63000.methods.full7.n"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"],
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "cal",
+      "anchor": "соответствующие интервалы",
+      "checks": [
+        ["84.88", "L.lifetime_intervals_J_0_6.0.0"],
+        ["181.89", "L.lifetime_intervals_J_0_6.0.1"],
+        ["212.21", "L.lifetime_intervals_J_0_6.1.0"],
+        ["636.62", "L.lifetime_intervals_J_0_6.1.1"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "A pilot of 288 targets",
+      "checks": [
+        [
+          "288",
+          {
+            "mul": [
+              "IP.design.n_per_bin",
+              9
+            ]
+          }
+        ],
+        ["63000", "IP.design.budget"],
+        ["96", "IM.n_per_stratum_seed"],
+        ["2592", "I.budgets.63000.methods.full7.n"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "The selected plan used",
+      "checks": [
+        ["2520", "IM.allocation_and_shots_time.63000.overall.seven.reference_01"],
+        ["0.5", "IM.reference_first_delay"],
+        ["22680", "IM.allocation_and_shots_time.63000.overall.seven.reference_00"],
+        ["160", "IM.plan.overall.delay"],
+        [
+          "37800",
+          {
+            "mul": [
+              7,
+              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "\\label{tab:joint}",
+      "checks": [
+        ["6300", "IM.allocation_and_shots_time.6300.overall.five.total"],
+        ["4.755", "I.budgets.6300.methods.full5.mae"],
+        ["5.982", "I.budgets.6300.methods.known_reduced5.mae"],
+        ["7.372", "I.budgets.6300.methods.paid5.mae"],
+        ["6300", "IM.allocation_and_shots_time.6300.overall.seven.total"],
+        ["3.419", "I.budgets.6300.methods.full7.mae"],
+        ["4.465", "I.budgets.6300.methods.known_reduced7.mae"],
+        ["5.863", "I.budgets.6300.methods.paid7.mae"],
+        ["6300", "IM.allocation_and_shots_time.6300.overall.nine.total"],
+        ["3.338", "I.budgets.6300.methods.full9.mae"],
+        ["4.380", "I.budgets.6300.methods.known_reduced9.mae"],
+        ["5.776", "I.budgets.6300.methods.paid9.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.five.total"],
+        ["1.656", "I.budgets.63000.methods.full5.mae"],
+        ["2.080", "I.budgets.63000.methods.known_reduced5.mae"],
+        ["2.487", "I.budgets.63000.methods.paid5.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        ["1.421", "I.budgets.63000.methods.known_reduced7.mae"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.nine.total"],
+        ["1.078", "I.budgets.63000.methods.full9.mae"],
+        ["1.410", "I.budgets.63000.methods.known_reduced9.mae"],
+        ["1.885", "I.budgets.63000.methods.paid9.mae"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "\\label{tab:jointmaeru}",
+      "checks": [
+        ["6300", "IM.allocation_and_shots_time.6300.overall.five.total"],
+        ["4.755", "I.budgets.6300.methods.full5.mae"],
+        ["5.982", "I.budgets.6300.methods.known_reduced5.mae"],
+        ["7.372", "I.budgets.6300.methods.paid5.mae"],
+        ["6300", "IM.allocation_and_shots_time.6300.overall.seven.total"],
+        ["3.419", "I.budgets.6300.methods.full7.mae"],
+        ["4.465", "I.budgets.6300.methods.known_reduced7.mae"],
+        ["5.863", "I.budgets.6300.methods.paid7.mae"],
+        ["6300", "IM.allocation_and_shots_time.6300.overall.nine.total"],
+        ["3.338", "I.budgets.6300.methods.full9.mae"],
+        ["4.380", "I.budgets.6300.methods.known_reduced9.mae"],
+        ["5.776", "I.budgets.6300.methods.paid9.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.five.total"],
+        ["1.656", "I.budgets.63000.methods.full5.mae"],
+        ["2.080", "I.budgets.63000.methods.known_reduced5.mae"],
+        ["2.487", "I.budgets.63000.methods.paid5.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        ["1.421", "I.budgets.63000.methods.known_reduced7.mae"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.nine.total"],
+        ["1.078", "I.budgets.63000.methods.full9.mae"],
+        ["1.410", "I.budgets.63000.methods.known_reduced9.mae"],
+        ["1.885", "I.budgets.63000.methods.paid9.mae"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "the primary increase for seven settings",
+      "checks": [
+        ["0.794", "I.budgets.63000.contrasts.paid7_minus_full7.estimate"],
+        ["0.725", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
+        ["0.864", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.1"],
+        ["0.316", "I.budgets.63000.contrasts.known_reduced7_minus_full7.estimate"],
+        ["0.478", "I.budgets.63000.contrasts.paid7_minus_known_reduced7.estimate"],
+        ["0.602", "I.budgets.63000.contrasts.paid5_minus_paid9.estimate"],
+        ["0.498", "I.budgets.63000.contrasts.paid5_minus_paid9.ci95.0"],
+        ["0.705", "I.budgets.63000.contrasts.paid5_minus_paid9.ci95.1"],
+        ["0.013", "I.budgets.63000.contrasts.paid7_minus_paid9.estimate"],
+        ["-0.079", "I.budgets.63000.contrasts.paid7_minus_paid9.ci95.0"],
+        ["0.104", "I.budgets.63000.contrasts.paid7_minus_paid9.ci95.1"],
+        ["864", "G.budgets.63000.methods.paid7.n"],
+        ["0.874", "G.budgets.63000.contrasts.paid7_minus_full7.estimate"],
+        ["0.720", "G.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
+        ["1.032", "G.budgets.63000.contrasts.paid7_minus_full7.ci95.1"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "With the delay limited to 20",
+      "checks": [
+        ["20", "IM.plan.early.delay"],
+        [
+          "60",
+          {
+            "percent": "IM.plan.early.fraction"
+          }
+        ],
+        ["2.773", "I.budgets.63000.methods.early7.mae"],
+        ["3630060", "IM.allocation_and_shots_time.63000.overall.seven.shots_time"],
+        ["682290", "IM.allocation_and_shots_time.63000.early.seven.shots_time"],
+        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
+        [
+          "67.0",
+          {
+            "percent": "I.budgets.63000.parameter_estimation.single.overall.k.boundary_fraction"
+          }
+        ],
+        ["0.377", "I.budgets.63000.parameter_estimation.single.overall.k.mae"],
+        ["0.00772", "I.budgets.63000.parameter_estimation.overall.overall.k.mae"],
+        ["134.342", "I.budgets.63000.methods.single5.mae"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "We reused these 2592 cases",
+      "checks": [
+        ["2592", "T.cases"],
+        ["2.519", "T.methods.uv_estimated.mae"],
+        ["2.891", "T.methods.wv_estimated.mae"],
+        ["0.373", "T.paired_wv_minus_uv.estimated.wv_minus_uv_mae"],
+        ["0.260", "T.paired_wv_minus_uv.estimated.bootstrap_95_percentile.0"],
+        ["0.493", "T.paired_wv_minus_uv.estimated.bootstrap_95_percentile.1"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "\\label{tab:jointplanru}",
+      "checks": [
+        [
+          "37800",
+          {
+            "mul": [
+              5,
+              "IM.allocation_and_shots_time.63000.overall.five.target_per_cell"
+            ]
+          }
+        ],
+        ["7560", "IM.allocation_and_shots_time.63000.overall.five.target_per_cell"],
+        ["2520", "IM.allocation_and_shots_time.63000.overall.five.reference_01"],
+        ["22680", "IM.allocation_and_shots_time.63000.overall.five.reference_00"],
+        ["160", "IM.plan.overall.delay"],
+        [
+          "37800",
+          {
+            "mul": [
+              7,
+              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
+            ]
+          }
+        ],
+        ["5400", "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"],
+        ["2520", "IM.allocation_and_shots_time.63000.overall.seven.reference_01"],
+        ["22680", "IM.allocation_and_shots_time.63000.overall.seven.reference_00"],
+        ["160", "IM.plan.overall.delay"],
+        [
+          "37800",
+          {
+            "mul": [
+              9,
+              "IM.allocation_and_shots_time.63000.overall.nine.target_per_cell"
+            ]
+          }
+        ],
+        ["4200", "IM.allocation_and_shots_time.63000.overall.nine.target_per_cell"],
+        ["2520", "IM.allocation_and_shots_time.63000.overall.nine.reference_01"],
+        ["22680", "IM.allocation_and_shots_time.63000.overall.nine.reference_00"],
+        ["160", "IM.plan.overall.delay"],
+        [
+          "25200",
+          {
+            "mul": [
+              7,
+              "IM.allocation_and_shots_time.63000.early.seven.target_per_cell"
+            ]
+          }
+        ],
+        ["3600", "IM.allocation_and_shots_time.63000.early.seven.target_per_cell"],
+        ["3780", "IM.allocation_and_shots_time.63000.early.seven.reference_01"],
+        ["34020", "IM.allocation_and_shots_time.63000.early.seven.reference_00"],
+        ["20", "IM.plan.early.delay"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Для первичного сравнения выбраны семь",
+      "checks": [
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["0.316", "I.budgets.63000.contrasts.known_reduced7_minus_full7.estimate"],
+        ["0.478", "I.budgets.63000.contrasts.paid7_minus_known_reduced7.estimate"],
+        ["0.794", "I.budgets.63000.contrasts.paid7_minus_full7.estimate"],
+        ["0.725", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
+        ["0.864", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.1"],
+        [
+          "71.8",
+          {
+            "percent_change": [
+              "I.budgets.63000.methods.paid7.mae",
+              "I.budgets.63000.methods.full7.mae"
+            ]
+          }
+        ],
+        [
+          "0.803",
+          {
+            "sub": [
+              "I.budgets.63000.cohort_mae.153111.paid7",
+              "I.budgets.63000.cohort_mae.153111.full7"
+            ]
+          }
+        ],
+        [
+          "0.726",
+          {
+            "sub": [
+              "I.budgets.63000.cohort_mae.153112.paid7",
+              "I.budgets.63000.cohort_mae.153112.full7"
+            ]
+          }
+        ],
+        [
+          "0.852",
+          {
+            "sub": [
+              "I.budgets.63000.cohort_mae.153113.paid7",
+              "I.budgets.63000.cohort_mae.153113.full7"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "При учёте калибровки разность MAE",
+      "checks": [
+        ["0.602", "I.budgets.63000.contrasts.paid5_minus_paid9.estimate"],
+        ["0.498", "I.budgets.63000.contrasts.paid5_minus_paid9.ci95.0"],
+        ["0.705", "I.budgets.63000.contrasts.paid5_minus_paid9.ci95.1"],
+        ["0.013", "I.budgets.63000.contrasts.paid7_minus_paid9.estimate"],
+        ["-0.079", "I.budgets.63000.contrasts.paid7_minus_paid9.ci95.0"],
+        ["0.104", "I.budgets.63000.contrasts.paid7_minus_paid9.ci95.1"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Зависимость от распределения среды",
+      "checks": [
+        ["864", "G.budgets.63000.methods.paid7.n"],
+        ["32", "GM.n_per_stratum_seed"],
+        ["4.133", "G.budgets.63000.methods.paid5.mae"],
+        ["2.678", "G.budgets.63000.methods.paid7.mae"],
+        ["2.621", "G.budgets.63000.methods.paid9.mae"],
+        ["0.874", "G.budgets.63000.contrasts.paid7_minus_full7.estimate"],
+        ["0.720", "G.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
+        ["1.032", "G.budgets.63000.contrasts.paid7_minus_full7.ci95.1"],
+        ["5.540", "G.budgets.63000.k_group_mae.2.paid7"],
+        ["0.881", "G.budgets.63000.k_group_mae.0.paid7"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Ограничение на задержку.",
+      "checks": [
+        ["2.773", "I.budgets.63000.methods.early7.mae"],
+        ["3630060", "IM.allocation_and_shots_time.63000.overall.seven.shots_time"],
+        ["682290", "IM.allocation_and_shots_time.63000.early.seven.shots_time"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Что даёт один эталон.",
+      "checks": [
+        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
+        ["0.00396", "I.budgets.63000.parameter_estimation.single.overall.J.mae"],
+        ["0.377", "I.budgets.63000.parameter_estimation.single.overall.k.mae"],
+        ["0.00772", "I.budgets.63000.parameter_estimation.overall.overall.k.mae"],
+        [
+          "67.0",
+          {
+            "percent": "I.budgets.63000.parameter_estimation.single.overall.k.boundary_fraction"
+          }
+        ],
+        ["134.572", "I.budgets.63000.methods.single7.mae"],
+        ["134.342", "I.budgets.63000.methods.single5.mae"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Для исходной пары осей",
+      "checks": [
+        ["2592", "T.cases"],
+        ["7560", "IM.allocation_and_shots_time.63000.overall.five.target_per_cell"],
+        ["2.107", "T.methods.uv_known.mae"],
+        ["2.507", "T.methods.wv_known.mae"],
+        ["2.519", "T.methods.uv_estimated.mae"],
+        ["2.891", "T.methods.wv_estimated.mae"],
+        ["0.373", "T.paired_wv_minus_uv.estimated.wv_minus_uv_mae"],
+        ["0.260", "T.paired_wv_minus_uv.estimated.bootstrap_95_percentile.0"],
+        ["0.493", "T.paired_wv_minus_uv.estimated.bootstrap_95_percentile.1"],
+        ["5000", "T.bootstrap.draws"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "We simulated 648 independent blocks",
+      "checks": [
+        ["648", "B.final.blocks"],
+        ["252000", "JM.budget_per_block"],
+        ["24", "JM.blocks_per_stratum_seed"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Для независимой оценки сгенерированы",
+      "checks": [
+        ["648", "B.final.blocks"],
+        ["24", "JM.blocks_per_stratum_seed"],
+        ["2592", "J.methods.stable.L.n_states"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "\\label{tab:shared}",
+      "checks": [
+        ["100800", "JM.block_shots.L_and_P_reference"],
+        ["1.934", "J.methods.stable.L.mae"],
+        ["1.917", "J.methods.drift.L.mae"],
+        ["100800", "JM.block_shots.L_and_P_reference"],
+        ["1.615", "J.methods.stable.P.mae"],
+        ["3.011", "J.methods.drift.P.mae"],
+        ["63000", "JM.block_shots.S_reference"],
+        ["1.548", "J.methods.stable.S.mae"],
+        ["2.944", "J.methods.drift.S.mae"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "\\label{tab:jointblockru}",
+      "checks": [
+        ["100800", "JM.block_shots.L_and_P_reference"],
+        ["151200", "JM.block_shots.L_and_P_target"],
+        ["1.934", "J.methods.stable.L.mae"],
+        ["1.917", "J.methods.drift.L.mae"],
+        ["100800", "JM.block_shots.L_and_P_reference"],
+        ["151200", "JM.block_shots.L_and_P_target"],
+        ["1.615", "J.methods.stable.P.mae"],
+        ["3.011", "J.methods.drift.P.mae"],
+        ["63000", "JM.block_shots.S_reference"],
+        ["189000", "JM.block_shots.S_target"],
+        ["1.548", "J.methods.stable.S.mae"],
+        ["2.944", "J.methods.drift.S.mae"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "For fixed $k$, pooling at 25",
+      "checks": [
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ],
+        ["-0.386", "J.contrasts.stable.S_minus_L.estimate"],
+        ["-0.451", "J.contrasts.stable.S_minus_L.ci95.0"],
+        ["-0.322", "J.contrasts.stable.S_minus_L.ci95.1"],
+        ["-0.319", "J.contrasts.stable.P_minus_L.estimate"],
+        ["1.028", "J.contrasts.drift.S_minus_L.estimate"],
+        ["0.934", "J.contrasts.drift.S_minus_L.ci95.0"],
+        ["1.117", "J.contrasts.drift.S_minus_L.ci95.1"],
+        ["14520240", "JM.shot_time_per_block.L"],
+        ["9075150", "JM.shot_time_per_block.S"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "При постоянном $k$ объединение тех же",
+      "checks": [
+        [
+          "0.319",
+          {
+            "mul": [
+              -1,
+              "J.contrasts.stable.P_minus_L.estimate"
+            ]
+          }
+        ],
+        [
+          "0.067",
+          {
+            "mul": [
+              -1,
+              "J.contrasts.stable.S_minus_P.estimate"
+            ]
+          }
+        ],
+        ["-0.386", "J.contrasts.stable.S_minus_L.estimate"],
+        ["-0.451", "J.contrasts.stable.S_minus_L.ci95.0"],
+        ["-0.322", "J.contrasts.stable.S_minus_L.ci95.1"],
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ],
+        ["1.028", "J.contrasts.drift.S_minus_L.estimate"],
+        ["0.934", "J.contrasts.drift.S_minus_L.ci95.0"],
+        ["1.117", "J.contrasts.drift.S_minus_L.ci95.1"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "На одинаковых таблицах при постоянном",
+      "checks": [
+        ["0.00752", "J.methods.stable.L.parameters.k.mae"],
+        ["0.00382", "J.methods.stable.P.parameters.k.mae"],
+        ["0.00760", "J.methods.drift.L.parameters.k.mae"],
+        ["0.00974", "J.methods.drift.P.parameters.k.mae"],
+        ["14520240", "JM.shot_time_per_block.L"],
+        ["9075150", "JM.shot_time_per_block.S"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "For the individual and block studies",
+      "checks": [
+        ["10000", "J.bootstrap.draws"],
+        ["0.696", "I.budgets.63000.contrasts.paid7_minus_full7.bonferroni_9_ci.0"],
+        ["0.891", "I.budgets.63000.contrasts.paid7_minus_full7.bonferroni_9_ci.1"],
+        ["-0.472", "J.contrasts.stable.S_minus_L.bonferroni_6_ci.0"],
+        ["-0.300", "J.contrasts.stable.S_minus_L.bonferroni_6_ci.1"],
+        ["0.903", "J.contrasts.drift.S_minus_L.bonferroni_6_ci.0"],
+        ["1.148", "J.contrasts.drift.S_minus_L.bonferroni_6_ci.1"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "Для отдельных состояний и блоков использованы",
+      "checks": [
+        ["10000", "J.bootstrap.draws"],
+        ["0.696", "I.budgets.63000.contrasts.paid7_minus_full7.bonferroni_9_ci.0"],
+        ["0.891", "I.budgets.63000.contrasts.paid7_minus_full7.bonferroni_9_ci.1"],
+        ["-0.472", "J.contrasts.stable.S_minus_L.bonferroni_6_ci.0"],
+        ["-0.300", "J.contrasts.stable.S_minus_L.bonferroni_6_ci.1"],
+        ["0.903", "J.contrasts.drift.S_minus_L.bonferroni_6_ci.0"],
+        ["1.148", "J.contrasts.drift.S_minus_L.bonferroni_6_ci.1"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "Conditional on the pooled counts",
+      "checks": [
+        ["999", "PM.permutations"]
+      ]
+    },
+    {
+      "doc": "en",
+      "anchor": "On 864 new blocks",
+      "checks": [
+        ["864", "P.selection.stable.blocks"],
+        ["32", "PM.blocks_per_stratum_seed"],
+        ["44", "P.selection.stable.choose_L_blocks"],
+        ["626", "P.selection.drift.choose_L_blocks"],
+        ["1.614", "P.methods.stable.H.mae"],
+        ["1.890", "P.methods.stable.L.mae"],
+        ["1.573", "P.methods.stable.P.mae"],
+        ["1.918", "P.methods.drift.H.mae"],
+        ["1.883", "P.methods.drift.L.mae"],
+        ["3.010", "P.methods.drift.P.mae"],
+        ["10000", "P.bootstrap.draws"],
+        ["-0.275", "P.contrasts.stable.H_minus_L.estimate"],
+        ["-0.329", "P.contrasts.stable.H_minus_L.bonferroni_4_ci.0"],
+        ["-0.222", "P.contrasts.stable.H_minus_L.bonferroni_4_ci.1"],
+        ["-1.092", "P.contrasts.drift.H_minus_P.estimate"],
+        ["-1.186", "P.contrasts.drift.H_minus_P.bonferroni_4_ci.0"],
+        ["-0.993", "P.contrasts.drift.H_minus_P.bonferroni_4_ci.1"],
+        ["0.041", "P.contrasts.stable.H_minus_P.estimate"],
+        ["0.022", "P.contrasts.stable.H_minus_P.bonferroni_4_ci.0"],
+        ["0.064", "P.contrasts.stable.H_minus_P.bonferroni_4_ci.1"],
+        ["0.035", "P.contrasts.drift.H_minus_L.estimate"],
+        ["-0.003", "P.contrasts.drift.H_minus_L.bonferroni_4_ci.0"],
+        ["0.074", "P.contrasts.drift.H_minus_L.bonferroni_4_ci.1"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "\\label{tab:jointdecisionru}",
+      "checks": [
+        ["44", "P.selection.stable.choose_L_blocks"],
+        ["864", "P.selection.stable.blocks"],
+        ["1.890", "P.methods.stable.L.mae"],
+        ["1.573", "P.methods.stable.P.mae"],
+        ["1.614", "P.methods.stable.H.mae"],
+        ["626", "P.selection.drift.choose_L_blocks"],
+        ["864", "P.selection.drift.blocks"],
+        ["1.883", "P.methods.drift.L.mae"],
+        ["3.010", "P.methods.drift.P.mae"],
+        ["1.918", "P.methods.drift.H.mae"]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "На каждый прямоугольник и набор взято",
+      "checks": [
+        ["32", "PM.blocks_per_stratum_seed"],
+        [
+          "5.09",
+          {
+            "percent": "P.selection.stable.choose_L_fraction"
+          }
+        ],
+        [
+          "72.45",
+          {
+            "percent": "P.selection.drift.choose_L_fraction"
+          }
+        ],
+        [
+          "238",
+          {
+            "sub": [
+              "P.selection.drift.blocks",
+              "P.selection.drift.choose_L_blocks"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "ru",
+      "anchor": "\\label{tab:jointchoiceintervals}",
+      "checks": [
+        ["-0.275", "P.contrasts.stable.H_minus_L.estimate"],
+        ["-0.329", "P.contrasts.stable.H_minus_L.bonferroni_4_ci.0"],
+        ["-0.222", "P.contrasts.stable.H_minus_L.bonferroni_4_ci.1"],
+        ["0.041", "P.contrasts.stable.H_minus_P.estimate"],
+        ["0.022", "P.contrasts.stable.H_minus_P.bonferroni_4_ci.0"],
+        ["0.064", "P.contrasts.stable.H_minus_P.bonferroni_4_ci.1"],
+        ["0.035", "P.contrasts.drift.H_minus_L.estimate"],
+        ["-0.003", "P.contrasts.drift.H_minus_L.bonferroni_4_ci.0"],
+        ["0.074", "P.contrasts.drift.H_minus_L.bonferroni_4_ci.1"],
+        ["-1.092", "P.contrasts.drift.H_minus_P.estimate"],
+        ["-1.186", "P.contrasts.drift.H_minus_P.bonferroni_4_ci.0"],
+        ["-0.993", "P.contrasts.drift.H_minus_P.bonferroni_4_ci.1"]
+      ]
+    },
+    {
+      "doc": "conclusion",
+      "anchor": "При неизвестных $J,k$ один эталон",
+      "checks": [
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"]
+      ]
+    },
+    {
+      "doc": "conclusion",
+      "anchor": "Если генератор общий для четырёх",
+      "checks": [
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "При конечном числе повторов.",
+      "checks": [
+        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
+        [
+          "67.0",
+          {
+            "percent": "I.budgets.63000.parameter_estimation.single.overall.k.boundary_fraction"
+          }
+        ],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["2520", "IM.allocation_and_shots_time.63000.overall.seven.reference_01"],
+        ["22680", "IM.allocation_and_shots_time.63000.overall.seven.reference_00"],
+        ["160", "IM.plan.overall.delay"],
+        [
+          "288",
+          {
+            "mul": [
+              "IP.design.n_per_bin",
+              9
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "Семь настроек, 2592 состояния",
+      "checks": [
+        ["2592", "I.budgets.63000.methods.full7.n"],
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        [
+          "37800",
+          {
+            "mul": [
+              7,
+              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
+            ]
+          }
+        ],
+        ["1.421", "I.budgets.63000.methods.known_reduced7.mae"],
+        [
+          "37800",
+          {
+            "mul": [
+              7,
+              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
+            ]
+          }
+        ],
+        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "Из суммарного прироста ошибки",
+      "checks": [
+        ["0.794", "I.budgets.63000.contrasts.paid7_minus_full7.estimate"],
+        ["0.725", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
+        ["0.864", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.1"],
+        ["0.316", "I.budgets.63000.contrasts.known_reduced7_minus_full7.estimate"],
+        ["0.478", "I.budgets.63000.contrasts.paid7_minus_known_reduced7.estimate"]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "Одна калибровка на четыре состояния.",
+      "checks": [
+        ["648", "B.final.blocks"],
+        ["252000", "JM.budget_per_block"],
+        ["1.934", "J.methods.stable.L.mae"],
+        ["1.548", "J.methods.stable.S.mae"],
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ],
+        ["1.917", "J.methods.drift.L.mae"],
+        ["2.944", "J.methods.drift.S.mae"]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "Как выбрать способ обработки.",
+      "checks": [
+        ["864", "P.selection.stable.blocks"],
+        ["44", "P.selection.stable.choose_L_blocks"],
+        ["626", "P.selection.drift.choose_L_blocks"],
+        ["1.614", "P.methods.stable.H.mae"],
+        ["1.918", "P.methods.drift.H.mae"]
+      ]
+    },
+    {
+      "doc": "roadmap",
+      "anchor": "Сколько стоит знание генератора.",
+      "checks": [
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["1.105", "I.budgets.63000.methods.full7.mae"],
+        ["1.898", "I.budgets.63000.methods.paid7.mae"]
+      ]
+    },
+    {
+      "doc": "abstract",
+      "anchor": "With both plans limited to delays",
+      "checks": [
+        ["20", "KM.delay_max.R20"],
+        ["1296", "KC.rows"],
+        ["2.861", "K.methods.R20.mae"],
+        ["30.174", "K.methods.T20.mae"],
+        [
+          "19.95",
+          {
+            "abs_percent_change": [
+              "J.methods.stable.S.mae",
+              "J.methods.stable.L.mae"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "ke",
+      "anchor": "We compared these choices on",
+      "checks": [
+        ["1296", "KC.rows"],
+        ["63000", "KM.budget"],
+        ["48", "KM.n_per_stratum_seed"],
+        ["36", "KP.rows"]
+      ]
+    },
+    {
+      "doc": "ke",
+      "anchor": "Both primary plans allowed",
+      "checks": [
+        ["20", "KM.delay_max.R20"],
+        ["3780", "KM.design.R20.1"],
+        ["34020", "KM.design.R20.2"],
+        ["3600", "KM.design.R20.0"],
+        ["20", "KM.delay_max.T20"],
+        ["4873", "KM.design.T20.1"],
+        ["4127", "KM.design.T20.0"],
+        ["682290", "KM.shots_time.R20"],
+        ["682220", "KM.shots_time.T20"]
+      ]
+    },
+    {
+      "doc": "ke",
+      "anchor": "\\label{tab:target-only}",
+      "checks": [
+        ["2.861", "K.methods.R20.mae"],
+        ["0.048", "K.methods.R20.bias"],
+        ["6.624", "K.methods.R20.p90"],
+        ["30.174", "K.methods.T20.mae"],
+        ["4.289", "K.methods.T20.bias"],
+        ["81.611", "K.methods.T20.p90"],
+        ["157.581", "K.methods.T9.mae"],
+        ["72.388", "K.methods.T9.bias"],
+        ["358.759", "K.methods.T9.p90"],
+        ["1.923", "K.methods.R160.mae"],
+        ["-0.038", "K.methods.R160.bias"],
+        ["4.384", "K.methods.R160.p90"],
+        ["1.096", "K.methods.Known.mae"],
+        ["-0.062", "K.methods.Known.bias"],
+        ["2.573", "K.methods.Known.p90"]
+      ]
+    },
+    {
+      "doc": "ke",
+      "anchor": "At maximum delay 20 the primary",
+      "checks": [
+        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
+        ["25.560", "K.contrasts.T20_minus_R20.interval_95.0"],
+        ["29.083", "K.contrasts.T20_minus_R20.interval_95.1"],
+        ["28.411", "K.contrasts.T20_minus_R20.per_seed.153411"],
+        ["26.534", "K.contrasts.T20_minus_R20.per_seed.153412"],
+        ["26.993", "K.contrasts.T20_minus_R20.per_seed.153413"],
+        ["1195", "KD.R20_strictly_better"],
+        ["1296", "KC.rows"],
+        ["1.794", "KD.median_abs_error_R20"],
+        ["15.948", "KD.median_abs_error_T20"],
+        ["10000", "K.bootstrap.draws"],
+        ["25.105", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.0"],
+        ["29.575", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.1"]
+      ]
+    },
+    {
+      "doc": "ke",
+      "anchor": "The fitted $k$ reached a boundary",
+      "checks": [
+        ["1061", "K.methods.T9.k_boundary"],
+        ["159", "K.methods.T20.k_boundary"],
+        ["14", "K.methods.R20.k_boundary"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "В первом плане используются два",
+      "checks": [
+        ["3780", "KM.design.R20.1"],
+        ["34020", "KM.design.R20.2"],
+        [
+          "37800",
+          {
+            "mul": [
+              0.6,
+              "KM.budget"
+            ]
+          }
+        ],
+        ["3600", "KM.design.R20.0"],
+        [
+          "25200",
+          {
+            "mul": [
+              7,
+              "KM.design.R20.0"
+            ]
+          }
+        ],
+        ["682290", "KM.shots_time.R20"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "Во втором плане все 63",
+      "checks": [
+        ["63000", "KM.budget"],
+        ["20", "KM.delay_max.T20"],
+        ["682290", "KM.shots_time.R20"],
+        ["4873", "KM.design.T20.1"],
+        ["4127", "KM.design.T20.0"],
+        ["682220", "KM.shots_time.T20"],
+        [
+          "70",
+          {
+            "sub": [
+              "KM.shots_time.R20",
+              "KM.shots_time.T20"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "В отдельной пробной серии из 36",
+      "checks": [
+        ["36", "KP.rows"],
+        [
+          "432",
+          {
+            "mul": [
+              9,
+              "KM.n_per_stratum_seed"
+            ]
+          }
+        ],
+        ["48", "KM.n_per_stratum_seed"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "\\label{tab:targetonlyru}",
+      "checks": [
+        ["682290", "KM.shots_time.R20"],
+        ["2.861", "K.methods.R20.mae"],
+        ["0.048", "K.methods.R20.bias"],
+        ["6.624", "K.methods.R20.p90"],
+        ["682220", "KM.shots_time.T20"],
+        ["30.174", "K.methods.T20.mae"],
+        ["4.289", "K.methods.T20.bias"],
+        ["81.611", "K.methods.T20.p90"],
+        ["42000", "KM.shots_time.T9"],
+        ["157.581", "K.methods.T9.mae"],
+        ["72.388", "K.methods.T9.bias"],
+        ["358.759", "K.methods.T9.p90"],
+        ["3630060", "KM.shots_time.R160"],
+        ["1.923", "K.methods.R160.mae"],
+        ["-0.038", "K.methods.R160.bias"],
+        ["4.384", "K.methods.R160.p90"],
+        ["0", "KM.shots_time.Known"],
+        ["1.096", "K.methods.Known.mae"],
+        ["-0.062", "K.methods.Known.bias"],
+        ["2.573", "K.methods.Known.p90"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "Основное сравнение.",
+      "checks": [
+        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
+        ["28.411", "K.contrasts.T20_minus_R20.per_seed.153411"],
+        ["26.534", "K.contrasts.T20_minus_R20.per_seed.153412"],
+        ["26.993", "K.contrasts.T20_minus_R20.per_seed.153413"],
+        ["1195", "KD.R20_strictly_better"],
+        ["1296", "KC.rows"],
+        ["101", "KD.T20_strictly_better"],
+        ["1.794", "KD.median_abs_error_R20"],
+        ["15.948", "KD.median_abs_error_T20"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "\\label{tab:targetcontrastsru}",
+      "checks": [
+        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
+        ["25.560", "K.contrasts.T20_minus_R20.interval_95.0"],
+        ["29.083", "K.contrasts.T20_minus_R20.interval_95.1"],
+        ["25.105", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.0"],
+        ["29.575", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.1"],
+        ["154.719", "K.contrasts.T9_minus_R20.estimate"],
+        ["147.842", "K.contrasts.T9_minus_R20.interval_95.0"],
+        ["161.647", "K.contrasts.T9_minus_R20.interval_95.1"],
+        ["145.926", "K.contrasts.T9_minus_R20.interval_bonferroni_98_75.0"],
+        ["163.712", "K.contrasts.T9_minus_R20.interval_bonferroni_98_75.1"],
+        ["127.407", "K.contrasts.T9_minus_T20.estimate"],
+        ["120.474", "K.contrasts.T9_minus_T20.interval_95.0"],
+        ["134.429", "K.contrasts.T9_minus_T20.interval_95.1"],
+        ["118.476", "K.contrasts.T9_minus_T20.interval_bonferroni_98_75.0"],
+        ["136.526", "K.contrasts.T9_minus_T20.interval_bonferroni_98_75.1"],
+        ["0.938", "K.contrasts.R20_minus_R160.estimate"],
+        ["0.779", "K.contrasts.R20_minus_R160.interval_95.0"],
+        ["1.100", "K.contrasts.R20_minus_R160.interval_95.1"],
+        ["0.732", "K.contrasts.R20_minus_R160.interval_bonferroni_98_75.0"],
+        ["1.144", "K.contrasts.R20_minus_R160.interval_bonferroni_98_75.1"]
+      ]
+    },
+    {
+      "doc": "kr",
+      "anchor": "Почему девять комбинаций дают большую ошибку.",
+      "checks": [
+        ["1061", "K.methods.T9.k_boundary"],
+        ["1296", "KC.rows"],
+        ["159", "K.methods.T20.k_boundary"],
+        ["14", "K.methods.R20.k_boundary"],
+        [
+          "2592",
+          {
+            "mul": [
+              "KC.rows",
+              2
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "conclusion",
+      "anchor": "Если параметры неизвестны, можно измерять только",
+      "checks": [
+        ["1296", "KC.rows"],
+        ["2.861", "K.methods.R20.mae"],
+        ["30.174", "K.methods.T20.mae"],
+        ["1195", "KD.R20_strictly_better"],
+        ["1296", "KC.rows"]
+      ]
+    },
+    {
+      "doc": "advisor",
+      "anchor": "Сравнение с измерениями без эталона.",
+      "checks": [
+        ["1296", "KC.rows"],
+        ["63000", "KM.budget"],
+        ["30.174", "K.methods.T20.mae"],
+        ["2.861", "K.methods.R20.mae"],
+        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
+        ["25.560", "K.contrasts.T20_minus_R20.interval_95.0"],
+        ["29.083", "K.contrasts.T20_minus_R20.interval_95.1"],
+        ["1195", "KD.R20_strictly_better"],
+        ["1296", "KC.rows"]
+      ]
+    },
+    {
+      "doc": "keproc",
+      "anchor": "References versus target copies",
+      "checks": [
+        ["153411", "KM.seeds.0"],
+        ["153413", "KM.seeds.2"],
+        [
+          "432",
+          {
+            "mul": [
+              9,
+              "KM.n_per_stratum_seed"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "doc": "statistics",
+      "anchor": "\\label{tab:calibrationunits}",
+      "checks": [
+        ["2592", "I.budgets.63000.methods.full7.n"],
+        ["1296", "KC.rows"],
+        ["4", "K.bootstrap.simultaneous_family_size"],
+        ["648", "B.final.blocks"],
+        ["864", "P.selection.stable.blocks"]
+      ]
+    },
+    {
+      "doc": "statistics",
+      "anchor": "В первой строке поправка относится",
+      "checks": [
+        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
+        ["5000", "T.bootstrap.draws"]
+      ]
+    },
+    {
+      "doc": "details",
+      "anchor": "| Вариант | MAE | Смещение",
+      "checks": [
+        ["2.861", "K.methods.R20.mae"],
+        ["0.048", "K.methods.R20.bias"],
+        ["6.624", "K.methods.R20.p90"],
+        ["8", "K.methods.R20.J_boundary"],
+        ["14", "K.methods.R20.k_boundary"],
+        ["30.174", "K.methods.T20.mae"],
+        ["4.289", "K.methods.T20.bias"],
+        ["81.611", "K.methods.T20.p90"],
+        ["1", "K.methods.T20.J_boundary"],
+        ["159", "K.methods.T20.k_boundary"],
+        ["157.581", "K.methods.T9.mae"],
+        ["72.388", "K.methods.T9.bias"],
+        ["358.759", "K.methods.T9.p90"],
+        ["8", "K.methods.T9.J_boundary"],
+        ["1061", "K.methods.T9.k_boundary"],
+        ["1.923", "K.methods.R160.mae"],
+        ["-0.038", "K.methods.R160.bias"],
+        ["4.384", "K.methods.R160.p90"],
+        ["11", "K.methods.R160.J_boundary"],
+        ["10", "K.methods.R160.k_boundary"],
+        ["1.096", "K.methods.Known.mae"],
+        ["-0.062", "K.methods.Known.bias"],
+        ["2.573", "K.methods.Known.p90"]
+      ]
+    },
+    {
+      "doc": "details",
+      "anchor": "| Разность MAE | Оценка | 95%",
+      "checks": [
+        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
+        ["25.560", "K.contrasts.T20_minus_R20.interval_95.0"],
+        ["29.083", "K.contrasts.T20_minus_R20.interval_95.1"],
+        ["25.105", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.0"],
+        ["29.575", "K.contrasts.T20_minus_R20.interval_bonferroni_98_75.1"],
+        ["154.719", "K.contrasts.T9_minus_R20.estimate"],
+        ["147.842", "K.contrasts.T9_minus_R20.interval_95.0"],
+        ["161.647", "K.contrasts.T9_minus_R20.interval_95.1"],
+        ["145.926", "K.contrasts.T9_minus_R20.interval_bonferroni_98_75.0"],
+        ["163.712", "K.contrasts.T9_minus_R20.interval_bonferroni_98_75.1"],
+        ["127.407", "K.contrasts.T9_minus_T20.estimate"],
+        ["120.474", "K.contrasts.T9_minus_T20.interval_95.0"],
+        ["134.429", "K.contrasts.T9_minus_T20.interval_95.1"],
+        ["118.476", "K.contrasts.T9_minus_T20.interval_bonferroni_98_75.0"],
+        ["136.526", "K.contrasts.T9_minus_T20.interval_bonferroni_98_75.1"],
+        ["0.938", "K.contrasts.R20_minus_R160.estimate"],
+        ["0.779", "K.contrasts.R20_minus_R160.interval_95.0"],
+        ["1.100", "K.contrasts.R20_minus_R160.interval_95.1"],
+        ["0.732", "K.contrasts.R20_minus_R160.interval_bonferroni_98_75.0"],
+        ["1.144", "K.contrasts.R20_minus_R160.interval_bonferroni_98_75.1"]
+      ]
+    },
+    {
+      "doc": "details",
+      "anchor": "Основная разность составила",
+      "checks": [
+        ["28.411", "K.contrasts.T20_minus_R20.per_seed.153411"],
+        ["26.534", "K.contrasts.T20_minus_R20.per_seed.153412"],
+        ["26.993", "K.contrasts.T20_minus_R20.per_seed.153413"],
+        ["1296", "KC.rows"],
+        [
+          "2592",
+          {
+            "mul": [
+              "KC.rows",
+              2
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

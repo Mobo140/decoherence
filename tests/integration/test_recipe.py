@@ -1,9 +1,12 @@
 """Recipes end to end: legacy equivalence, composition, seeds, cache."""
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from src.blocks import runner
-from src.blocks.recipe import Param, Recipe, block
+from src.blocks.recipe import Param, Recipe, block, recipe_from_dict
 from src.data import recipe_dataset
 from src.data.scenarios import build_configs
 from src.simulation.simulator import QuTipSimulator
@@ -93,6 +96,52 @@ def test_kondo_and_stochastic_rate_compose_on_two_qubits():
         plain.observations.series["purity"],
         modulated.observations.series["purity"])
     assert modulated.observations.series["purity"][-1] < 1.0
+
+
+def test_kondo_ml_recipe_uses_shot_based_tomography_and_energy_target():
+    """The Kondo ML example exposes measured inputs, never exact rho values."""
+    path = (Path(__file__).parents[2] / "static" / "recipes"
+            / "kondo_xxz_ml.json")
+    recipe = recipe_from_dict(json.loads(path.read_text("utf-8")))
+    assert recipe.observe[0].fn == "observe.finite_shots"
+    assert recipe.observe[0].param_dict() == {
+        "n_shots": 1000, "settings": "tomography"}
+    assert recipe.target.fn == "target.energy_basis_crossing"
+    assert {name for name, _ in recipe.sampler.params} == {
+        "J", "kF_d", "ou_s", "ou_tau"}
+
+    run_ = runner.run(recipe, 1, seed=19)[0]
+    assert set(run_.params) == {"J", "kF_d", "ou_s", "ou_tau"}
+    assert list(run_.observations.series) == [
+        "sigma_x1", "sigma_y1", "sigma_z1", "sigma_x2", "sigma_y2",
+        "sigma_z2", "corr_xx", "corr_xy", "corr_xz", "corr_yx",
+        "corr_yy", "corr_yz", "corr_zx", "corr_zy", "corr_zz"]
+    assert {"purity", "coherence_l1"}.isdisjoint(run_.observations.series)
+    assert run_.target is not None
+    assert run_.diagnostics is not None
+    assert run_.diagnostics["gamma_max"] > 0.0
+    assert run_.diagnostics["weak_coupling_ok"] is True
+
+
+def test_kondo_ml_local_recipe_exposes_only_the_six_direct_means():
+    path = (Path(__file__).parents[2] / "static" / "recipes"
+            / "kondo_xxz_ml_local.json")
+    recipe = recipe_from_dict(json.loads(path.read_text("utf-8")))
+    run_ = runner.run(recipe, 1, seed=19)[0]
+    assert list(run_.observations.series) == [
+        "sigma_x1", "sigma_y1", "sigma_z1", "sigma_x2", "sigma_y2",
+        "sigma_z2"]
+
+
+def test_reactive_kondo_recipe_is_an_explicit_opt_in_model():
+    path = (Path(__file__).parents[2] / "static" / "recipes"
+            / "kondo_xxz_reactive.json")
+    recipe = recipe_from_dict(json.loads(path.read_text("utf-8")))
+    assert recipe.system.fn == "system.two_qubit_kondo_reactive"
+    assert recipe.system.param_dict()["bandwidth"] == Param("bandwidth")
+    run_ = runner.run(recipe, 1, seed=23)[0]
+    assert run_.diagnostics is not None
+    assert run_.target is not None
 
 
 # --- (iii) spawn determinism ---

@@ -225,6 +225,23 @@ def test_ou_modulation_factor_is_positive_with_mean_near_one():
     assert abs(np.mean(values) - 1.0) < 0.05
 
 
+def test_ou_modulation_starts_from_its_stationary_distribution():
+    """The OU path needs no burn-in before the physical trajectory starts."""
+    s, tau, draws = 0.3, 1.0, 2000
+    step = channels.OU_GRID_DT
+    values = np.empty((draws, 2))
+    rng = np.random.default_rng(41)
+    for i in range(draws):
+        rate = channels.ou_modulation(
+            _unit_channels(), s, tau, 2 * step, rng)[0].rate
+        values[i] = [rate(0.0), rate(step)]
+    x = (np.log(values) + 0.5 * s * s) / s
+    np.testing.assert_allclose(x.mean(axis=0), 0.0, atol=0.06)
+    np.testing.assert_allclose(x.var(axis=0), 1.0, atol=0.08)
+    np.testing.assert_allclose(
+        np.corrcoef(x[:, 0], x[:, 1])[0, 1], np.exp(-step / tau), atol=0.02)
+
+
 def test_ou_modulation_modulates_a_constant_rate_too():
     out = channels.ou_modulation(
         channels.jump(ONE, "sigma_z", 2.0), 0.5, 1.0, T_MAX,
@@ -275,6 +292,29 @@ def test_single_qubit_kondo_bath_relaxes_to_the_thermal_state():
     gibbs = (-sys_.H / 0.5).expm().full()
     gibbs = gibbs / np.trace(gibbs)
     assert np.linalg.norm(final - gibbs) < 1e-3
+
+
+@pytest.mark.parametrize("modifier", ["bernstein", "ou"])
+def test_kondo_modulation_is_collective_positive_and_preserves_density_matrix(
+        modifier):
+    """A classical intensity factor changes every Davies channel equally."""
+    base = channels.kondo_bath(
+        TWO, rho_J=0.1, kT=0.2, k_F=1.0, dim=2, spacing=1.3)
+    if modifier == "bernstein":
+        modulated = channels.bernstein_profile(base, (0.2, 1.0, 0.4), 10.0)
+    else:
+        modulated = channels.ou_modulation(
+            base, 0.3, 1.0, 10.0, np.random.default_rng(13))
+    for t in np.linspace(0.0, 10.0, 11):
+        values = [channel.rate(t) for channel in modulated]
+        assert min(values) >= 0.0
+        np.testing.assert_allclose(values, values[0])
+    initial = qt.tensor(qt.basis(2, 0), qt.basis(2, 1)).proj()
+    states = evolve.master_equation(
+        TWO, modulated, initial, np.linspace(0.0, 10.0, 11))
+    for rho in states.rho:
+        assert np.trace(rho) == pytest.approx(1.0, abs=1e-10)
+        assert np.linalg.eigvalsh(rho).min() >= -1e-10
 
 
 # --- Positive cases: to_mesolve ---

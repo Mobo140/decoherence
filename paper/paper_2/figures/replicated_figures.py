@@ -26,7 +26,8 @@ from src.physics.lindblad_systems import TwoQubitSystem  # noqa: E402
 
 OUT = Path(__file__).parent
 RES = ROOT / "experiments" / "results"
-plt.rcParams.update({"font.size": 9, "figure.dpi": 150})
+from src.visualization.publication import apply_publication_style, save_publication_figure
+apply_publication_style()
 
 
 def fig_ablation() -> None:
@@ -46,7 +47,7 @@ def fig_ablation() -> None:
         ax.set_ylim(0, 1)
     axes[0].legend(fontsize=7, loc="upper left")
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r1_ablation.pdf")
+    save_publication_figure(fig, OUT / "fig_r1_ablation.pdf")
 
 
 def fig_J() -> None:
@@ -65,7 +66,7 @@ def fig_J() -> None:
     axes[1].set_ylim(0, 1.8)
     axes[1].legend(fontsize=6, loc="upper left")
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r5_r9_J.pdf")
+    save_publication_figure(fig, OUT / "fig_r5_r9_J.pdf")
 
 
 def _trajectory(J: float, seed: int):
@@ -104,7 +105,7 @@ def fig_example() -> None:
     ax.set_ylabel("$C(t)/C(0)$")
     ax.legend(fontsize=6)
     fig.tight_layout()
-    fig.savefig(OUT / "fig_r9_example.pdf")
+    save_publication_figure(fig, OUT / "fig_r9_example.pdf")
 
 
 if __name__ == "__main__":

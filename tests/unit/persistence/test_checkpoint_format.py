@@ -1,4 +1,4 @@
-"""Checkpoint keys are the on-disk format; refactors must not change them."""
+"""Explicit checkpoint schema, including the prediction cap needed at inference."""
 from __future__ import annotations
 
 import io
@@ -16,7 +16,7 @@ LSTM_KEYS = [
     "t_obs_mean", "t_obs_std", "slope_mean", "slope_std",
     "logc_mean", "logc_std", "phys_mean", "phys_std",
     "r2_mean", "r2_std", "ic_mean", "ic_std", "dc_mean", "dc_std",
-    "residual_mean", "residual_std", "dt", "hidden_size", "num_layers",
+    "residual_mean", "residual_std", "dt", "t_max", "hidden_size", "num_layers",
     "dropout", "n_features", "use_physics_prior",
     "adaptive_prior_r2_threshold", "risk_pos_weight", "augment_sigma",
     "residual_output", "inference_interaction_code",
@@ -25,7 +25,7 @@ LSTM_KEYS = [
 ]
 TRANSFORMER_KEYS = [
     "state_dict", "feature_mean", "feature_std", "target_mean",
-    "target_std", "dt", "d_model", "n_heads", "n_layers", "dim_ff",
+    "target_std", "t_max", "target_transform", "risk_weight", "dt", "d_model", "n_heads", "n_layers", "dim_ff",
     "dropout", "n_features",
 ]
 
@@ -41,12 +41,12 @@ def _trained(dataset, alias: str, **overrides):
                          lr=1e-3, seed=0)
 
 
-def test_lstm_checkpoint_keys_are_unchanged(toy_dataset):
+def test_lstm_checkpoint_keys_match_the_declared_schema(toy_dataset):
     model = _trained(toy_dataset, "physics_lstm", hidden_size=8)
     assert _keys(model) == LSTM_KEYS
 
 
-def test_transformer_checkpoint_keys_are_unchanged(toy_dataset):
+def test_transformer_checkpoint_keys_match_the_declared_schema(toy_dataset):
     model = _trained(toy_dataset, "transformer", d_model=16, n_heads=2,
                      n_layers=1, dim_ff=32)
     assert _keys(model) == TRANSFORMER_KEYS

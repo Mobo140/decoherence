@@ -1,1248 +1,193 @@
-\documentclass[twocolumn,10pt]{article}
-
+\documentclass[10pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathtools}
 \usepackage{amsmath,amssymb,bm}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{xcolor}
-\usepackage{microtype}
-\usepackage{authblk}
+\usepackage{graphicx,array,booktabs,microtype}
+\usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
 \usepackage[hidelinks]{hyperref}
-% --------------------------------------------------------------------------
-% BEFORE SUBMISSION: every \needspaste{} below must be resolved.
-%   grep -n needspaste *.tex
-% They render in red in the PDF so they cannot be missed on a read-through.
-\newcommand{\needspaste}[1]{{\color{red}\textbf{[NEED TO PASTE: #1]}}}
-
-\graphicspath{{figures/}}
-
-% --------------------------------------------------------------------------
-\title{\textbf{Physics-Informed Early Warning of Entanglement Decoherence
-in Two-Qubit Systems}}
-
-\author[1]{}
-\affil[1]{\needspaste{confirm this affiliation or replace it}}
+\input{../publication_tables.tex}
+\input{../publication_layout.tex}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\setlength{\columnsep}{6mm}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\Diss}{\mathcal D}
+\newcommand{\MAE}{\operatorname{MAE}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\author{}
 \date{}
-% --------------------------------------------------------------------------
 
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\lifetime}{T_2^E}
+\title{\textbf{Local measurements and calibration for the\\
+coherence lifetime of an exchange-coupled spin pair}}
 \begin{document}
+\twocolumn
 \maketitle
 
-% --------------------------------------------------------------------------
 \begin{abstract}
-We extend the physics-informed residual BiLSTM of
-\cite{Paper1Brusnikin} to two-qubit systems with XXZ and TFIM
-Hamiltonians under unknown time-dependent amplitude damping, and ask
-whether its conclusions transfer.
-The inputs are ensemble averages over repeated preparations at the window
-times, so the setting is characterisation and calibration (prediction for
-subsequent runs), not a warning during a single computation; coherence
-and purity of two qubits need two-body measurements, and the full set of
-these measurements is a state tomography.
-All results are replicated across three seeds.
-The slope-based physics estimate is structurally wrong when two-qubit
-coherence oscillates. A pure Transformer is the best model on both
-systems ($R^2 = 0.843 \pm 0.028$ on XXZ, $0.699 \pm 0.045$ on TFIM,
-single-scenario training) and beats both BiLSTM variants in every seed,
-by $0.01$--$0.06$; the residual model does not improve on the same BiLSTM
-without the prior, and on TFIM it is worse in every seed.
-A single Transformer trained on both systems with a 20-step window
-reaches $R^2 = 0.814 \pm 0.034$ and $0.703 \pm 0.034$, with alarm AUROC
-$0.931$ and $0.904$; a shorter window beats a longer one on both metrics
-in every seed.
-Measurement noise of $\sigma = 0.10$ lowers the alarm AUROC in every seed
-($-0.078 \pm 0.037$), while its effect on $R^2$ is not resolved
-($-0.074 \pm 0.124$).
-On TFIM, predictability falls as the coupling $J$ grows and then
-saturates, with no feature at the nominal transition $J = h$.
-We trace this decline to the target rather than the dynamics: $T_2$ is
-the first $1/e$ crossing of $\ell_1$-coherence in the computational
-basis, which the TFIM Hamiltonian rotates by an angle
-$\tan 2\theta = J/2h$; the resulting unitary modulation makes the
-crossing time depend on the oscillation phase. The fraction of
-trajectories whose coherence re-crosses the threshold tracks the loss in
-$R^2$ across $J$ ($r = -0.78$), while the XXZ model, whose mixing angle
-does not depend on $J$, shows neither effect.
-Retraining the coupling sweep with $T_2$ defined in the energy
-eigenbasis confirms it: over eight seeds the drop in $R^2$ from weak to
-strong coupling falls from $0.158 \pm 0.066$ (positive in every seed) to
-$0.020 \pm 0.072$, and the error no longer grows with $J$.
-The same sweep on XXZ shows no trend with $J$ under either target, as
-the mixing-angle argument predicts.
-With the energy-basis target a single Transformer trained on both
-systems reaches $R^2 = 0.906 \pm 0.010$ on XXZ and $0.886 \pm 0.011$ on
-TFIM, against $0.814$ and $0.703$ with the computational-basis target,
-and the gap between the two systems shrinks from $0.11$ to $0.02$.
-Adding the two-body correlators, which make the input a full tomography
-of the state, does not remove the decline with $J$: the
-computational-basis crossing time jumps between oscillation periods under
-a $2\%$ change of the rate for $3$--$8\%$ of trajectories, and no
-input can predict that.
-With entanglement as the target, the time of its sudden death is predicted
-at $R^2 = 0.43$--$0.66$, and here two-body inputs and the concurrence
-itself help in every seed; with 4{,}000 training trajectories and the
-full state as input it reaches $0.81$ on TFIM and $0.69$ on XXZ, and
-whether entanglement dies at all is classified at AUROC $0.93$--$0.98$
-and whether the death is permanent at $0.92$.
+We derive the minimum number of local measurements needed to
+determine when the $\ell_1$ coherence of two spins first falls to
+$1/\ee$ of its initial value. We fix a singlet--triplet basis,
+isotropic exchange and a collective weak-coupling dissipator.
+Each measurement design specifies a list of cells, each defined
+by a preparation, a pair of axes and a delay. With exact probabilities
+and known dynamics, three cells at preparation suffice for pure
+states, four for an unknown white admixture and seven for unrestricted
+states. All three bounds are sharp for nonzero initial coherence.
+Allowing free evolution reduces the unrestricted minimum to five.
+With unknown exchange and bath correlation at constant unit intensity,
+the minimum is six cells including one reference, or nine using
+target copies alone. Restricting the axes to Pauli directions
+raises these minima to seven and eleven. We bound the separate
+contributions of finite target and reference samples to worst-case
+error. In 2592 simulated mixed states, allocating part of a budget
+of 63\,000 pairs to calibration increased mean absolute time error
+from 1.105 to 1.898 relative to externally supplied parameters.
+With both plans limited to delays of 20, a separate comparison
+on 1296 states gave errors of 2.861 with two references and
+30.174 with two target snapshots at the same budget.
+Sharing calibration across four targets while reducing the
+reference fraction lowered error by 19.95\% for a stable generator.
+Prescribed drift reversed the gain.
 \end{abstract}
 
-% --------------------------------------------------------------------------
-\section{Introduction}
-
-In \cite{Paper1Brusnikin} we showed that, for a single qubit under
-unknown time-dependent dissipation, a residual model that adds a learned
-correction $\delta T$ to the slope-based estimate of the decoherence
-time improves on the bare formula and on the same network without the
-estimate when the rate varies. The physics term is exact for an ideal
-constant-rate trajectory; a trained residual is not constrained to vanish
-in that limit.
-Here we ask whether this carries over to two qubits.
-Three things change.
-
-\begin{enumerate}
-  \item \textbf{Non-exponential coherence.}
-    With an interaction Hamiltonian that is not diagonal in the
-    computational basis, unitary evolution moves amplitude between basis
-    states, so the $\ell_1$-coherence oscillates on top of its
-    dissipative decay and can increase within an observation window.
-    The slope-based estimate assumes it does not.
-  \item \textbf{Inputs that need two-body measurements.}
-    The base input set is the six single-qubit Pauli expectations plus
-    coherence and purity of the two-qubit state. These two are global
-    quantities: the $\ell_1$-coherence contains elements of $\rho$ that
-    are visible only through two-body correlators, and the purity
-    $\mathrm{Tr}\,\rho^2$ contains the sum of their squares, so six local
-    means do not determine them. On a device they would have to be
-    obtained from two-body measurements, and the full set of these is
-    state tomography. The base set is therefore not a partial
-    observation: it is the six local means supplemented by two scalars
-    computed from the full state. Section~\ref{sec:r23} adds the nine
-    two-body correlators explicitly, which makes the window a full
-    tomography.
-  \item \textbf{Entanglement.}
-    Two-qubit entanglement can vanish in finite time under purely local
-    damping \cite{YuEberly2009}, so the joint decay need not follow the
-    asymptotic exponential of either qubit alone. Section~\ref{sec:r24}
-    takes the time of this sudden death as the target.
-\end{enumerate}
-
-\paragraph{Setting.}
-As in \cite{Paper1Brusnikin}, every input value is an ensemble average:
-an average over repeated preparations of the same initial state, evolved
-to the window time and measured. A single run gives only outcomes $\pm1$,
-and the measurement changes the state, so such a window cannot be
-recorded along one running instance. The use case is characterisation and
-calibration, that is, prediction of the remaining coherence time for
-subsequent runs from the first part of the decay curve, as in the
-experiment of Mavadia et al.~\cite{Mavadia2017}; it is not a warning
-issued during a single computation. Here the averages are computed
-exactly from the simulated $\rho(t)$; the cost of acquiring them is given
-in Sec.~\ref{sec:cost}.
-
-\paragraph{Related work.}
-Chen and Kuo~\cite{TransformerLindblad2025} reconstruct $\gamma(t)$ from
-noise-free ensemble averages. For two qubits (Heisenberg and transverse-field
-Ising models) their inputs are only single-qubit averages, without
-correlators, coherence or purity; the finite number of repetitions and
-tomography are not discussed. Our base input set asks for more, since
-coherence and purity of two qubits are global quantities, so the
-accessibility of the inputs is open in both works.
-Luchnikov et al.~\cite{Luchnikov2020} learn non-Markovian dynamics from a
-single long record of projective measurements in random bases on one
-instance, with the back-action of every measurement in the likelihood,
-and Teretenkov, Kuznetsov and Pechen~\cite{Teretenkov2026} learn the
-probabilities of multi-time outcome sequences for a fixed algebra of
-measurable observables. Both take as input what is actually measured,
-unlike the ensemble averages used here.
-Mavadia et al.~\cite{Mavadia2017} predict the future phase of a trapped-ion
-qubit from past Ramsey phase estimates, with probing and compensation
-separated in time; this is the closest experimental analogue of our
-scenario, although they predict a phase correction and not a threshold
-crossing time. Maan et al.~\cite{Maan2026} predict the drift of the
-spectral line of a single-photon emitter from continuously measured
-spectra, a parameter of the environment and not a time to threshold.
-Abu-Nada, Banerjee and Wu~\cite{AbuNada2026} predict the next value of
-$\langle\sigma_x\rangle$ of one dephased qubit to trigger decoupling
-pulses; their input is an average over noise trajectories, and how it is
-measured is not discussed.
-
-\subsection*{Scenarios}
-
-Both scenarios (Table~\ref{tab:scenarios2}) use per-qubit $\sigma_-$
-jump operators with the Bernstein $\gamma(t)$ parameterisation of
-\cite{Paper1Brusnikin}: degree-4 polynomials with non-negative
-coefficients bounded by $\gamma \leq 0.8$. The standard D and E
-generators cycle through five profile shapes (random, peak, step-up,
-step-down, monotone increasing). The separate fixed-$J$ sweeps also
-include a monotone-decreasing profile.
-The dynamics is the two-qubit Lindblad equation ($\hbar = 1$)
-\begin{equation}
-  \dot\rho = -i[H,\rho]
-  + \sum_{k=1}^{2} \gamma(t)\!\left(
-      L_k \rho L_k^\dagger
-      - \tfrac{1}{2}\{L_k^\dagger L_k, \rho\}\right),
-  \label{eq:lindblad2}
-\end{equation}
-with $L_1 = \sigma_-\otimes I$ and $L_2 = I\otimes\sigma_-$, integrated
-with \textsc{QuTiP}~\cite{qutip} \cite{Lindblad1976,Breuer2002} on a grid
-of step $dt = 0.1$ up to $t_\mathrm{max} = 20$ from Haar-random pure
-initial states.
-$T_2$ is the time at which the $\ell_1$-coherence
-$C(t)=\sum_{i\neq j}|\rho_{ij}(t)|$, computed in the computational
-basis, first falls below $e^{-1}C(0)$, linearly interpolated between grid
-points; trajectories that do not reach the threshold within
-$t_\mathrm{max}$ are censored and excluded.
-
-\begin{table}[h]
-\centering
-\caption{Two-qubit scenarios.\label{tab:scenarios2}}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lll}
-\toprule
-Label & Hamiltonian & $J$ range \\
-\midrule
-D & XXZ: $J(\sigma_x\sigma_x + \sigma_y\sigma_y + \sigma_z\sigma_z)$ & [0.2, 1.0] \\
-E & TFIM: $J\sigma_x\!\otimes\!\sigma_x + h(\sigma_z\!\otimes\! I + I\!\otimes\!\sigma_z)$, $h{=}1$ & [0.2, 1.0] \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The XXZ model is isotropic ($\Delta = 1$). The TFIM is written with the
-coupling on $\sigma_x$ and the field on $\sigma_z$, which fixes its
-parity as $P = \sigma_z\otimes\sigma_z$.
-
-Each trajectory contributes five windows whose labelled end
-$t_\mathrm{obs}=t_j$ is drawn uniformly among grid points with
-$L\,dt \le t_\mathrm{obs} < T_2$. The input contains the $L$ samples at
-$t_{j-L},\ldots,t_{j-1}$; its last measured point thus precedes
-$t_\mathrm{obs}$ by one grid step.
-The regression target is the remaining time $T_2 - t_\mathrm{obs}$; the
-alarm label is $T_2 - t_\mathrm{obs} \le \Delta t = 1$.
-Train, validation and test sets are split $80/10/10$ by trajectory, so
-no trajectory contributes windows to more than one set.
-Unless stated otherwise a run uses 500 trajectories per scenario and
-trains for at most 150 epochs with AdamW (learning rate
-$5\times10^{-4}$, batch size 64) under a Huber regression loss and a
-class-weighted binary cross-entropy for the alarm.
-
-% --------------------------------------------------------------------------
-\section{Method}
-\label{sec:method}
-
-\subsection{Models}
-
-The residual model of \cite{Paper1Brusnikin} predicts
-\begin{gather}
-  \widehat{T}_{2,\mathrm{rem}}
-  = T_{\mathrm{physics}}(\mathbf{w})
-  + \delta T_{\mathrm{LSTM}}(\mathbf{w}),
-  \label{eq:residual}\\
-  T_{\mathrm{physics}} = -1/\hat{s} - t_\mathrm{obs}, \nonumber
-\end{gather}
-where $\hat s$ is the least-squares slope of $\log C$ over the window
-$\mathbf w$, and $\delta T$ comes from a BiLSTM
-\cite{HochreiterSchmidhuber1997} (hidden size 128, 2 layers) over ten
-input channels: the six single-qubit Pauli expectations
-$\langle\sigma_\alpha\otimes I\rangle$, $\langle I\otimes\sigma_\alpha\rangle$,
-$\ell_1$-coherence and purity, and the logarithms of the last two.
-Because oscillating coherence often yields near-zero or positive slopes,
-the physics term is gated: $T_\mathrm{physics}$ is set to zero when the
-coefficient of determination of the slope fit, $R^2_\mathrm{OLS}$, is
-below $\tau = 0.7$ or when $\hat s \ge 0$, at training and inference
-alike. If the raw fit has $R^2_\mathrm{OLS}<0.7$, the implementation also
-tests a coherence envelope and uses its slope if that fit has the better
-coefficient of determination.
-
-The ablation compares four variants on identical data.
-\texttt{physics\_only}: the ungated formula of Eq.~\ref{eq:residual},
-no learning.
-\texttt{lstm\_only}: the same network with $T_\mathrm{physics}$ and
-$\hat s$ zeroed, learning the full target while retaining the other
-derived scalar inputs.
-\texttt{physics\_lstm}: the gated residual model.
-\texttt{transformer}: a Transformer encoder \cite{Vaswani2017} over the
-eight base channels without the two appended logarithmic channels,
-learning the full target, architecturally analogous to
-the model used in \cite{TransformerLindblad2025} for the inverse
-$\gamma(t)$-reconstruction task.
-The cross-system and $J$-sweep experiments use a larger Transformer
-(128-dimensional, 4 heads, 3 layers, feed-forward 512).
-At prediction time the alarm score of every model is a logistic function
-of its predicted remaining time,
-$p = 1/\bigl(1+e^{5(\widehat T_{2,\mathrm{rem}}-1)}\bigr)$; the
-classification head of the networks enters only the training loss, as an
-auxiliary term. AUROC therefore measures how well the predicted remaining
-time ranks the windows with respect to the event $T_2 - t_\mathrm{obs}\le1$.
-
-\subsection{Cost of data acquisition}
-\label{sec:cost}
-
-Each input value is an average over $N$ repeated preparations, measured
-in $S$ settings at each of $L$ window time points, so a window costs
-$N\times S\times L$ shots. Full two-qubit tomography needs $S=9$
-settings ($\sigma_a\otimes\sigma_b$, $a,b\in\{x,y,z\}$); three local
-settings give only the six single-qubit means. An estimated expectation
-value is the mean of $N$ outcomes $\pm1$ and has binomial standard
-deviation $\sigma \approx \sqrt{(1-\langle\sigma\rangle^2)/N}$.
-As an arithmetic illustration only, $N=1000$, $S=9$ and the main
-experimental window length $L=20$ give $1.8\cdot10^{5}$ shots for one
-window. All results below use exact averages ($N\to\infty$); these
-tables do not evaluate the dependence of prediction on finite $N$.
-
-\subsection{Evaluation and replication}
-
-Regression is scored by $R^2$ and MAE of the predicted decoherence time
-$t_\mathrm{obs} + \widehat T_{2,\mathrm{rem}}$ against the true $T_2$ over
-all test windows; the alarm by the area under the ROC curve (AUROC)
-\cite{Fawcett2006}.
-Every number reported below is a mean $\pm$ sample standard deviation
-over seeds $\{42, 43, 44\}$; a seed fixes the sampled configurations,
-the initial states, the window sampling, the split and the network
-initialisation.
-Comparisons between two arms are made as paired differences within a
-seed and are called resolved only when the sign agrees across seeds.
-Test sets hold about 40 trajectories per scenario in the ablation, 12--18
-per $J$ value in the coupling sweep and about 230 in the cross-system
-runs; with three seeds, differences of order $0.05$ in $R^2$ are below
-the resolution of the smaller experiments.
-
-% --------------------------------------------------------------------------
-\section{Results}
-
-\subsection{Ablation}
-\label{sec:e1}
-
-\begin{table}[h]
-\centering
-\caption{Ablation on each scenario (500 trajectories; mean $\pm$ s.d.\
-  over three seeds). Best per column in \textbf{bold}.\label{tab:e1_2}}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcccc}
-\toprule
-Variant & \multicolumn{2}{c}{D (XXZ)} & \multicolumn{2}{c}{E (TFIM)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-        & $R^2$ & AUROC & $R^2$ & AUROC \\
-\midrule
-\texttt{physics\_only} & $-3.98 \pm 4.31$ & $.829 \pm .089$ & $-5.98 \pm 4.09$ & $.698 \pm .071$ \\
-\texttt{lstm\_only}    & $.818 \pm .018$ & $.921 \pm .032$ & $.686 \pm .034$ & $.840 \pm .018$ \\
-\texttt{physics\_lstm} & $.816 \pm .022$ & $.915 \pm .028$ & $.644 \pm .060$ & $.815 \pm .033$ \\
-\texttt{transformer}   & $\mathbf{.843 \pm .028}$ & $\mathbf{.930 \pm .032}$ & $\mathbf{.699 \pm .045}$ & $\mathbf{.841 \pm .036}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{fig_r1_ablation}
-  \caption{Ablation of Table~\ref{tab:e1_2}; bars are means, whiskers one
-    standard deviation over three seeds.}
-  \label{fig:e6a}
-\end{figure}
-
-The Transformer is the best model on both scenarios
-(Table~\ref{tab:e1_2}, Fig.~\ref{fig:e6a}) and beats both BiLSTM variants
-in every seed: by $0.026 \pm 0.021$ and $0.028 \pm 0.007$ on XXZ, and by
-$0.013 \pm 0.011$ and $0.055 \pm 0.018$ on TFIM (against the BiLSTM
-without and with the prior). Every learned variant beats
-\texttt{physics\_only} by a wide margin.
-The physics prior does not help the BiLSTM: on XXZ the residual model and
-the same network without the prior are level ($-0.002 \pm 0.020$), on
-TFIM the residual model is worse in every seed ($-0.042 \pm 0.027$).
-
-The large negative $R^2$ of \texttt{physics\_only} reflects the form of
-the estimator rather than the physics: $-1/\hat s$ diverges as
-$\hat s \to 0^-$ and the implementation returns $t_\mathrm{max}$ for
-$\hat s \geq 0$, so a few windows on oscillating coherence dominate a
-squared-error metric. Its MAE ($1.75 \pm 0.83$ on D, $2.77 \pm 0.74$ on
-E) is $3.5$--$3.8$ times that of the Transformer.
-
-\subsection{Measurement noise}
-\label{sec:e3}
-
-A \texttt{physics\_lstm} trained on clean D+E data is evaluated with
-Gaussian noise of standard deviation $\sigma$ added to every observable
-(Table~\ref{tab:e3_2}).
-
-\begin{table}[h]
-\centering
-\caption{Noise robustness on D+E (mean $\pm$ s.d.\ over three
-  seeds).\label{tab:e3_2}}
-\small
-\begin{tabular}{rccc}
-\toprule
-$\sigma$ & $R^2$ & MAE & AUROC \\
-\midrule
-0.00 & $0.493 \pm 0.121$ & $0.587 \pm 0.064$ & $0.775 \pm 0.033$ \\
-0.01 & $0.529 \pm 0.101$ & $0.583 \pm 0.079$ & $0.774 \pm 0.046$ \\
-0.02 & $0.489 \pm 0.064$ & $0.589 \pm 0.087$ & $0.770 \pm 0.036$ \\
-0.05 & $0.498 \pm 0.058$ & $0.585 \pm 0.104$ & $0.758 \pm 0.064$ \\
-0.10 & $0.420 \pm 0.164$ & $0.630 \pm 0.083$ & $0.697 \pm 0.064$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Up to $\sigma = 0.05$ neither metric changes beyond the seed-to-seed
-spread. Paired within each seed, going from $\sigma = 0$ to
-$\sigma = 0.10$ changes $R^2$ by $-0.074 \pm 0.124$ (per seed $-0.175$,
-$-0.112$, $+0.065$), so the effect on $R^2$ is not resolved, and lowers
-AUROC in every seed ($-0.078 \pm 0.037$).
-
-\subsection{One model for both systems}
-\label{sec:e11a}
-
-A Transformer is trained on the D+E mixture and scored on each system
-(Table~\ref{tab:r3}).
-Only the window length differs between the two arms.
-
-\begin{table}[h]
-\centering
-\caption{Cross-system Transformer, 500 trajectories per scenario
-  (mean $\pm$ s.d.\ over three seeds).\label{tab:r3}}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccc}
-\toprule
-Window & Sc. & $R^2$ & MAE & AUROC \\
-\midrule
-20 & D & $\mathbf{0.814 \pm 0.034}$ & $0.603 \pm 0.045$ & $\mathbf{0.931 \pm 0.011}$ \\
-20 & E & $\mathbf{0.703 \pm 0.034}$ & $0.760 \pm 0.038$ & $\mathbf{0.904 \pm 0.008}$ \\
-50 & D & $0.755 \pm 0.015$ & $0.536 \pm 0.007$ & $0.886 \pm 0.023$ \\
-50 & E & $0.505 \pm 0.025$ & $0.822 \pm 0.013$ & $0.803 \pm 0.017$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The shorter window wins on both metrics and both systems in every seed:
-$\Delta R^2 = +0.058 \pm 0.028$ (XXZ) and $+0.199 \pm 0.014$ (TFIM),
-$\Delta\mathrm{AUROC} = +0.045$ and $+0.100$.
-At window 20 a single checkpoint serves both Hamiltonians at
-$R^2 \geq 0.70$ and AUROC $\geq 0.90$.
-
-Two checks qualify this result.
-First, the model is scored on fresh trajectories of the configurations
-it was trained on; scoring it instead on disjoint configurations from a
-different generator seed changes $R^2$ by $+0.000 \pm 0.009$ on XXZ and
-$-0.015 \pm 0.059$ on TFIM (sign varying), so configuration overlap does not inflate
-the numbers.
-Second, for the residual model trained on the same mixture, doubling
-the training set to 1{,}000 trajectories per scenario raises $R^2$ by
-$+0.023 \pm 0.025$ on XXZ (in every seed) and by $+0.010 \pm 0.028$ on
-TFIM (sign varying); at 1{,}000 trajectories it reaches
-$0.815 \pm 0.015$ and $0.673 \pm 0.018$.
-
-\subsection{TFIM coupling sweep}
-\label{sec:e7c}
-
-With $h = 1$, the infinite TFIM chain has its quantum phase transition
-at $J = h$ \cite{Pfeuty1970,Sachdev2011}.
-We train a Transformer separately at each
-$J \in \{0.2, 0.5, 0.8, 1.0, 1.2, 1.5, 2.0\}$ (200 trajectories each;
-Table~\ref{tab:r5}).
-
-\begin{table}[h]
-\centering
-\caption{Transformer trained and scored at fixed $J$ (mean $\pm$ s.d.\
-  over eight seeds).\label{tab:r5}}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{rccc}
-\toprule
-$J$ & $R^2$ & MAE & AUROC \\
-\midrule
-0.2 & $0.793 \pm 0.094$ & $0.54 \pm 0.12$ & $0.93 \pm 0.04$ \\
-0.5 & $0.642 \pm 0.124$ & $0.83 \pm 0.17$ & $0.87 \pm 0.06$ \\
-0.8 & $0.561 \pm 0.104$ & $0.87 \pm 0.22$ & $0.84 \pm 0.03$ \\
-1.0 & $0.461 \pm 0.215$ & $1.02 \pm 0.30$ & $0.83 \pm 0.06$ \\
-1.2 & $0.628 \pm 0.214$ & $0.94 \pm 0.40$ & $0.83 \pm 0.11$ \\
-1.5 & $0.549 \pm 0.121$ & $1.14 \pm 0.35$ & $0.77 \pm 0.05$ \\
-2.0 & $0.596 \pm 0.148$ & $1.06 \pm 0.25$ & $0.80 \pm 0.07$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Predictability falls as the coupling grows and then flattens:
-$J = 0.2$ beats $J = 0.8$ in every seed ($+0.232 \pm 0.082$), the
-weak-coupling points average $0.717$ against $0.559$ for $J \ge 0.8$,
-and MAE roughly doubles.
-The transition point carries no consistent feature: $J = h$ is the
-minimum in three of eight seeds, and its $z$-score against the other
-points of the same sweep ranges from $-6.8$ to $+0.9$ (median $-0.8$),
-the extremes coming from single outlying runs.
-This is expected for $N = 2$, where the spectrum,
-$E_{P=+1} = \pm\sqrt{J^2+4h^2}$ and $E_{P=-1} = \pm J$, is analytic in
-$J$ and only a smooth crossover remains.
-
-Two dynamical explanations fail direct tests.
-The dissipator does not mix the parity sectors: $L$ enters
-Eq.~\ref{eq:lindblad2} quadratically and $P\sigma_-P = -\sigma_-$, and
-the Liouvillian commutes with the parity superoperator to machine
-precision at every $J$.
-Nor is the decline caused by a generic initial state superposing modes
-from both sectors: preparing the state inside one sector does not reduce
-it (the drop from $J \le 0.5$ to $J \ge 0.8$ changes by
-$+0.011 \pm 0.085$ for $P = +1$ and $+0.116 \pm 0.191$ for $P = -1$,
-paired against generic preparation).
-
-\subsection{The target, not the dynamics}
-\label{sec:r9}
-
-The XXZ Hamiltonian is diagonal on $|00\rangle$ and $|11\rangle$ and
-mixes $|01\rangle$ and $|10\rangle$ maximally for every $J$; only the
-frequency depends on $J$.
-The TFIM mixes $|00\rangle$ and $|11\rangle$ through the block
-$\bigl(\begin{smallmatrix}2h & J\\ J & -2h\end{smallmatrix}\bigr)$, whose
-eigenbasis is rotated from the computational one by
-\begin{equation}
-  \tan 2\theta = J/2h ,
-  \label{eq:theta}
-\end{equation}
-an angle that grows with $J$ and saturates at $\pi/4$.
-Since $T_2$ is defined through coherence \emph{in the computational
-basis}, unitary evolution modulates $C(t)$ with a depth set by $\theta$,
-and the first $1/e$ crossing depends on the phase of that modulation when
-the decaying envelope reaches the threshold
-(Fig.~\ref{fig:r9ex}).
-The $\ell_1$-coherence in the eigenbasis of $H$ is insensitive to this:
-there unitary evolution only rotates the phases of $\rho_{ij}$.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.9\columnwidth]{fig_r9_example}
-  \caption{One TFIM trajectory at $J = 1.5$. In the energy eigenbasis
-    (dashed) coherence decays smoothly; in the computational basis
-    (solid) it is modulated, first crosses $1/e$ at $t = 7.0$ and is
-    last above it at $t = 10.3$ (shaded).}
-  \label{fig:r9ex}
-\end{figure}
-
-We measured this without training, on 150 trajectories per point drawn
-as in the experiments (Table~\ref{tab:r9}): the fraction of
-trajectories whose coherence returns above the threshold after first
-crossing it, the mean time between the first crossing and the last
-moment above threshold, and the correlation between $T_2$ and $T_2^E$,
-the same crossing computed in the energy eigenbasis.
-
-\begin{table}[h]
-\centering
-\caption{Target modulation (simulation only; 150 trajectories per
-  point). ``Re-cross'': fraction with $C$ back above threshold after the
-  first crossing; ``gap'': mean time from first crossing to last time
-  above threshold; ``corr'': Pearson correlation of $T_2$ with
-  $T_2^E$.\label{tab:r9}}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{rcccccc}
-\toprule
- & \multicolumn{2}{c}{re-cross} & \multicolumn{2}{c}{gap} & \multicolumn{2}{c}{corr} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-$J$ & XXZ & TFIM & XXZ & TFIM & XXZ & TFIM \\
-\midrule
-0.2 & 0.00 & 0.13 & 0.00 & 0.16 & 0.977 & 0.973 \\
-0.5 & 0.11 & 0.30 & 0.10 & 0.45 & 0.979 & 0.927 \\
-0.8 & 0.31 & 0.56 & 0.22 & 0.82 & 0.980 & 0.890 \\
-1.0 & 0.34 & 0.61 & 0.23 & 0.98 & 0.975 & 0.830 \\
-1.2 & 0.48 & 0.57 & 0.37 & 1.09 & 0.954 & 0.811 \\
-1.5 & 0.47 & 0.71 & 0.32 & 1.29 & 0.967 & 0.674 \\
-2.0 & 0.56 & 0.75 & 0.30 & 1.28 & 0.971 & 0.676 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-On TFIM the re-crossing fraction and the gap grow with $J$ and saturate,
-and the correlation with the envelope falls from $0.97$ to $0.67$: at
-$J \ge 1.5$ the envelope explains less than half of the variance of
-$T_2$, and the gap ($\approx 1.3$) is about a third of the mean $T_2$
-($\approx 4.2$).
-On XXZ the correlation stays above $0.95$ at every $J$ and the gaps are
-four times smaller.
-Across the seven $J$ values the re-crossing fraction correlates with the
-trained models' $R^2$ at $r = -0.78$ ($p \approx 0.04$; Spearman
-$-0.68$).
-Without dissipation the modulation alone almost never takes $C$ below
-threshold ($\le 0.3\%$ of random states), so the target is set by
-dissipation but its \emph{timing} is shifted by the unitary part.
-
-This evidence is correlational: seven points, and the modulation grows
-with $J$ together with the overall energy scale $\sqrt{J^2+4h^2}$.
-The direct test is to repeat the coupling sweep with $T_2^E$ as the
-target and everything else unchanged---same configurations, seeds, model
-and training, inputs still in the computational basis
-(Table~\ref{tab:r10}, Fig.~\ref{fig:r9J}).
-
-\begin{table}[h]
-\centering
-\caption{Coupling sweep with the computational-basis target ($T_2$,
-  Table~\ref{tab:r5}) and the energy-basis target ($T_2^E$); mean
-  $\pm$ s.d.\ over the same eight seeds.\label{tab:r10}}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{rcccc}
-\toprule
- & \multicolumn{2}{c}{$R^2$} & \multicolumn{2}{c}{MAE} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-$J$ & $T_2$ & $T_2^E$ & $T_2$ & $T_2^E$ \\
-\midrule
-0.2 & $0.793 \pm 0.094$ & $0.861 \pm 0.038$ & $0.54 \pm 0.12$ & $0.48 \pm 0.10$ \\
-0.5 & $0.642 \pm 0.124$ & $0.811 \pm 0.134$ & $0.83 \pm 0.17$ & $0.47 \pm 0.12$ \\
-0.8 & $0.561 \pm 0.104$ & $0.787 \pm 0.140$ & $0.87 \pm 0.22$ & $0.49 \pm 0.14$ \\
-1.0 & $0.461 \pm 0.215$ & $0.799 \pm 0.085$ & $1.02 \pm 0.30$ & $0.45 \pm 0.06$ \\
-1.2 & $0.628 \pm 0.214$ & $0.804 \pm 0.100$ & $0.94 \pm 0.40$ & $0.47 \pm 0.14$ \\
-1.5 & $0.549 \pm 0.121$ & $0.852 \pm 0.099$ & $1.14 \pm 0.35$ & $0.41 \pm 0.14$ \\
-2.0 & $0.596 \pm 0.148$ & $0.835 \pm 0.048$ & $1.06 \pm 0.25$ & $0.47 \pm 0.13$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{fig_r5_r9_J}
-  \caption{Coupling sweep with the two targets of Table~\ref{tab:r10};
-    whiskers are one standard deviation over eight seeds.}
-  \label{fig:r9J}
-\end{figure}
-
-With the energy-basis target the predictability no longer depends on
-the coupling. The drop in $R^2$ from weak ($J \le 0.5$) to strong
-coupling ($J \ge 0.8$) is $0.158 \pm 0.066$ with the computational-basis
-target, positive in all eight seeds, and $0.020 \pm 0.072$ with the
-energy-basis target, with the sign varying; it shrinks in seven of eight
-seeds. The rise in MAE over the same range is $0.33 \pm 0.21$ (positive
-in every seed) against $-0.02 \pm 0.13$. $R^2$ is higher with the
-energy-basis target in 49 of 56 seed--$J$ pairs.
-The loss of predictability with coupling is thus mostly a property of
-the target: what the model cannot predict at strong coupling is the
-phase of the unitary modulation at the threshold crossing, not the
-dissipative decay.
-
-\subsection{The energy-basis target on XXZ and across systems}
-\label{sec:r20}
-
-Two further checks use the same target swap.
-First, the coupling sweep is repeated on XXZ with both targets (same
-protocol, three seeds).
-Since the XXZ mixing angle does not depend on $J$, neither target should
-produce a trend; this is the control.
-Second, the cross-system Transformer of Sec.~\ref{sec:e11a} (window 20,
-D+E mixture, same configurations and seeds) is retrained with $T_2^E$ and
-compared with the computational-basis run (Table~\ref{tab:r20}).
-
-\begin{table}[h]
-\centering
-\caption{Energy-basis target ($T_2^E$) against the computational-basis
-  target ($T_2$). Top: XXZ coupling sweep. Bottom: cross-system
-  Transformer, window 20 (the $T_2$ row is Table~\ref{tab:r3}).
-  Mean $\pm$ s.d.\ over three seeds.\label{tab:r20}}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{rcccc}
-\toprule
- & \multicolumn{2}{c}{$R^2$} & \multicolumn{2}{c}{MAE} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-$J$ & $T_2$ & $T_2^E$ & $T_2$ & $T_2^E$ \\
-\midrule
-0.2 & $0.665 \pm 0.167$ & $0.782 \pm 0.045$ & $0.64 \pm 0.11$ & $0.50 \pm 0.06$ \\
-0.5 & $0.843 \pm 0.057$ & $0.851 \pm 0.093$ & $0.44 \pm 0.07$ & $0.44 \pm 0.13$ \\
-0.8 & $0.526 \pm 0.405$ & $0.708 \pm 0.287$ & $0.51 \pm 0.13$ & $0.43 \pm 0.08$ \\
-1.0 & $0.786 \pm 0.095$ & $0.874 \pm 0.052$ & $0.48 \pm 0.10$ & $0.38 \pm 0.05$ \\
-1.2 & $0.793 \pm 0.084$ & $0.824 \pm 0.049$ & $0.47 \pm 0.04$ & $0.44 \pm 0.18$ \\
-1.5 & $0.755 \pm 0.037$ & $0.849 \pm 0.018$ & $0.52 \pm 0.16$ & $0.41 \pm 0.06$ \\
-2.0 & $0.834 \pm 0.062$ & $0.897 \pm 0.065$ & $0.50 \pm 0.13$ & $0.38 \pm 0.16$ \\
-\midrule
-D & $0.814 \pm 0.034$ & $0.906 \pm 0.010$ & $0.60 \pm 0.05$ & $0.41 \pm 0.02$ \\
-E & $0.703 \pm 0.034$ & $0.886 \pm 0.011$ & $0.76 \pm 0.04$ & $0.42 \pm 0.03$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-On XXZ there is no trend with coupling under either target: the drop in
-$R^2$ from $J \le 0.5$ to $J \ge 0.8$ is $0.015 \pm 0.182$ with $T_2$
-and $-0.014 \pm 0.048$ with $T_2^E$, with the sign varying across seeds
-in both cases, and MAE does not rise with $J$ under either target.
-The isolated low value at $J = 0.8$ comes from one seed and is present
-under both targets.
-The energy-basis target is nevertheless easier to predict at every
-coupling: $R^2$ is higher in 17 of 21 seed--$J$ pairs
-($+0.083 \pm 0.105$) and MAE lower in 17 of 21.
-This agrees with Table~\ref{tab:r9}: on XXZ the modulation is weak but
-not absent, and its depth does not depend on $J$, so it costs accuracy
-uniformly instead of producing a trend.
-
-For the cross-system model the energy-basis target raises $R^2$ in every
-seed on both systems, by $+0.092 \pm 0.030$ on XXZ and
-$+0.183 \pm 0.043$ on TFIM; MAE falls from $0.60$ to $0.41$ and from
-$0.76$ to $0.42$, and alarm AUROC rises to $0.980 \pm 0.006$ and
-$0.974 \pm 0.005$.
-TFIM gains twice as much as XXZ, and the gap between the two systems
-shrinks from $0.111$ to $0.020$.
-Most of the difference in predictability between XXZ and TFIM in
-Sec.~\ref{sec:e11a} is thus a property of the computational-basis
-target rather than of the dynamics.
-$T_2^E$ is a different quantity from $T_2$, so these numbers say which
-target is better posed, not that the same model has become more
-accurate; MAE, measured in units of time, is comparable between the
-two.
-
-\subsection{Two-body correlators}
-\label{sec:r23}
-
-The models see the two local Bloch vectors, coherence and purity: eight
-of the fifteen real parameters of a two-qubit state. The other seven
-enter only through the two-body correlators
-$\langle\sigma_a\otimes\sigma_b\rangle$; in particular the populations of
-$|00\rangle$, $|11\rangle$ and the coherence between them, which the
-TFIM Hamiltonian rotates, are visible only through
-$\langle ZZ\rangle$, $\langle XX\rangle - \langle YY\rangle$ and
-$\langle XY\rangle + \langle YX\rangle$. If the TFIM ceiling were missing
-information, adding the nine correlators---which with the single-qubit
-expectations make the window a full tomography of $\rho(t)$---should
-lift it. Experiment R23 takes both feature sets from one simulation (the
-base set is the full set without the correlator columns), so every
-comparison is paired on identical windows; three seeds.
-
-\begin{table}[h]
-\centering
-\caption{Single-scenario models (500 trajectories, window 20) without and
-  with the two-body correlators, scored on 200 independent trajectories
-  per scenario. Mean $\pm$ s.d.\ over three seeds.\label{tab:r23}}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{llcccc}
-\toprule
- & & \multicolumn{2}{c}{$R^2$} & \multicolumn{2}{c}{MAE} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Sc. & Model & base & $+$corr. & base & $+$corr. \\
-\midrule
-D & Transformer & $\mathbf{0.844 \pm 0.019}$ & $0.825 \pm 0.025$ & $0.52$ & $0.55$ \\
-D & \texttt{lstm\_only} & $0.826 \pm 0.021$ & $0.800 \pm 0.034$ & $0.55$ & $0.60$ \\
-E & Transformer & $0.687 \pm 0.087$ & $\mathbf{0.718 \pm 0.078}$ & $0.79$ & $0.73$ \\
-E & \texttt{lstm\_only} & $0.690 \pm 0.079$ & $0.699 \pm 0.097$ & $0.80$ & $0.77$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The correlators do not help much (Table~\ref{tab:r23}). On XXZ they cost
-the Transformer $0.019 \pm 0.008$ in $R^2$ and raise MAE in every seed;
-the BiLSTM loses $0.025 \pm 0.031$. On TFIM they lower the Transformer's
-MAE in every seed ($-0.059 \pm 0.027$), with $R^2$ up by
-$+0.031 \pm 0.061$ and AUROC from $0.84$ to $0.86$; for the BiLSTM the
-change is not resolved.
-Nor do they remove the decline with coupling: repeating the TFIM sweep
-(R5 protocol) with both feature sets, the drop in $R^2$ from
-$J \le 0.5$ to $J \ge 0.8$ is $0.113 \pm 0.028$ without and
-$0.181 \pm 0.082$ with the correlators (positive in every seed in both
-cases, paired difference $+0.068 \pm 0.099$ with the sign varying), and
-the correlators raise $R^2$ in only 8 of 21 seed--$J$ pairs.
-
-The information about the state is therefore in the window, yet the
-crossing time is still not predictable. The reason is that $T_2$ in the
-computational basis is not a smooth function of the dissipation, which
-is the part of the future the window cannot fix. We simulated 100
-trajectories per system and coupling twice, with $\gamma(t)$ and with
-$1.02\,\gamma(t)$, from the same initial state, and compared the targets
-(Table~\ref{tab:r23c}).
-
-\begin{table}[h]
-\centering
-\caption{Response of the two targets to a 2\% increase of the rate
-  (simulation only, 100 trajectories per row): median relative change and
-  fraction of trajectories that change by more than 5\%.\label{tab:r23c}}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrcccc}
-\toprule
- & & \multicolumn{2}{c}{$T_2$} & \multicolumn{2}{c}{$T_2^E$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
- & $J$ & median & $>5\%$ & median & $>5\%$ \\
-\midrule
-TFIM & 0.2 & 0.9\% & 0.06 & 1.7\% & 0.00 \\
-TFIM & 0.8 & 0.5\% & 0.04 & 1.3\% & 0.01 \\
-TFIM & 1.5 & 0.4\% & 0.08 & 1.1\% & 0.03 \\
-XXZ & 0.2 & 1.5\% & 0.00 & 1.7\% & 0.00 \\
-XXZ & 0.8 & 0.9\% & 0.08 & 1.7\% & 0.00 \\
-XXZ & 1.5 & 0.6\% & 0.06 & 1.7\% & 0.00 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-$T_2^E$ responds smoothly: it shortens by $1$--$2\%$, close to the
-$2\%$ of a pure rescaling, and rarely by more than $5\%$. $T_2$ responds
-in two ways. Most trajectories change by less than $1\%$, because the
-crossing is pinned to a steep flank of the oscillation; but $3$--$8\%$
-of them change by more than $5\%$ and up to $40\%$, when the envelope
-moves the first crossing to another oscillation period. A target that
-jumps under a $2\%$ change of an unobserved rate cannot be predicted
-from the window, however complete the window is. The fraction of jumps
-at this one perturbation size does not by itself track the decline of
-$R^2$ with $J$ (it is similar on XXZ at $J \ge 0.8$, with 100
-trajectories per row); what it shows is the mechanism by which the
-computational-basis target limits any model, which R10 and R20 removed
-by changing the target.
-
-\subsection{Entanglement as the target}
-\label{sec:r24}
-
-What a two-qubit device uses is entanglement, not coherence. We measure
-it by the Wootters concurrence \cite{Wootters1998},
-$C_W = \max(0, \lambda_1 - \lambda_2 - \lambda_3 - \lambda_4)$, where
-$\lambda_i$ are the square roots of the eigenvalues of
-$\rho\,(\sigma_y\otimes\sigma_y)\,\rho^*\,(\sigma_y\otimes\sigma_y)$ in
-decreasing order. Under local damping $C_W$ can reach zero in finite time
-\cite{YuEberly2009}, and the target is the time of this entanglement
-sudden death, $T_\mathrm{ESD}$, interpolated on the unclipped
-$\lambda_1 - \lambda_2 - \lambda_3 - \lambda_4$ (experiment R24).
-The $1/e$ crossing of $C_W$ was considered first and rejected: its median
-is $1.3$ time units, shorter than a 20-step window for two thirds of the
-trajectories, and the interaction drives $C_W$ back above the threshold
-in about half of them.
-Trajectories still entangled at $t_\mathrm{max}$ are censored and
-dropped, as everywhere in this work, so the models predict
-$T_\mathrm{ESD}$ given that it occurs; on XXZ that is about half of the
-trajectories, on TFIM about four in five (Table~\ref{tab:r24b}).
-$C_W$ depends on the full state, so we compare three input sets taken
-from one simulation: the eight base observables, the base plus the nine
-correlators of Sec.~\ref{sec:r23}, and both plus $C_W$ itself, which
-requires the same tomography. Configurations, seeds and initial states are
-those of Table~\ref{tab:r23}, so $T_\mathrm{ESD}$ and $T_2$ are predicted
-on the same systems.
-
-\begin{table}[h]
-\centering
-\caption{Predicting entanglement sudden death: $R^2$ on 200 independent
-  trajectories per scenario for three input sets, mean $\pm$ s.d.\ over
-  three seeds; the last column is $T_2$ with the base inputs
-  (Table~\ref{tab:r23}).\label{tab:r24}}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{llcccc}
-\toprule
- & & \multicolumn{3}{c}{$T_\mathrm{ESD}$} & $T_2$ \\
-\cmidrule(lr){3-5}
-Sc. & Model & base & $+$corr. & $+$corr.$+C_W$ & base \\
-\midrule
-D & Transformer & $0.429 \pm 0.073$ & $0.479 \pm 0.011$ & $\mathbf{0.556 \pm 0.041}$ & $0.844$ \\
-D & \texttt{lstm\_only} & $0.502 \pm 0.019$ & $0.452 \pm 0.040$ & $0.528 \pm 0.044$ & $0.826$ \\
-E & Transformer & $0.590 \pm 0.009$ & $0.618 \pm 0.007$ & $\mathbf{0.659 \pm 0.025}$ & $0.687$ \\
-E & \texttt{lstm\_only} & $0.558 \pm 0.062$ & $0.648 \pm 0.020$ & $0.644 \pm 0.025$ & $0.690$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-$T_\mathrm{ESD}$ is harder to predict than $T_2$, by $0.3$--$0.4$ in
-$R^2$ on XXZ and $0.03$--$0.13$ on TFIM, and the alarm is weak (AUROC
-$0.57$--$0.81$). Unlike for $T_2$, the inputs matter. On TFIM the
-correlators help both models in every seed ($+0.027 \pm 0.012$ for the
-Transformer, $+0.091 \pm 0.043$ for the BiLSTM, MAE down by $0.07$ and
-$0.11$). On XXZ the correlators alone do not help (the BiLSTM loses
-$0.050$ in every seed), but adding $C_W$ as a channel does: the
-Transformer gains $0.127 \pm 0.093$ over the base inputs and
-$0.077 \pm 0.030$ over the correlators, in every seed, with MAE down from
-$1.54$ to $1.40$. A network can in principle compute $C_W$ from the full
-state, but with 500 trajectories it does not learn to.
-
-\begin{table}[h]
-\centering
-\caption{Entanglement sudden death without training (100 trajectories per
-  row): fraction reaching $C_W = 0$ before $t_\mathrm{max}$, fraction of
-  those in which entanglement revives, median $T_\mathrm{ESD}$, and its
-  response to a $2\%$ increase of the rate (median relative change and
-  fraction changing by more than $5\%$), cf.\
-  Table~\ref{tab:r23c}.\label{tab:r24b}}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrccccc}
-\toprule
- & $J$ & ESD & revival & median & $|\Delta T|$ & $>5\%$ \\
-\midrule
-XXZ & 0.2 & 0.56 & 0.68 & 3.9 & 0.3\% & 0.07 \\
-XXZ & 0.8 & 0.53 & 0.89 & 3.1 & 0.1\% & 0.08 \\
-XXZ & 1.5 & 0.53 & 0.91 & 3.1 & 0.1\% & 0.08 \\
-TFIM & 0.2 & 0.84 & 1.00 & 3.8 & 0.3\% & 0.01 \\
-TFIM & 0.8 & 0.75 & 1.00 & 2.4 & 0.2\% & 0.01 \\
-TFIM & 1.5 & 0.80 & 1.00 & 1.7 & 0.2\% & 0.01 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:r24b} qualifies what is predicted. Entanglement revives
-after its first death in $68$--$91\%$ of the XXZ and in all TFIM
-trajectories: the interaction re-entangles the pair, so $T_\mathrm{ESD}$
-marks the first loss of entanglement, not a permanent one. And
-$T_\mathrm{ESD}$ hardly depends on the rate: a $2\%$ increase of
-$\gamma$ moves it by $0.1$--$0.3\%$ (median), against $0.4$--$1.5\%$ for
-$T_2$ and $1.1$--$1.7\%$ for $T_2^E$. The first death is thus set mainly
-by the unitary dynamics, which bring $C_W$ to zero, with dissipation
-deciding only whether it reaches zero exactly. Most of
-$T_\mathrm{ESD}$ is therefore determined by the state and the
-Hamiltonian, which a window with the full state contains; the remaining
-error then looks like a learning problem---a nonlinear function of the
-state learned from 500 trajectories---rather than an information limit.
-On XXZ $7$--$8\%$ of trajectories still jump by more than $5\%$.
-
-\paragraph{Learning curve.}
-Experiment R25 tests this reading. The Transformer is trained on 250 to
-4{,}000 trajectories per scenario with the three input sets; the
-training sets are nested (the smaller sets are the first trajectories of
-the largest), and every model is scored on the 200 independent
-trajectories of Table~\ref{tab:r24}; three seeds (Table~\ref{tab:r25}).
-
-\begin{table}[h]
-\centering
-\caption{Learning curve for $T_\mathrm{ESD}$: $R^2$ of the Transformer on
-  200 independent trajectories against the number of training
-  trajectories per scenario, mean over three seeds (s.d.\ at 4{,}000 in
-  the text).\label{tab:r25}}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccccc}
-\toprule
-Sc. & Inputs & 250 & 500 & 1{,}000 & 2{,}000 & 4{,}000 \\
-\midrule
-D & base & 0.447 & 0.422 & 0.490 & 0.486 & 0.538 \\
-D & $+$corr. & 0.449 & 0.405 & 0.501 & 0.540 & 0.629 \\
-D & $+$corr.$+C_W$ & 0.413 & 0.530 & 0.608 & 0.548 & $\mathbf{0.687}$ \\
-\midrule
-E & base & 0.546 & 0.559 & 0.675 & 0.694 & 0.701 \\
-E & $+$corr. & 0.527 & 0.684 & 0.722 & 0.736 & $\mathbf{0.811}$ \\
-E & $+$corr.$+C_W$ & 0.510 & 0.694 & 0.725 & 0.760 & $\mathbf{0.812}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-With the full state as input $R^2$ keeps rising: from 2{,}000 to
-4{,}000 trajectories it gains $0.05$--$0.14$ in every seed for both
-full-state input sets on both systems, reaching $0.811 \pm 0.010$ (TFIM)
-and $0.687 \pm 0.013$ (XXZ, with $C_W$). With the base inputs it
-flattens on TFIM ($+0.007 \pm 0.018$ from 2{,}000 to 4{,}000, sign
-varying, at $0.70$), which is what an information limit of the local
-observables looks like. The value of $C_W$ as an explicit input fades
-with data: on TFIM the gap to the correlators alone is
-$+0.001 \pm 0.003$ at 4{,}000, so the network learns the concurrence from
-the correlators; on XXZ it halves, from $+0.11$--$0.13$ at 500--1{,}000
-to $+0.058 \pm 0.028$ at 4{,}000, but remains in every seed. AUROC rises
-with the data to $0.93$ (TFIM) and $0.85$ (XXZ).
-At 4{,}000 trajectories the first sudden death on TFIM is predicted
-better than $T_2$ on the same systems ($0.81$ against $0.69$).
-
-\paragraph{Will it die, and will it stay dead?}
-The time of death is predicted only for trajectories in which death
-occurs, and death is usually followed by revival. Experiment R26 asks
-both questions directly, as classification from a window that ends while
-the pair is still entangled. (a) Occurrence: will $C_W$ reach zero before
-$t_\mathrm{max}$? (b) Permanence: given that it does, will it stay at zero
-until $t_\mathrm{max}$? Only XXZ has both outcomes; on TFIM every death in
-2{,}400 trajectories per seed was followed by revival. Windows end at fixed
-times $t_\mathrm{obs} \in \{2, 2.5, 3, 3.5, 4\}$, one per trajectory still
-entangled then; fixing $t_\mathrm{obs}$ prevents a classifier from reading
-the label off the window's position, since a dying trajectory's windows
-must end before its death. Gradient-boosted trees and logistic regression
-are trained on 2{,}000 trajectories per scenario and scored separately at
-each $t_\mathrm{obs}$ on 400 independent ones; three seeds
-(Table~\ref{tab:r26}).
-
-\begin{table}[h]
-\centering
-\caption{Classifying the fate of entanglement (gradient-boosted trees):
-  AUROC and Brier score averaged over $t_\mathrm{obs}$, mean $\pm$ s.d.\
-  over three seeds. ``Rate'': fraction of positive windows; the Brier
-  score of always predicting it is $\approx 0.24$, $0.21$ and $0.10$ for
-  the R26 rows and $0.23$ and $0.11$ for the R27 rows.\label{tab:r26}}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcccccc}
-\toprule
- & & \multicolumn{3}{c}{AUROC} & \multicolumn{2}{c}{Brier} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-7}
-Task & rate & base & $+$corr. & $+C_W$ & base & $+C_W$ \\
-\midrule
-D occurs & 0.39 & $0.851 \pm .031$ & $0.944 \pm .020$ & $\mathbf{0.972 \pm .011}$ & 0.149 & 0.059 \\
-E occurs & 0.69 & $0.876 \pm .025$ & $\mathbf{0.925 \pm .022}$ & $\mathbf{0.927 \pm .023}$ & 0.131 & 0.107 \\
-D permanent & 0.11 & $0.804 \pm .079$ & $0.836 \pm .063$ & $0.844 \pm .050$ & 0.080 & 0.081 \\
-\midrule
-\multicolumn{7}{l}{R27: XXZ, 8{,}000 training and 4{,}000 test trajectories} \\
-D occurs & 0.38 & $0.866 \pm .001$ & $0.959 \pm .004$ & $\mathbf{0.983 \pm .001}$ & 0.138 & 0.047 \\
-D permanent & 0.13 & $0.907 \pm .016$ & $0.915 \pm .017$ & $\mathbf{0.924 \pm .013}$ & 0.065 & 0.060 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Whether entanglement dies at all is well predictable: AUROC $0.85$--$0.88$
-from the local observables, and with the full state $0.94$ (XXZ) and
-$0.93$ (TFIM); the correlators add $+0.093 \pm 0.014$ and
-$+0.049 \pm 0.003$ in every seed, and $C_W$ as an input adds another
-$+0.029 \pm 0.016$ on XXZ (every seed) and nothing on TFIM, as in the
-learning curve. With the full state the Brier score falls to a quarter
-(XXZ) and a half (TFIM) of that of the base rate. Trees beat logistic
-regression in every seed ($+0.03$ and $+0.02$ with the base inputs).
-With 2{,}000 training and 400 test trajectories permanence was resolved
-only weakly: AUROC $0.80$--$0.84$, but with $6$ to $19$ positive cases per
-seed and $t_\mathrm{obs}$ the Brier score barely improved on the base
-rate ($0.08$ against $0.10$). Experiment R27 repeats the XXZ part with
-8{,}000 training and 4{,}000 test trajectories per seed, which gives
-$100$--$206$ positive cases per seed and $t_\mathrm{obs}$, and adds a 95\%
-bootstrap interval over test trajectories to every AUROC
-(Table~\ref{tab:r26}, bottom). Permanence is then well predictable:
-AUROC $0.907 \pm 0.016$ from the local observables and
-$0.924 \pm 0.013$ with the full state (interval at $t_\mathrm{obs} = 2$:
-$[0.90, 0.94]$ and $[0.91, 0.95]$), and the Brier score is about half
-that of the base rate ($0.060$ against $0.111$). The weak R26 result was
-a matter of sample size, both for training and for testing. Here the
-local observables already carry most of the information: the
-correlators add $+0.008 \pm 0.003$ and $C_W$ another
-$+0.008 \pm 0.004$, small but in every seed; logistic regression, in
-contrast, needs the correlators ($0.75 \to 0.88$). Occurrence on the same
-sample reaches $0.983 \pm 0.001$ with the full state.
-
-% --------------------------------------------------------------------------
-\section{Discussion}
-\label{sec:discussion}
-
-\paragraph{The physics prior on two qubits.}
-In the single-qubit case the slope-based estimate gives the BiLSTM a
-clear advantage over the same network without it, and the residual model
-is the most accurate model there \cite{Paper1Brusnikin}.
-On two qubits the formula is not merely imprecise but structurally
-wrong: oscillating coherence breaks the assumption that $\log C$ is
-linear over the window.
-Unlike a PINN \cite{Raissi2019}, where a physics term is a soft penalty,
-our prior is part of the output; when it is wrong, the network has to
-undo it through $\delta T$.
-The gate removes it on the worst windows, and the residual model ends up
-level with the same network without the prior on XXZ and worse on TFIM
-(Table~\ref{tab:e1_2}).
-The recommended model for two qubits is the Transformer: it is the most
-accurate and the most stable across seeds.
-
-\paragraph{What limits TFIM.}
-Most of the TFIM ceiling is not a property of the model or of the data
-size but of the target (Sec.~\ref{sec:r9}): the first crossing of a
-basis-dependent quantity is partly a matter of oscillation phase, and
-with an energy-basis target the error stops growing with the coupling,
-and a model trained on both systems reaches nearly the same accuracy on
-each (Sec.~\ref{sec:r20}).
-The practical lesson is to define the decoherence time through a
-quantity that the Hamiltonian does not modulate---the coherence in the
-energy eigenbasis, or a basis-independent measure---whenever the
-Hamiltonian is not diagonal in the measurement basis.
-Giving the model the full state through the two-body correlators does
-not remove the ceiling (Sec.~\ref{sec:r23}): the first crossing in the
-computational basis jumps between oscillation periods under small
-changes of the unobserved rate, so it is ill-conditioned for any model.
-
-\paragraph{Limitations.}
-All data are simulated, with $\gamma(t)$ drawn from a smooth polynomial
-family; real devices add non-Markovian noise and correlated readout
-errors.
-With $N = 2$ no statement about phase transitions is possible.
-Test sets are small (about 40 trajectories per scenario, 12--18 per $J$),
-which limits the resolution of every comparison to the replicated
-spreads quoted.
-
-\paragraph{Open questions.}
-\begin{enumerate}
-  \item Validation on hardware data, where the rate is not a smooth
-    polynomial and the dynamics need not be Markovian.
-\end{enumerate}
-
-% --------------------------------------------------------------------------
-\section{Conclusion}
-
-\begin{enumerate}
-  \item The single-qubit conclusion does not transfer: on two qubits the
-    Transformer is best ($R^2 = 0.843 \pm 0.028$ on XXZ,
-    $0.699 \pm 0.045$ on TFIM) and beats both BiLSTM variants in every
-    seed; the residual model is no better than the same BiLSTM without
-    the prior, and on TFIM it is worse.
-  \item A single Transformer with a 20-step window serves both systems
-    at $R^2 = 0.814$ and $0.703$, AUROC $0.931$ and $0.904$; the shorter
-    window beats a longer one on both metrics in every seed.
-  \item Measurement noise up to $\sigma = 0.05$ changes neither metric
-    beyond the seed-to-seed spread; at $\sigma = 0.10$ AUROC falls in
-    every seed.
-  \item On TFIM predictability falls with coupling and saturates; the
-    transition point is not special.
-  \item The decline is consistent with modulation of the target: the
-    computational-basis coherence that defines $T_2$ is modulated by the
-    Hamiltonian with a depth set by $\tan2\theta = J/2h$, and the
-    resulting ambiguity of the crossing time tracks the loss in $R^2$.
-    With the decoherence time defined in the energy eigenbasis the
-    dependence on coupling disappears (drop in $R^2$ $0.020 \pm 0.072$
-    against $0.158 \pm 0.066$, eight seeds). On XXZ, as predicted,
-    neither target depends on coupling.
-  \item With the energy-basis target a single Transformer reaches
-    $R^2 = 0.906$ on XXZ and $0.886$ on TFIM, AUROC $0.98$ and $0.97$;
-    the gap between the systems shrinks from $0.11$ to $0.02$.
-  \item The two-body correlators, which complete the state, do not lift
-    the TFIM ceiling: the computational-basis $T_2$ jumps between
-    oscillation periods under a $2\%$ change of the rate for $3$--$8\%$
-    of trajectories, while $T_2^E$ changes smoothly.
-  \item Entanglement sudden death is harder to predict than $T_2$
-    ($R^2 = 0.43$--$0.66$). Here inputs matter: the correlators help on
-    TFIM and the concurrence itself as an input on XXZ, in every seed.
-    The first death hardly depends on the rate and is followed by
-    revival in most trajectories. With the full state as input $R^2$
-    keeps rising with data, to $0.81$ (TFIM) and $0.69$ (XXZ) at 4{,}000
-    trajectories; with local inputs it levels off. Whether entanglement
-    dies at all is classified at AUROC $0.98$ (XXZ) and $0.93$ (TFIM)
-    with the full state as input, and whether a death on XXZ is
-    permanent at $0.92$.
-\end{enumerate}
-
-% --------------------------------------------------------------------------
-\section*{Data availability}
-All data in this paper are simulated; no experimental data were used.
-Every table is produced by the accompanying code from the trajectory
-generator described in Sec.~\ref{sec:method}, and the result files behind
-each table are retained alongside it.
-
-\section*{Code availability}
-The simulation, training, evaluation and figure-generating code, together
-with the result files behind every table, is publicly available at
-\url{https://github.com/Mobo140/decoherence}.
-In the repository the ablation and noise runs are experiment E6, the
-coupling sweep E7 and the cross-system runs E11; their three-seed
-replications are R1, R8, R5 and R3, the configuration-overlap check R4,
-the parity-sector test R6, the target-modulation probe R9 and the
-coupling sweep with the energy-basis target R10, and the energy-basis
-target on XXZ and on the cross-system model R20, and the two-body
-correlators R23, entanglement sudden death R24 and its learning
-curve R25, and the occurrence and permanence of the death R26 and,
-on a larger sample, R27.
-
-\section*{Reproducibility}
-All runs are seeded end to end: the sampled system configurations, each
-trajectory's initial state, the window sampling and split, and the
-network initialisation and batch order.
-A run started from an empty trajectory cache is deterministic; a
-partially filled cache shifts the stream of initial states. In R5 the
-first 30 of 200 trajectories at $J = 0.2$ for two seeds came from a cache
-filled by a short test run, so R23, which simulates without the cache,
-reproduces R5 to $10^{-3}$ at 19 of 21 seed--$J$ points but not at those
-two; $R^2$ there differs by $0.09$ and $0.36$, which shows how far a test
-set of about 17 trajectories can move. Transformer training on CPU also depends
-on the number of threads through the order of floating-point summation;
-reruns with a different thread count differ by up to $0.02$ in $R^2$.
-Results were produced with Python~3.12.1, NumPy~2.4.4, SciPy~1.17.1,
-QuTiP~5.2.3 and PyTorch~2.11.0 on CPU, with seeds $\{42,43,44\}$.
-
-\section*{Competing interests}
-\needspaste{competing-interests declaration --- usually ``The author
-declares no competing interests.''}
-
-\section*{Funding}
-\needspaste{funding statement, or ``This research received no specific
-grant from any funding agency.''}
-
-% --------------------------------------------------------------------------
-\bibliographystyle{unsrt}
+\input{dimer_question.tex}
+\input{dimer_identification.tex}
+\input{dimer_unknown.tex}
+\input{dimer_precision.tex}
+\input{dimer_joint_budget.tex}
+\input{dimer_scope.tex}
+\clearpage
+\appendix
+\input{dimer_static_proof.tex}
+\input{dimer_cartesian.tex}
+\input{dimer_floor.tex}
+\onecolumn
+\input{dimer_split_proof.tex}
+\input{dimer_target_only_proof.tex}
+\input{dimer_target_only_fit.tex}
+\input{dimer_forecasting.tex}
+\input{kondo_initial_size.tex}
+\input{supplementary.tex}
+\begin{publicationreferences}
 \begin{thebibliography}{99}
-
-\bibitem{Paper1Brusnikin}
-N.~Brusnikin,
-``Physics-Informed Early Warning of Quantum Decoherence in Single-Qubit
-  Systems Under Unknown Time-Dependent Dissipation,''
-manuscript in preparation (2026). [companion paper]
-
-\bibitem{qutip}
-J.~R.~Johansson, P.~D.~Nation, and F.~Nori,
-``QuTiP: An open-source Python framework for the dynamics of open
-  quantum systems,''
-\textit{Comput.\ Phys.\ Commun.}\ \textbf{183}, 1760--1772 (2012).
-
-\bibitem{TransformerLindblad2025}
-C.-S.~Chen and E.-J.~Kuo,
-``Unraveling quantum environments: Transformer-assisted learning in
-  Lindblad dynamics,''
-\textit{Phys.\ Rev.\ A}\ \textbf{112}, 042227 (2025); arXiv:2505.06928.
-
-\bibitem{Luchnikov2020}
-Luchnikov, Vintskevich, Grigoriev, and Filippov,
-``Machine learning non-Markovian quantum dynamics,''
-\textit{Phys.\ Rev.\ Lett.}\ \textbf{124}, 140502 (2020); arXiv:1902.07019.
-
-\bibitem{Teretenkov2026}
-Teretenkov, Kuznetsov, and Pechen,
-``Learning hidden structures in open quantum dynamics,''
-arXiv:2604.00711 (2026).
-
-\bibitem{Mavadia2017}
-Mavadia, Frey, Sastrawan, Dona, and Biercuk,
-``Prediction and real-time compensation of qubit decoherence via machine
-  learning,''
-\textit{Nat.\ Commun.}\ \textbf{8}, 14106 (2017); arXiv:1604.03991.
-
-\bibitem{Maan2026}
-Maan, Chen, Borneman, Lawrie, Puretzky, Alaeian, Boltasseva, Shalaev, and
-Kildishev,
-``Anticipating decoherence for enhancing coherence in quantum systems,''
-arXiv:2508.02638 (2025).
-
-\bibitem{AbuNada2026}
-Abu-Nada, Banerjee, and Wu,
-``Noise-adaptive predictive dynamical decoupling,''
-arXiv:2606.15769 (2026).
-
-\bibitem{Raissi2019}
-M.~Raissi, P.~Perdikaris, and G.~E.~Karniadakis,
-``Physics-informed neural networks: A deep learning framework for
-  solving forward and inverse problems involving nonlinear partial
-  differential equations,''
-\textit{J.\ Comput.\ Phys.}\ \textbf{378}, 686--707 (2019).
-
-\bibitem{Lidar2013}
-D.~A.~Lidar and T.~A.~Brun (eds.),
-\textit{Quantum Error Correction},
-Cambridge University Press, 2013.
-
-\bibitem{Pfeuty1970}
-P.~Pfeuty,
-``The one-dimensional Ising model with a transverse field,''
-\textit{Ann.\ Phys.}\ \textbf{57}, 79--90 (1970).
-
-\bibitem{Sachdev2011}
-S.~Sachdev,
-\textit{Quantum Phase Transitions},
-2nd ed., Cambridge University Press, 2011.
-
-\bibitem{Lindblad1976}
-G.~Lindblad,
-``On the generators of quantum dynamical semigroups,''
-\textit{Commun.\ Math.\ Phys.}\ \textbf{48}, 119--130 (1976).
-
-\bibitem{Breuer2002}
-H.-P.~Breuer and F.~Petruccione,
-\textit{The Theory of Open Quantum Systems},
-Oxford University Press, 2002.
-
-\bibitem{YuEberly2009}
-T.~Yu and J.~H.~Eberly,
-``Sudden death of entanglement,''
-\textit{Science}\ \textbf{323}(5914), 598--601 (2009).
-
-\bibitem{Wootters1998}
-W.~K.~Wootters,
-``Entanglement of formation of an arbitrary state of two qubits,''
-\textit{Phys.\ Rev.\ Lett.}\ \textbf{80}, 2245--2248 (1998).
-
+\bibitem{Davies1974}
+E.~B.~Davies. Markovian master equations.
+\emph{Commun. Math. Phys.} \textbf{39}, 91--110 (1974).
+\href{https://doi.org/10.1007/BF01608389}{doi:10.1007/BF01608389}.
+\bibitem{Delgado2014}
+F.~Delgado, C.~F.~Hirjibehedin and J.~Fern\'andez-Rossier.
+Consequences of Kondo exchange on quantum spins.
+\emph{Surf. Sci.} \textbf{630}, 337--342 (2014).
+\href{https://doi.org/10.1016/j.susc.2014.07.009}{doi:10.1016/j.susc.2014.07.009}.
+\bibitem{Delgado2017}
+F.~Delgado and J.~Fern\'andez-Rossier.
+RKKY oscillations in the spin relaxation rates of atomic-scale nanomagnets.
+\emph{Phys. Rev. B} \textbf{95}, 075413 (2017).
+\href{https://doi.org/10.1103/PhysRevB.95.075413}{doi:10.1103/PhysRevB.95.075413}.
+\bibitem{Carmeli2018}
+C.~Carmeli, T.~Heinosaari, S.~Maniscalco, J.~Schultz and A.~Toigo.
+Determining quantum coherence with minimal resources.
+\emph{New J. Phys.} \textbf{20}, 063038 (2018).
+\href{https://doi.org/10.1088/1367-2630/aacbea}{doi:10.1088/1367-2630/aacbea}.
+\bibitem{Nunn2010}
+J.~Nunn, B.~J.~Smith, G.~Puentes, I.~A.~Walmsley and J.~S.~Lundeen.
+Optimal experiment design for quantum state tomography: Fair, precise, and minimal tomography.
+\emph{Phys. Rev. A} \textbf{81}, 042109 (2010).
+\href{https://doi.org/10.1103/PhysRevA.81.042109}{doi:10.1103/PhysRevA.81.042109}.
+\bibitem{Suzuki2021}
+J.~Suzuki. Quantum-state estimation problem via optimal design of experiments.
+\emph{Int. J. Quantum Inf.} \textbf{19}, 2040007 (2021).
+\href{https://doi.org/10.1142/S0219749920400079}{doi:10.1142/S0219749920400079}.
+\bibitem{Shlosberg2023}
+A.~Shlosberg et al. Adaptive estimation of quantum observables.
+\emph{Quantum} \textbf{7}, 906 (2023).
+\href{https://doi.org/10.22331/q-2023-01-26-906}{doi:10.22331/q-2023-01-26-906}.
+\bibitem{Samach2022}
+G.~O.~Samach et al. Lindblad tomography of a superconducting quantum processor.
+\emph{Phys. Rev. Applied} \textbf{18}, 064056 (2022).
+\href{https://doi.org/10.1103/PhysRevApplied.18.064056}{doi:10.1103/PhysRevApplied.18.064056}.
 \bibitem{Vaswani2017}
-A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones,
-A.~N.~Gomez, {\L}.~Kaiser, and I.~Polosukhin,
-``Attention is all you need,''
-\textit{Advances in Neural Information Processing Systems (NeurIPS)}
-  \textbf{30} (2017); arXiv:1706.03762.
-
-\bibitem{HochreiterSchmidhuber1997}
-S.~Hochreiter and J.~Schmidhuber,
-``Long short-term memory,''
-\textit{Neural Computation}\ \textbf{9}(8), 1735--1780 (1997).
-
-\bibitem{Fawcett2006}
-T.~Fawcett,
-``An introduction to ROC analysis,''
-\textit{Pattern Recognition Letters}\ \textbf{27}(8), 861--874 (2006).
-
+A.~Vaswani et al. Attention is all you need.
+\emph{Adv. Neural Inf. Process. Syst.} \textbf{30} (2017).
+\href{https://arxiv.org/abs/1706.03762}{arXiv:1706.03762}.
+\bibitem{Koenker1978}
+R.~Koenker and G.~Bassett. Regression quantiles.
+\emph{Econometrica} \textbf{46}, 33--50 (1978).
+\href{https://doi.org/10.2307/1913643}{doi:10.2307/1913643}.
+\bibitem{Arshad2024}
+M.~J.~Arshad et al. Real-time adaptive estimation of decoherence timescales for a single qubit.
+\emph{Phys. Rev. Applied} \textbf{21}, 024026 (2024).
+\href{https://doi.org/10.1103/PhysRevApplied.21.024026}{doi:10.1103/PhysRevApplied.21.024026}.
+\bibitem{TransformerLindblad2025}
+C.-S.~Chen and E.-J.~Kuo. Unraveling quantum environments: Transformer-assisted learning in Lindblad dynamics.
+\emph{Phys. Rev. A} \textbf{112}, 042227 (2025).
+\href{https://doi.org/10.1103/gsxk-45mk}{doi:10.1103/gsxk-45mk}.
+\bibitem{Lindblad1976}
+G.~Lindblad. On the generators of quantum dynamical semigroups.
+\emph{Commun. Math. Phys.} \textbf{48}, 119--130 (1976).
+\href{https://doi.org/10.1007/BF01608499}{doi:10.1007/BF01608499}.
+\bibitem{Breuer2002}
+H.-P.~Breuer and F.~Petruccione. \emph{The Theory of Open Quantum Systems}.
+Oxford University Press (2002).
+\bibitem{Baumgratz2014}
+T.~Baumgratz, M.~Cramer and M.~B.~Plenio.
+Quantifying coherence. \emph{Phys. Rev. Lett.} \textbf{113}, 140401 (2014).
+\href{https://doi.org/10.1103/PhysRevLett.113.140401}{doi:10.1103/PhysRevLett.113.140401}.
+\bibitem{qutip}
+J.~R.~Johansson, P.~D.~Nation and F.~Nori.
+QuTiP, an open-source Python framework for the dynamics of open quantum systems.
+\emph{Comput. Phys. Commun.} \textbf{183}, 1760--1772 (2012).
+\href{https://doi.org/10.1016/j.cpc.2012.02.021}{doi:10.1016/j.cpc.2012.02.021}.
+\bibitem{LoshchilovHutter2019}
+I.~Loshchilov and F.~Hutter. Decoupled weight decay regularization.
+\emph{ICLR} (2019). \href{https://arxiv.org/abs/1711.05101}{arXiv:1711.05101}.
+\bibitem{Huber1964}
+P.~J.~Huber. Robust estimation of a location parameter.
+\emph{Ann. Math. Statist.} \textbf{35}, 73--101 (1964).
+\href{https://doi.org/10.1214/aoms/1177703732}{doi:10.1214/aoms/1177703732}.
+\bibitem{Efron1993}
+B.~Efron and R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}.
+Chapman \& Hall (1993).
+\href{https://doi.org/10.1007/978-1-4899-4541-9}{doi:10.1007/978-1-4899-4541-9}.
+\bibitem{Yu1997}
+B.~Yu. Assouad, Fano, and Le Cam.
+In \emph{Festschrift for Lucien Le Cam}, pp.~423--435,
+Springer, New York (1997).
+\href{https://doi.org/10.1007/978-1-4612-1880-7_29}{doi:10.1007/978-1-4612-1880-7\_29}.
+\bibitem{DonohoLiu1991}
+D.~L.~Donoho and R.~C.~Liu. Geometrizing rates of convergence, II.
+\emph{Ann. Statist.} \textbf{19}, 633--667 (1991).
+\href{https://doi.org/10.1214/aos/1176348114}{doi:10.1214/aos/1176348114}.
+\bibitem{Hemerik2018}
+J.~Hemerik and J.~Goeman. Exact testing with random permutations.
+\emph{TEST} \textbf{27}, 811--825 (2018).
+\href{https://doi.org/10.1007/s11749-017-0571-1}{doi:10.1007/s11749-017-0571-1}.
+\bibitem{Phipson2010}
+B.~Phipson and G.~K.~Smyth. Permutation P-values should never be zero:
+calculating exact P-values when permutations are randomly drawn.
+\emph{Stat. Appl. Genet. Mol. Biol.} \textbf{9}, Article 39 (2010).
+\href{https://doi.org/10.2202/1544-6115.1585}{doi:10.2202/1544-6115.1585}.
+\bibitem{Potts2013}
+D.~Potts and M.~Tasche. Parameter estimation for nonincreasing
+exponential sums by Prony-like methods.
+\emph{Linear Algebra Appl.} \textbf{439}, 1024--1039 (2013).
+\href{https://doi.org/10.1016/j.laa.2012.10.036}{doi:10.1016/j.laa.2012.10.036}.
+\bibitem{Golub2003}
+G.~Golub and V.~Pereyra. Separable nonlinear least squares:
+the variable projection method and its applications.
+\emph{Inverse Problems} \textbf{19}, R1--R26 (2003).
+\href{https://doi.org/10.1088/0266-5611/19/2/201}{doi:10.1088/0266-5611/19/2/201}.
 \end{thebibliography}
-
+\end{publicationreferences}
 \end{document}

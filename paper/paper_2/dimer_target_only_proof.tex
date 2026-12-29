@@ -1,0 +1,183 @@
+\section{Determining the time with target copies alone}
+\label{app:self}
+
+Throughout this appendix $J,k$ are unknown, $\eta=1$ and the list
+of measurements is fixed. Section~\ref{sec:joint-count} proves
+that at least nine cells are needed with arbitrary local axes.
+
+\subsection{The Cartesian lower bound}
+
+Fix $J=0.6$. We compare perturbations of the common Gibbs state.
+Every construction can be scaled into the interior of the state space.
+Write $f(k)=\lambda_2(J,k)$, strictly decreasing in $k$. A perturbation
+with only one nonzero off-diagonal quadrupole has time $1/f(k)$,
+irrespective of its diagonal part.
+
+\paragraph{Six cross cells.}
+Each of $Q_{xy},Q_{yz},Q_{zx}$ requires observations at two different
+delays. With only one delay a change in $k$ can be offset by rescaling
+the initial component. The local means and all other correlations are
+unchanged. Reversing the spin order at the same time does not resolve
+this ambiguity.
+
+\paragraph{Four parallel cells.}
+Consider only a transverse difference $C_{xx}-C_{yy}$ and the two
+diagonal correlation modes. For the $p$ parallel cells the resulting
+columns, up to fixed normalizations, are
+\[
+ q_k=(\sigma_i\ee^{-f(k)t_i})_i,\qquad
+ b_k=(\zeta_i\ee^{-f(k)t_i})_i,\qquad
+ a_k=(\ee^{-(d+3u)t_i})_i ,
+\]
+where $\sigma=(1,-1,0)$ and $\zeta=(1,1,-2)$ index the orientation
+$XX,YY,ZZ$. The transverse cells must sample at least two distinct delays,
+since otherwise all $q_k$ are proportional.
+
+For two values $k,l$, let $H_{kl}=\operatorname{span}(a_k,b_k,a_l,b_l)$.
+If $q_k,q_l$ are both zero or both nonzero and proportional modulo
+$H_{kl}$, changes in the diagonal modes can make the records coincide
+with nonzero transverse differences on both sides. This is impossible
+for a successful design when $k\ne l$. It follows that
+\begin{equation}
+ \max_{k,l}\dim H_{kl}\le p-2 .
+ \label{eq:self-rank}
+\end{equation}
+Indeed, on a dense open set of pairs, the ranks of $H_{kl}$ and
+of its two separate augmentations by $q_k$ or $q_l$ all attain their
+maxima. Their minors are real analytic and a minor attaining a maximal
+rank is not identically zero. The augmented maxima agree by interchange
+of $k,l$. If the quotient had dimension at most one on this set, the
+two classes would therefore both vanish or both span the quotient.
+
+The two transverse delays make $a_k,a_l$ independent for $k\ne l$,
+since $d+3u$ varies strictly with $k$. Hence $p\ge4$. For $p=4$
+there can be no $ZZ$ cell. Otherwise $a_k,b_k$ are independent
+by their signs, and Eq.~\eqref{eq:self-rank} would put every $a_l$
+in their fixed two-dimensional span. Three distinct delays are
+impossible because exponentials with distinct exponents are linearly
+independent as functions of $1-l$. With exactly two delays, a $ZZ$
+cell shares a delay with a transverse cell. Every $a_l$ agrees in
+these two positions but $b_k$ does not, again a contradiction.
+
+\paragraph{Why ten cells still fail.}
+With exactly six cross cells and four transverse parallel cells,
+restrict the initial perturbations to $M_z,D_z,A_z,Q_{xy}$. Only
+four longitudinal marginals and the two $xy$ or $yx$ products can
+change. At each fixed generator the rank must be four, by the kernel
+criterion and visibility of $M_z$. For $k=0$ and $k=1$ the two images
+intersect in dimension at least $4+4-6=2$. Each diagonal image has
+dimension one. As in Section~\ref{sec:joint-count}, a common record
+outside both diagonal images gives different times. This proves
+the lower bound of eleven.
+
+\subsection{Two designs attaining the bounds}
+
+Set $h=0.5$, $U=(X+Y)/\sqrt2$, $V=(-X+Y)/\sqrt2$ and $W=(U+Z)/\sqrt2$.
+The two lists are
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}\hline
+Axes & $0$ & $h$ & $2h$ & $3h$\\ \hline
+General, 9 cells & $XY,YZ,WV$ & $YZ,ZX$ & $UV,VZ$ & $XY,ZX$\\ \hline
+Cartesian, 11 cells & $XY,YZ,ZX$ & $XX,YY,YZ$ & $XX,YY,ZX$ & $XY,ZZ$\\ \hline
+\end{tabular}
+\end{center}
+
+Write $e_j=\exp(-\lambda_j h)$ and $\phi=\Delta h\in[0.8,2.4]$.
+Each spin has a basis of initial axes, so $M,D$ at preparation are
+known. At a later time $nh$, any axis shared by both spins gives
+a projection of $e_1^n M$. In the first design the shared axes
+are $Z,V,X$ at $n=1,2,3$, respectively. In the second they include
+$X,Y$ at $n=1$ and $Z$ at $n=3$. They span three-space. If $M\ne0$
+one nonzero projection determines $e_1$. Otherwise $M(t)=0$ throughout.
+Subtracting the magnetization leaves projections of $D(nh)$ along
+axes spanning three-space at each time.
+
+\paragraph{A nonzero singlet--triplet block.}
+For a component $d_n=D_j(nh)$, Eq.~\eqref{eq:rotation} implies
+\begin{equation}
+ \begin{aligned}
+ d_n&=e_s^n(D_j\cos n\phi-A_j\sin n\phi),\\
+ d_{n+2}&=2a_*d_{n+1}-b_*d_n,\qquad a_*=e_s\cos\phi,\quad b_*=e_s^2,\\
+ d_0d_2-d_1^2&=-b_*\sin^2\phi\,(D_j^2+A_j^2).
+ \end{aligned}
+ \label{eq:self-rec}
+\end{equation}
+This is a two-exponential Prony recurrence~\cite{Potts2013}.
+If $(D,A)\ne0$, one component has nonzero determinant. The two
+recurrences give $a_*,b_*$, hence $e_s$ and $\phi$. They determine
+$J$ and then $k$ because the slope of $\lambda_s$ in $k$ is
+$-\gamma B_s<0$ in Eq.~\eqref{eq:profile}. Now $A$ follows from the
+first two observations of $D$. Subtract the antisymmetric part of
+each correlation. This leaves the four off-diagonal quadrupoles
+described below.
+
+\paragraph{Only triplet coherences.}
+If every determinant vanishes, $D=A=0$. No knowledge of $\lambda_s$
+is needed. Write $Q_{uv}=-(C_{xx}-C_{yy})/2$ for the symmetric
+$UV$ projection. In the general design we observe $Q_{yz},Q_{zx}$
+at $h$, their projection $Q_{vz}=(-Q_{zx}+Q_{yz})/\sqrt2$ at
+$2h$ and $Q_{zx}$ again at $3h$. If either of the projections
+along $V$ or $X$ is nonzero, its ratio across times yields $e_2$.
+If both vanish, the two components are zero. Either way the initial
+$Q_{zv}$ is known. Then
+$Q_{uv}=\sqrt2\,Q_{wv}-Q_{zv}$ at preparation. The $xy$ and $uv$
+components are also observed again, at $3h$ and $2h$.
+In the Cartesian design each cross component occurs twice and the
+difference $XX-YY$ is measured at $h$ and $2h$.
+Thus every nonzero quadrupole sector reveals $e_2$. Together with
+the initial coherences and the rate of any nonzero vector mode this
+determines Eq.~\eqref{eq:decay}. An absent mode needs no rate.
+
+\subsection{Stability when some modes vanish}
+
+For either list the minimax MAE with $B$ copies split in fixed
+positive fractions has order $\min\{1,1/(\nu\sqrt B)\}$ over the
+rectangle of generators and $C_E(0)\ge\nu$, $0<\nu\le1/2$. The
+lower bound follows by fixing the generator as in
+Appendix~\ref{app:floor}. For the upper bound we compare two exact
+records whose moments differ by at most $\varepsilon$. Primes
+distinguish the second record. Constants depend on the design and
+parameter bounds.
+
+The initial $M,D$ differ by $O(\varepsilon)$. The shared projections
+give $\|M\|\,|e_1-e'_1|=O(\varepsilon)$, since the projections span
+three-space and $x\mapsto x^n$ has derivative bounded below on the
+allowed positive range. This controls $M(nh)$ and hence each
+$D(nh)$ to $O(\varepsilon)$, even at $M=0$.
+
+Put $r=\|(D,A)\|_2$. If $r>0$, choose the component with the largest
+$D_j^2+A_j^2$. The recurrence matrix has entries $O(r)$ and
+absolute determinant bounded below by a positive constant times
+$r^2$. Substituting the primed coefficients into the unprimed
+recurrences leaves residuals $O(\varepsilon)$. Thus
+\[
+ r\big(|a_*-a'_*|+|b_*-b'_*|\big)=O(\varepsilon).
+\]
+The bound holds trivially for $r=0$. Inverting the first two samples
+to obtain $A$ uses coefficients smooth in $a_*,b_*$, since
+$\sin\phi>0.67$. Their changes multiply unprimed samples of size
+$O(r)$. Hence the two $A$ vectors differ by $O(\varepsilon)$.
+The same reasoning controls all singlet--triplet entries over the
+bounded interval containing the crossings.
+
+After subtracting these contributions the observed quadrupole
+projections differ by $O(\varepsilon)$. Each repeated scalar projection
+$s$ at times $mh,nh$, $m<n$, gives
+$|s|\,|e_2-e'_2|=O(\varepsilon)$ by comparing the later value with
+$e_2^{n-m}$ times the earlier one. This also controls the initial
+value to $O(\varepsilon)$. In the general design apply this argument
+first to the two projections involving $Z$, then to $Q_{uv},Q_{xy}$.
+In the Cartesian design the four repeated quantities are direct.
+All decay factors are bounded away from zero at the sampled times.
+The same bounds extend to the curve at all possible crossing times
+by smoothness of the powers $e_j^{t/h}$ on this compact range.
+
+Consequently the two absolute coherence curves differ uniformly by
+$O(\varepsilon)$. Normalization costs at most a factor $2/\nu$.
+The contraction in Eq.~\eqref{eq:contraction} gives a time difference
+$O(\varepsilon/\nu)$. Project the sampled moment vector onto a nearest
+admissible record. Such a record exists by compactness, and its distance
+to the true record is at most twice the sampling error, of expected
+order $B^{-1/2}$. The finite time range gives the remaining constant
+bound. This existence argument does not guarantee small constants or
+the performance of a particular numerical optimizer.

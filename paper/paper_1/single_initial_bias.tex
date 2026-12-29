@@ -1,0 +1,25 @@
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.27}
+\captionof{table}{Signed bias across cohorts (mean and sample SD) and mean percentage of overestimates.}\label{tab:single_initial_bias_en}
+\begin{tabular}{|l|c|c|c|}
+\hline
+Scenario & Predictor & Bias & Overestimates, \% \\ \hline
+A & Measured decay fit & $0.282\pm0.076$ & $54.8$ \\ \hline
+A & BiLSTM without estimate & $-0.075\pm0.085$ & $48.2$ \\ \hline
+A & BiLSTM + estimate & $-0.060\pm0.025$ & $51.7$ \\ \hline
+A & Residual BiLSTM & $-0.065\pm0.062$ & $49.0$ \\ \hline
+A & Train median & $-1.194\pm0.161$ & $52.2$ \\ \hline
+B & Measured decay fit & $0.985\pm0.198$ & $57.8$ \\ \hline
+B & BiLSTM without estimate & $-0.012\pm0.037$ & $55.6$ \\ \hline
+B & BiLSTM + estimate & $-0.010\pm0.044$ & $55.0$ \\ \hline
+B & Residual BiLSTM & $-0.068\pm0.046$ & $48.2$ \\ \hline
+B & Train median & $0.132\pm0.058$ & $51.7$ \\ \hline
+C & Measured decay fit & $0.537\pm0.054$ & $68.0$ \\ \hline
+C & BiLSTM without estimate & $0.031\pm0.017$ & $54.8$ \\ \hline
+C & BiLSTM + estimate & $0.050\pm0.003$ & $56.9$ \\ \hline
+C & Residual BiLSTM & $0.011\pm0.013$ & $50.0$ \\ \hline
+C & Train median & $-0.024\pm0.047$ & $48.8$ \\ \hline
+\end{tabular}
+\end{center}

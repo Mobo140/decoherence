@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from src.application import experiment_catalog
 from src.application.workbench_server import create_app
 
 
@@ -14,19 +15,31 @@ def test_index_has_sidebar_and_screens():
     assert "Симуляция" in html
 
 
-def test_meta_has_tfim_champion():
+def test_meta_retires_target_selected_champions(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment_catalog, "RESULTS_DIR", tmp_path)
     data = _client().get("/api/meta").json()
-    e = next(c for c in data["champions"] if c["scenario"] == "E")
+    assert data["champions"] == []
+    e = next(c for c in data["archived_champions"] if c["scenario"] == "E")
     assert e["r2"] == 0.703
-    assert data["cache"]["n_csv"] >= 1
+    assert e["publication_eligible"] is False
+    assert data["cache"]["n_csv"] == 0
 
 
-def test_catalog_and_e8_csv():
+def test_catalog_and_e8_csv(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment_catalog, "RESULTS_DIR", tmp_path)
+    (tmp_path / "e8c_cross_system.csv").write_text("scenario,r2\nD,0.42\n")
     cat = _client().get("/api/catalog").json()["experiments"]
     assert any(e["id"] == "E8c" for e in cat)
     csv = _client().get("/api/csv/E8c").json()
-    assert csv["headers"]
-    assert csv["rows"]
+    assert csv["headers"] == ["scenario", "r2"]
+    assert csv["rows"] == [{"scenario": "D", "r2": "0.42"}]
+
+
+def test_csv_endpoint_returns_empty_response_without_results(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment_catalog, "RESULTS_DIR", tmp_path)
+    response = _client().get("/api/csv/E8c")
+    assert response.status_code == 200
+    assert response.json() == {"headers": [], "rows": [], "file": None}
 
 
 def test_compare_e8_e11():

@@ -1,0 +1,275 @@
+\section{Finite-sample accuracy}
+\label{sec:precision}
+
+\subsection{A worst-case limit}
+
+Even informationally complete measurements cannot ensure arbitrarily
+small error uniformly over all coherent states. Fix the rates,
+$\eta=1$, and any finite shot count $B$. The minimax mean absolute
+error (MAE) on the unrestricted class is
+\begin{equation}
+ \frac12\left(\frac1{\lambda_s}-\frac1{\lambda_2}\right).
+ \label{eq:minimax}
+\end{equation}
+Indeed, add a coherence of size $\delta$ to $I/4$, in a single
+singlet--triplet entry in one case and in $z$ in the other, together
+with the conjugate entries. Their lifetimes attain the endpoints
+of Eq.~\eqref{eq:contraction}. Their $B$-copy states converge in
+trace distance as $\delta\to0$, so the total variation distance
+between outcome laws also tends to zero. On the common mass of
+the laws, the two absolute errors sum to at least the separation
+of the endpoints. Hence the larger risk is at least half the
+separation times one minus total variation. The constant midpoint
+attains the limiting bound. The obstruction comes from arbitrarily
+small initial coherence. Average error for a specified source can
+be much smaller.
+
+Suppose the source instead guarantees $C_E(0)\ge\nu>0$.
+Let $R_B(\nu)$ be the infimum, over measurements and estimators,
+of the worst-case MAE on this class. For $0<\nu\le1/2$,
+\begin{equation}
+ R_B(\nu)\asymp\min\{1,\,1/(\nu\sqrt B)\}.
+ \label{eq:floor}
+\end{equation}
+The two sides agree up to positive factors in time units independent
+of $B,\nu$. Appendix~\ref{app:floor} gives both bounds. Thus
+uniformly small error requires $\nu\sqrt B$ to be large. With balanced replication and linear inversion, any fixed design
+identifying the coherences attains this rate. Its conditioning
+affects the constant. The following comparisons use
+the full source distributions without imposing a coherence cutoff.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{../figures_dimer/dimer_limits_en.pdf}
+\caption{Two distinct ambiguities for $J=0.8,k=0.5$.
+(A) Add $\rho_{S+}=0.06$ to $I/4$, then in the second state also
+add $\rho_{+-}=0.09\ii$, with conjugate entries. The extra fast
+mode is invisible to all local marginals and parallel Cartesian
+correlations at every time. (B) Use the second state in both
+experiments. Identical unit intensity through $20$ and two
+different constant continuations give equal past states but
+different future crossings. Numbers mark the crossing times.
+Both panels show exact dynamics.}
+\label{fig:limits}
+\end{figure*}
+
+\subsection{Estimation and sampling}
+
+We compare the designs on the nine equally weighted pairs of
+$J\in\{0.4,0.8,1.2\}$ and $k\in\{0,0.5,1\}$. Initial pure vectors
+are Haar distributed. Mixed states are $WW^\dagger/\Tr(WW^\dagger)$,
+where $W$ is a $4\times4$ matrix of independent standard complex
+Gaussian variables. The clock is fixed to $\eta=1$. The two-time
+designs use $h=0.5$, chosen independently of the state. In this section and the allocation study
+the rates are supplied externally. Section~\ref{sec:joint-risk}
+charges the reference copies to the same budget as the target.
+Switching and waiting times are excluded from the copy counts.
+
+For unrestricted reconstruction let $x_\rho$ contain the twelve
+real off-diagonal coordinates and three population contrasts.
+Each cell has probability vector $p_i=b_i+A_ix_\rho$ from
+Eqs.~\eqref{eq:joint} and \eqref{eq:generator}. Start with linear
+least squares on the four frequencies $y_i$ per cell. Floor the
+resulting probabilities at $10^{-4}$ and renormalize within each
+cell to get $\tilde p_i$. One step of feasible generalized least
+squares (FGLS) minimizes
+\begin{equation}
+ \sum_{i,\ell}\frac{n_i}{\tilde p_{i\ell}}
+ (y_{i\ell}-b_{i\ell}-(A_ix_\rho)_\ell)^2 ,
+ \label{eq:fgls}
+\end{equation}
+where $n_i$ is the shot count. The residuals sum to zero within
+each multinomial cell. On this subspace the inverse covariance
+quadratic form has precisely these weights. We retain measurable
+nuisance coordinates and use the minimum-norm solution when some
+populations are undetermined. Positivity is not imposed. Only the
+off-diagonal coordinates enter the root of Eq.~\eqref{eq:decay}.
+
+For three or four settings we project estimated pure populations
+onto the probability simplex, truncate $\widehat\epsilon$ to
+$[0,0.5]$ where applicable, and constrain the inferred
+$\operatorname{Re}(ab^*)$ to $[-\abs a\abs b,\abs a\abs b]$.
+An estimate with no resolvable coherence or a failed root receives
+a median computed from an independent reference sample for its
+calibration and state class. All cases remain in the comparison.
+
+\paragraph{Statistical unit.}
+Each comparison uses the same physical cases across its methods.
+Distinct designs have independent measurement noise, so pairing is
+by state. MAE is the average of $\abs{\widehat T-\lifetime}$ in
+model time units. Unless specified, intervals are 95\% percentile
+bootstrap intervals with 5000 resamples of whole cases within each
+independent cohort and calibration pair~\cite{Efron1993}. All
+strata have equal weight. Simultaneous conditions on one case stay
+together. Intervals describe sampling uncertainty in mean loss or
+a paired difference. They do not predict the error of a new case.
+Each study used a separate development sample and fixed the primary
+comparison and sample count before drawing its evaluation cases.
+
+\subsection{Reducing the number of cells}
+
+Three cohorts contain 128 states of each class per calibration,
+giving 3456 mixed and 3456 pure states. With exact probabilities,
+the largest absolute time discrepancy for the five-, six-, seven-
+and nine-cell inversions was below $1.5\times10^{-12}$. The
+three-cell formula on pure states agreed within $3.5\times10^{-11}$.
+On mixed states the same purity assumption led to errors as large
+as 254.10, even before sampling noise.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\textwidth]{../figures_dimer/dimer_budget_en.pdf}
+\caption{Cost of reducing the number of cells at a fixed total
+number of shots. Each point is MAE with the indicated cell count
+minus MAE with nine Cartesian settings, paired over 3456 states
+per column. Whiskers give 95\% intervals. Rows use different
+horizontal scales. Counts five and six use a delay, seven and nine
+use only preparation, and three presumes purity.}
+\label{fig:budget}
+\end{figure*}
+
+With shots divided equally, the primary comparison on mixed states
+at $B=63\,000$ gives MAEs of 2.621 for five cells and 1.663 for
+nine. The paired difference is $+0.959$ $[0.845,1.075]$.
+The median using only the source distribution gives 26.739.
+Six cells yield 2.415. Seven give 1.646 with a difference of
+$-0.016$ $[-0.097,0.066]$ from nine. This interval leaves both
+orderings possible. No numerical substitutions were required.
+On pure states three settings give 1.007 and nine give 0.797.
+Figure~\ref{fig:budget} includes two additional budgets.
+The result for five cells concerns this delay, equal allocation and
+this reconstruction. The lower bound on cell count gives no
+optimality guarantee for the estimator.
+
+\subsection{Cost of uncertain preparation}
+
+We next use 2592 new pure vectors, 96 per cohort and calibration.
+Each is measured at all three admixture levels $\epsilon=0,0.1,0.3$
+with fresh shots. The lifetime is identical across those levels.
+At $B=63\,000$ and $\epsilon=0.1$, estimating the admixture with
+four settings reduces MAE from 11.963 under assumed purity to
+2.262. The primary difference is $-9.702$ $[-10.112,-9.307]$.
+The MAE of the admixture estimate itself is 0.01085.
+If the true fraction is supplied externally, three parallel settings
+give 1.287. At actual purity the price of estimating an unnecessary
+fraction is $+0.523$ $[0.426,0.628]$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{../figures_dimer/dimer_preparation_readout_en.pdf}
+\caption{Sensitivity to an unknown white admixture. Each row gives
+the level and number of settings. Symbols and printed values are
+mean absolute time errors for 2592 matched initial vectors per
+condition. Horizontal bars are marginal 95\% bootstrap intervals
+for each method, sometimes narrower than the symbol. The text
+reports paired differences.}
+\label{fig:impurity}
+\end{figure*}
+
+The additional axis pair removes the noiseless ambiguity, yet at
+10\% admixture seven settings yield 0.925 and nine yield 0.895.
+The four-minus-seven difference is $+1.337$ $[1.199,1.487]$.
+Figure~\ref{fig:impurity} shows why a minimal design is useful
+mainly when access to orientations is limited. The sole median
+substitution in this study occurred with four settings at
+$\epsilon=0.3$ and $B=6300$.
+
+\section{Allocating shots to the lifetime}
+\label{sec:allocation}
+
+\subsection{A two-stage design}
+
+Seven settings resolve all coherences at a single time. Their
+precision depends on the state, since the contribution of a
+particular coordinate to the relative threshold varies across
+preparations. Define
+$\Phi(x_\rho,w)=C_E(x_\rho,w)-C_E(x_\rho,0)/\ee$.
+At differentiable points the sensitivity vector is
+\begin{equation}
+ \nabla w_*=-\frac{\nabla_x\Phi(x_\rho,w_*)}
+                        {\partial_w\Phi(x_\rho,w_*)}.
+ \label{eq:sensitivity}
+\end{equation}
+This includes the derivative of the initial reference. We choose
+zero as the subgradient for a zero complex modulus.
+Let the columns of $V_o$ be an orthonormal basis for the row span
+of the stacked measurement matrices. Write $a_o=V_o^T\nabla w_*$
+and define the per-shot information
+\[
+ I_i=V_o^TA_i^T\diag(1/\tilde p_i)A_i V_o .
+\]
+This projection keeps all observable nuisance parameters. For $m$
+settings choose total shot fractions $f_i$ to minimize
+\begin{equation}
+ \begin{aligned}
+ L(f)&=\sqrt{a_o^T\Big(\sum_i f_i I_i\Big)^{-1}a_o},\\
+ \sum_i f_i&=1,\qquad f_i\ge 0.2/m .
+ \end{aligned}
+ \label{eq:alloc}
+\end{equation}
+For an efficient regular estimator $L/\sqrt B$ approximates a
+local standard deviation. Whether its reduction carries over to
+finite-sample absolute error is an empirical question.
+
+First spend 20\% of the budget uniformly. The adaptive rule uses
+only those counts and the calibration to form a linear estimate
+and minimize Eq.~\eqref{eq:alloc}. The fixed rule minimizes the
+average of $L$ over 512 independent simulated states with exact
+probabilities per calibration, before the test measurements.
+A uniform rule splits the entire budget equally. We use sequential
+quadratic programming, starting at equal fractions, and allocate
+integer remainders by largest fractional part. Failure to allocate
+would revert to equal fractions. Each rule uses the same first-stage
+counts within a design, fresh second-stage shots and the pooled
+counts in Eq.~\eqref{eq:fgls}. Data-dependent totals can bias
+pooled frequencies. The reported risks include this effect.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{../figures_dimer/dimer_adaptive_en.pdf}
+\caption{Seven settings and 63\,000 shots. (A) Median fractions
+and 10th--90th percentiles over states under the adaptive rule,
+with fixed-plan medians and the equal fraction for comparison.
+These percentiles describe allocations. (B) Paired differences
+in MAE with 95\% bootstrap intervals by calibration and pooled
+over 2592 states. Negative differences favour adaptation.}
+\label{fig:adaptive}
+\end{figure*}
+
+\subsection{Independent comparison}
+
+A fresh sample of 2592 mixed states uses 96 cases per cohort and
+calibration. Table~\ref{tab:adaptive} compares all three rules for
+seven and nine settings. At $63\,000$ shots the seven-setting
+adaptive rule reduces MAE by 8.26\% relative to the fixed plan.
+The primary difference is $-0.141$ $[-0.234,-0.051]$. Mean signed
+errors are $+0.039$ and $-0.003$, respectively. At 6300 shots
+the difference is $-0.012$ $[-0.299,0.282]$. No allocation or
+prediction required a fallback.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4.2pt}
+\caption{Mean absolute time errors on the same 2592 mixed states.
+A fixed plan uses the preparation distribution. An adaptive plan
+uses the first fifth of each case's shots.}
+\label{tab:adaptive}
+\begin{tabular}{|r|c|r|r|r|}
+\hline
+Shots & Settings & Equal & Fixed & Adaptive\\ \hline
+6300 & 7 & 5.354 & 5.166 & 5.154\\ \hline
+6300 & 9 & 5.272 & 4.914 & 4.832\\ \hline
+63\,000 & 7 & 1.760 & 1.710 & 1.569\\ \hline
+63\,000 & 9 & 1.644 & 1.653 & 1.442\\ \hline
+\end{tabular}
+\end{table}
+
+The effect varies across calibrations (Fig.~\ref{fig:adaptive}).
+An exploratory breakdown at $63\,000$ gives differences of
+$-0.039,-0.075,-0.310$ at $k=0,0.5,1$.
+The longest-lived, fully collective stratum accounts for 73.1\%
+of the signed reduction. The three cohort differences are
+$-0.276,+0.049,-0.196$. Pooling is informative about this
+balanced distribution, with no assurance of a gain in every
+cohort. With both designs adaptive, seven settings give a larger
+MAE than nine by $0.127$ $[0.038,0.213]$ at the larger budget.

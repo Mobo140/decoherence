@@ -185,6 +185,9 @@ def correlators(states: States) -> Observations:
 
 SETTINGS = ("local", "tomography")
 _AXES = "xyz"
+TWO_QUBIT_LOCAL_FEATURES = tuple(f"sigma_{a}{q}"
+                                 for q in "12" for a in _AXES)
+TWO_QUBIT_TOMOGRAPHY_FEATURES = TWO_QUBIT_LOCAL_FEATURES + tuple(CORR)
 # Eigenvalues of the two qubits for the outcomes (++, +-, -+, --).
 _SIGN_1 = np.array([1.0, 1.0, -1.0, -1.0])
 _SIGN_2 = np.array([1.0, -1.0, 1.0, -1.0])
@@ -226,6 +229,7 @@ def finite_shots(
     n_shots: int,
     settings: Literal["local", "tomography"],
     rng: np.random.Generator,
+    reconstruct: bool = True,
 ) -> Observations:
     """Observes the Pauli means from a finite number of projective shots.
 
@@ -253,6 +257,8 @@ def finite_shots(
         n_shots: Shots per basis and time, at least 1.
         settings: ``"local"`` or ``"tomography"``.
         rng: Source of randomness.
+        reconstruct: Also compute derived purity/coherence from linear inversion.
+            False preserves the exact same measured Pauli means and RNG draws.
 
     Returns:
         Series named as the exact blocks; see above for which exist.
@@ -287,8 +293,8 @@ def finite_shots(
             means[axis] = (counts[:, 0] - counts[:, 1]) / n_shots
         series = {f"sigma_{a}": means[a] for a in _AXES}
         return Observations(
-            states.times, {**series, **_reconstruction_series(
-                [means[a] for a in _AXES], None)})
+            states.times, {**series, **(_reconstruction_series(
+                [means[a] for a in _AXES], None) if reconstruct else {})})
 
     pairs = ([(a, a) for a in _AXES] if settings == "local"
              else [(a, b) for a in _AXES for b in _AXES])
@@ -308,9 +314,38 @@ def finite_shots(
     if settings == "local":
         return Observations(states.times, series)
     series.update({name: corr[name] for name in CORR})
-    series.update(_reconstruction_series(
-        [one[a] for a in _AXES], ([two[a] for a in _AXES], corr)))
+    if reconstruct:
+        series.update(_reconstruction_series(
+            [one[a] for a in _AXES], ([two[a] for a in _AXES], corr)))
     return Observations(states.times, series)
+
+
+def shot_feature_names(n_qubits: int, settings: Literal["local", "tomography"]
+                       ) -> tuple[str, ...]:
+    """Names directly estimated from finite-shot outcomes, without rho-hat.
+
+    For two qubits, purity and coherence are deliberately absent: they are
+    nonlinear functions of a linearly reconstructed density estimate and
+    therefore have finite-shot reconstruction bias.
+    """
+    if n_qubits == 2:
+        if settings == "local":
+            return TWO_QUBIT_LOCAL_FEATURES
+        if settings == "tomography":
+            return TWO_QUBIT_TOMOGRAPHY_FEATURES
+    if n_qubits == 1 and settings in SETTINGS:
+        return tuple(f"sigma_{a}" for a in _AXES)
+    raise ValueError("n_qubits must be 1 or 2 and settings must be valid.")
+
+
+def shot_cost(n_qubits: int, settings: Literal["local", "tomography"],
+              n_shots: int, n_times: int) -> int:
+    """Returns preparations required for one observed trajectory window."""
+    if int(n_shots) != n_shots or n_shots < 1 or int(n_times) != n_times or n_times < 1:
+        raise ValueError("n_shots and n_times must be positive integers.")
+    shot_feature_names(n_qubits, settings)
+    settings_count = 3 if n_qubits == 1 or settings == "local" else 9
+    return int(n_shots) * settings_count * int(n_times)
 
 
 def _reconstruction_series(

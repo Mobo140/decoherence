@@ -1,0 +1,499 @@
+[
+  {
+    "name": "A table control",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Медиана при известной калибровке\\s*&\\s*0\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.control",
+      "pure": "A.table.pure.control"
+    }
+  },
+  {
+    "name": "A table three_pure",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Формула для чистого состояния\\s*&\\s*3\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.three_pure",
+      "pure": "A.table.pure.three_pure"
+    }
+  },
+  {
+    "name": "A table five_gls",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Два момента, одна наклонная пара\\s*&\\s*5\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.five_gls",
+      "pure": "A.table.pure.five_gls"
+    }
+  },
+  {
+    "name": "A table six_gls",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Два момента, декартовы оси\\s*&\\s*6\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.six_gls",
+      "pure": "A.table.pure.six_gls"
+    }
+  },
+  {
+    "name": "A table seven_gls",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Семь пар при приготовлении\\s*&\\s*7\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.seven_gls",
+      "pure": "A.table.pure.seven_gls"
+    }
+  },
+  {
+    "name": "A table nine_gls",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Все декартовы пары\\s*&\\s*9\\s*&\\s*(?P<mixed><N>)\\s*&\\s*(?P<pure><N>)",
+    "fields": {
+      "mixed": "A.table.mixed.nine_gls",
+      "pure": "A.table.pure.nine_gls"
+    }
+  },
+  {
+    "name": "A primary",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "дали MAE\\s*\\$(?P<five><N>)\\$,\\s*девять ---\\s*\\$(?P<nine><N>)\\$\\.\\s*Парная разность составила\\s*\\$(?P<delta><N>)\\$,\\s*95\\\\%-й интервал\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "five": "A.five_gls",
+      "nine": "A.nine_gls",
+      "delta": "A.primary.estimate",
+      "low": "A.primary.low",
+      "high": "A.primary.high"
+    }
+  },
+  {
+    "name": "A seven",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Сравнение схем при равном бюджете}",
+    "end": "\\section{Цена неизвестной примеси при приготовлении}",
+    "pattern": "Для семи настроек MAE равна\\s*\\$(?P<mae><N>)\\$,\\s*разность относительно девяти\\s*равна\\s*\\$(?P<delta><N>)\\$\\s*с интервалом\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "mae": "A.seven_gls",
+      "delta": "A.seven_nine.estimate",
+      "low": "A.seven_nine.low",
+      "high": "A.seven_nine.high"
+    }
+  },
+  {
+    "name": "H primary",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Цена неизвестной примеси при приготовлении}",
+    "end": "\\section{Как распределить измерения между настройками}",
+    "pattern": "состояния даёт MAE\\s*\\$(?P<pure><N>)\\$\\.\\s*С оценкой примеси по четырём настройкам\\s*MAE равна\\s*\\$(?P<four><N>)\\$\\.\\s*Разность составляет\\s*\\$(?P<delta><N>)\\$\\s*с интервалом\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$.*?самой доли примеси равна\\s*\\$(?P<eps><N>)\\$.*?дали бы MAE\\s*\\$(?P<known><N>)\\$",
+    "fields": {
+      "pure": "H.three_pure",
+      "four": "H.four",
+      "delta": "H.primary.estimate",
+      "low": "H.primary.low",
+      "high": "H.primary.high",
+      "eps": "H.epsilon_mae",
+      "known": "H.known"
+    }
+  },
+  {
+    "name": "H purity cost",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Цена неизвестной примеси при приготовлении}",
+    "end": "\\section{Как распределить измерения между настройками}",
+    "pattern": "параметра увеличивает MAE на\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "delta": "H.pure_cost.estimate",
+      "low": "H.pure_cost.low",
+      "high": "H.pure_cost.high"
+    }
+  },
+  {
+    "name": "H four vs seven",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\section{Цена неизвестной примеси при приготовлении}",
+    "end": "\\section{Как распределить измерения между настройками}",
+    "pattern": "настройкам дают\\s*\\$(?P<seven><N>)\\$\\s*и\\s*\\$(?P<nine><N>)\\$\\.\\s*Разность между четырьмя\\s*и семью настройками составляет\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "seven": "H.seven",
+      "nine": "H.nine",
+      "delta": "H.four_seven.estimate",
+      "low": "H.four_seven.low",
+      "high": "H.four_seven.high"
+    }
+  },
+  {
+    "name": "D table 6300 7",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "6300\\s*&\\s*7\\s*&\\s*(?P<uniform><N>)\\s*&\\s*(?P<prior><N>)\\s*&\\s*(?P<adaptive><N>)",
+    "fields": {
+      "uniform": "D.table.6300.7.uniform",
+      "prior": "D.table.6300.7.prior",
+      "adaptive": "D.table.6300.7.adaptive"
+    }
+  },
+  {
+    "name": "D table 6300 9",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "6300\\s*&\\s*9\\s*&\\s*(?P<uniform><N>)\\s*&\\s*(?P<prior><N>)\\s*&\\s*(?P<adaptive><N>)",
+    "fields": {
+      "uniform": "D.table.6300.9.uniform",
+      "prior": "D.table.6300.9.prior",
+      "adaptive": "D.table.6300.9.adaptive"
+    }
+  },
+  {
+    "name": "D table 63000 7",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "63\\\\,000\\s*&\\s*7\\s*&\\s*(?P<uniform><N>)\\s*&\\s*(?P<prior><N>)\\s*&\\s*(?P<adaptive><N>)",
+    "fields": {
+      "uniform": "D.table.63000.7.uniform",
+      "prior": "D.table.63000.7.prior",
+      "adaptive": "D.table.63000.7.adaptive"
+    }
+  },
+  {
+    "name": "D table 63000 9",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "63\\\\,000\\s*&\\s*9\\s*&\\s*(?P<uniform><N>)\\s*&\\s*(?P<prior><N>)\\s*&\\s*(?P<adaptive><N>)",
+    "fields": {
+      "uniform": "D.table.63000.9.uniform",
+      "prior": "D.table.63000.9.prior",
+      "adaptive": "D.table.63000.9.adaptive"
+    }
+  },
+  {
+    "name": "D primary",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "адаптивное правило дало MAE\\s*\\$(?P<adaptive><N>)\\$,\\s*фиксированное\\s*---\\s*\\$(?P<prior><N>)\\$\\.\\s*Снижение составило\\s*\\$(?P<reduction><N>)\\\\%\\$,\\s*парная разность\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "adaptive": "D.table.63000.7.adaptive",
+      "prior": "D.table.63000.7.prior",
+      "reduction": "D.reduction",
+      "delta": "D.primary.estimate",
+      "low": "D.primary.low",
+      "high": "D.primary.high"
+    }
+  },
+  {
+    "name": "D stress",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "При 6300 приготовлениях разность\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "delta": "D.stress.estimate",
+      "low": "D.stress.low",
+      "high": "D.stress.high"
+    }
+  },
+  {
+    "name": "D groups",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "[Вв] трёх наборах получены разности\\s*\\$(?P<s0><N>)\\$,\\s*\\$(?P<s1><N>)\\$\\s*и\\s*\\$(?P<s2><N>)\\$.*?даёт соответственно\\s*\\$(?P<k0><N>)\\$,\\s*\\$(?P<k1><N>)\\$\\s*и\\s*\\$(?P<k2><N>)\\$.*?приходится\\s*\\$(?P<share><N>)\\\\%\\$",
+    "fields": {
+      "s0": "D.seed.0.delta",
+      "s1": "D.seed.1.delta",
+      "s2": "D.seed.2.delta",
+      "k0": "D.k.0.delta",
+      "k1": "D.k.1.delta",
+      "k2": "D.k.2.delta",
+      "share": "D.k1.contribution"
+    }
+  },
+  {
+    "name": "D k below one",
+    "path": "paper/dimer_precision_ru.tex",
+    "start": "\\subsection{Сравнение с заранее рассчитанным планом}",
+    "end": "Для сравнения длительности лабораторных процедур",
+    "pattern": "В двух остальных группах вместе MAE равны\\s*\\$(?P<adaptive><N>)\\$\\s*и\\s*\\$(?P<prior><N>)\\$\\s*с разностью\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "adaptive": "D.k_lt_1.seven_adaptive.mae",
+      "prior": "D.k_lt_1.seven_prior.mae",
+      "delta": "D.k_lt_1.estimate",
+      "low": "D.k_lt_1.low",
+      "high": "D.k_lt_1.high"
+    }
+  },
+  {
+    "name": "B primary",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Если калибровка неполна}",
+    "end": "\\section{Подгонка динамики по тому же окну, что и у Transformer}",
+    "pattern": "свободная оценка дала MAE\\s*\\$(?P<free><N>)\\$,\\s*ограниченная ---\\s*\\$(?P<unit><N>)\\$\\.\\s*Разность\\s*\\$(?P<delta><N>)\\$\\s*с интервалом\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "free": "B.63.free",
+      "unit": "B.63.unit",
+      "delta": "B.63.delta",
+      "low": "B.63.low",
+      "high": "B.63.high"
+    }
+  },
+  {
+    "name": "B secondary",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Если калибровка неполна}",
+    "end": "\\section{Подгонка динамики по тому же окну, что и у Transformer}",
+    "pattern": "При 189\\\\,000 приготовлениях\\s*в дополнительном сравнении получены\\s*\\$(?P<free><N>)\\$\\s*и\\s*\\$(?P<unit><N>)\\$,\\s*разность\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "free": "B.189.free",
+      "unit": "B.189.unit",
+      "delta": "B.189.delta",
+      "low": "B.189.low",
+      "high": "B.189.high"
+    }
+  },
+  {
+    "name": "C primary",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Подгонка динамики по тому же окну, что и у Transformer}",
+    "end": "\\label{fig:dimerwindow}",
+    "pattern": "у физической подгонки MAE равна\\s*\\$(?P<fit><N>)\\$,\\s*у Transformer\\s*---\\s*\\$(?P<network><N>)\\$\\.\\s*Парная разность составила\\s*\\$(?P<delta><N>)\\$\\s*с интервалом\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "fit": "C.fit",
+      "network": "C.network",
+      "delta": "C.primary.estimate",
+      "low": "C.primary.low",
+      "high": "C.primary.high"
+    }
+  },
+  {
+    "name": "C cohorts",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Подгонка динамики по тому же окну, что и у Transformer}",
+    "end": "\\label{fig:dimerwindow}",
+    "pattern": "По отдельным наборам у подгонки получены\\s*\\$(?P<f1><N>)\\$,\\s*\\$(?P<f2><N>)\\$\\s*и\\s*\\$(?P<f3><N>)\\$,\\s*у сети ---\\s*\\$(?P<n1><N>)\\$,\\s*\\$(?P<n2><N>)\\$\\s*и\\s*\\$(?P<n3><N>)\\$",
+    "fields": {
+      "f1": "C.152651.fit",
+      "f2": "C.152652.fit",
+      "f3": "C.152653.fit",
+      "n1": "C.152651.network",
+      "n2": "C.152652.network",
+      "n3": "C.152653.network"
+    }
+  },
+  {
+    "name": "C parameter errors",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Подгонка динамики по тому же окну, что и у Transformer}",
+    "end": "\\label{fig:dimerwindow}",
+    "pattern": "ошибки параметров \\$J,k\\$ равны\\s*\\$(?P<j><N>)\\$\\s*и\\s*\\$(?P<k><N>)\\$",
+    "fields": {
+      "j": "C.J_error",
+      "k": "C.k_error"
+    }
+  },
+  {
+    "name": "C controls",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\label{fig:dimerwindow}",
+    "end": "Эти числа получены",
+    "pattern": "ансамблю MAE\\s*\\$(?P<ensemble><N>)\\$.*?средняя MAE равна\\s*\\$(?P<control><N>)\\$,\\s*для оценки по наклону ---\\s*\\$(?P<slope><N>)\\$,\\s*для медианы ---\\s*\\$(?P<median><N>)\\$",
+    "fields": {
+      "ensemble": "C.large3200_prediction_ensemble",
+      "control": "C.control",
+      "slope": "C.physics_large",
+      "median": "C.median_large"
+    }
+  },
+  {
+    "name": "E table nominal",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Чувствительность к ошибкам в физических предположениях}",
+    "end": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "pattern": "Исходное\\s*&\\s*(?P<fit><N>)\\s*&\\s*(?P<network><N>)\\s*&\\s*(?P<ensemble><N>)\\s*&\\s*(?P<slope><N>)",
+    "fields": {
+      "fit": "E.nominal.window_fit",
+      "network": "E.nominal.large3200_mean_individual",
+      "ensemble": "E.nominal.large3200_prediction_ensemble",
+      "slope": "E.nominal.physics_large"
+    }
+  },
+  {
+    "name": "E table impure",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Чувствительность к ошибкам в физических предположениях}",
+    "end": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "pattern": "Примесь 10\\\\%\\s*&\\s*(?P<fit><N>)\\s*&\\s*(?P<network><N>)\\s*&\\s*(?P<ensemble><N>)\\s*&\\s*(?P<slope><N>)",
+    "fields": {
+      "fit": "E.impure.window_fit",
+      "network": "E.impure.large3200_mean_individual",
+      "ensemble": "E.impure.large3200_prediction_ensemble",
+      "slope": "E.impure.physics_large"
+    }
+  },
+  {
+    "name": "E table dephasing",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Чувствительность к ошибкам в физических предположениях}",
+    "end": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "pattern": "Дефазировка\\s*&\\s*(?P<fit><N>)\\s*&\\s*(?P<network><N>)\\s*&\\s*(?P<ensemble><N>)\\s*&\\s*(?P<slope><N>)",
+    "fields": {
+      "fit": "E.dephasing.window_fit",
+      "network": "E.dephasing.large3200_mean_individual",
+      "ensemble": "E.dephasing.large3200_prediction_ensemble",
+      "slope": "E.dephasing.physics_large"
+    }
+  },
+  {
+    "name": "E primary",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Чувствительность к ошибкам в физических предположениях}",
+    "end": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "pattern": "Среднее изменение равно\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "delta": "E.primary.estimate",
+      "low": "E.primary.low",
+      "high": "E.primary.high"
+    }
+  },
+  {
+    "name": "E paired arms",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Чувствительность к ошибкам в физических предположениях}",
+    "end": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "pattern": "[Вв] исходном условии разность MAE составляет\\s*\\$(?P<nom><N>)\\$\\s*\\$\\[(?P<nl><N>);\\\\,\\s*(?P<nh><N>)\\]\\$,\\s*при примеси\\s*\\$(?P<imp><N>)\\$\\s*\\$\\[(?P<il><N>);\\\\,\\s*(?P<ih><N>)\\]\\$,\\s*при дефазировке\\s*\\$(?P<dep><N>)\\$\\s*\\$\\[(?P<dl><N>);\\\\,\\s*(?P<dh><N>)\\]\\$",
+    "fields": {
+      "nom": "E.nominal.contrast.estimate",
+      "nl": "E.nominal.contrast.low",
+      "nh": "E.nominal.contrast.high",
+      "imp": "E.impure.contrast.estimate",
+      "il": "E.impure.contrast.low",
+      "ih": "E.impure.contrast.high",
+      "dep": "E.dephasing.contrast.estimate",
+      "dl": "E.dephasing.contrast.low",
+      "dh": "E.dephasing.contrast.high"
+    }
+  },
+  {
+    "name": "G impure",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "end": "\\section{Обучаемая поправка к физической оценке}",
+    "pattern": "На\\s*(?P<n><N>)\\s*новых парах с\\s*(?P<percent><N>)\\\\% примеси.*?дала MAE\\s*\\$(?P<fit><N>)\\$,\\s*Transformer ---\\s*\\$(?P<network><N>)\\$,\\s*разность\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$.*?При требовании чистоты MAE равна\\s*\\$(?P<pure><N>)\\$",
+    "fields": {
+      "n": "G.n",
+      "percent": "G.impure.percent",
+      "fit": "G.impure.nuisance",
+      "network": "G.impure.network_individual_mean",
+      "delta": "G.primary.estimate",
+      "low": "G.primary.low",
+      "high": "G.primary.high",
+      "pure": "G.impure.pure"
+    }
+  },
+  {
+    "name": "G estimation and purity",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\subsection{Совместная оценка параметров среды и приготовления}",
+    "end": "\\section{Обучаемая поправка к физической оценке}",
+    "pattern": "снизилась с\\s*\\$(?P<old><N>)\\$\\s*до\\s*\\$(?P<new><N>)\\$.*?абсолютной ошибкой\\s*\\$(?P<eps><N>)\\$.*?MAE равна\\s*\\$(?P<nuisance><N>)\\$,\\s*при известной чистоте ---\\s*\\$(?P<pure><N>)\\$.*?Разность\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "old": "G.k.fit_parameter_error",
+      "new": "G.k.prep_parameter_error",
+      "eps": "G.epsilon",
+      "nuisance": "G.nominal.nuisance",
+      "pure": "G.nominal.pure",
+      "delta": "G.purity_cost.estimate",
+      "low": "G.purity_cost.low",
+      "high": "G.purity_cost.high"
+    }
+  },
+  {
+    "name": "F validation",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Обучаемая поправка к физической оценке}",
+    "end": "\\label{fig:dimercalibration}",
+    "pattern": "валидации преимущество было у априорной оценки, MAE\\s*\\$(?P<prior><N>)\\$\\s*против\\s*\\$(?P<spline><N>)\\$",
+    "fields": {
+      "prior": "F.validation.prior",
+      "spline": "F.validation.spline"
+    }
+  },
+  {
+    "name": "F primary",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Обучаемая поправка к физической оценке}",
+    "end": "\\label{fig:dimercalibration}",
+    "pattern": "На 1200 новых траекториях получены MAE\\s*\\$(?P<raw><N>)\\$\\s*без поправки,\\s*\\$(?P<shift><N>)\\$\\s*после постоянного сдвига,\\s*\\$(?P<prior><N>)\\$\\s*при использовании\\s*априорного распределения и\\s*\\$(?P<piece><N>)\\$\\s*с обученной поправкой\\.\\s*Разность с априорной оценкой равна\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$",
+    "fields": {
+      "raw": "F.raw",
+      "shift": "F.median_shift",
+      "prior": "F.prior",
+      "piece": "F.piecewise",
+      "delta": "F.primary.estimate",
+      "low": "F.primary.low",
+      "high": "F.primary.high"
+    }
+  },
+  {
+    "name": "F raw contrast",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Обучаемая поправка к физической оценке}",
+    "end": "\\label{fig:dimercalibration}",
+    "pattern": "Разность с исходной подгонкой равна\\s*\\$(?P<delta><N>)\\$\\s*\\$\\[(?P<low><N>);\\\\,\\s*(?P<high><N>)\\]\\$,\\s*что соответствует снижению\\s*на\\s*\\$(?P<reduction><N>)\\\\%\\$",
+    "fields": {
+      "delta": "F.raw_contrast.estimate",
+      "low": "F.raw_contrast.low",
+      "high": "F.raw_contrast.high",
+      "reduction": "F.reduction"
+    }
+  },
+  {
+    "name": "F train and validation",
+    "path": "paper/dimer_forecasting_ru.tex",
+    "start": "\\section{Обучаемая поправка к физической оценке}",
+    "end": "\\label{fig:dimercalibration}",
+    "pattern": "остатков.*?равную\\s*\\$(?P<shift><N>)\\$.*?Коэффициенты находятся только по тем же\\s*(?P<train><N>)\\s*обучающим траекториям.*?На\\s*(?P<quadrature><N>)\\s*серединах.*?По\\s*(?P<val><N>)\\s*валидационным записям выбрано\\s*\\$\\\\sigma=(?P<sigma><N>)\\$",
+    "fields": {
+      "shift": "F.train_residual_shift",
+      "train": "F.train_n",
+      "quadrature": "F.quadrature",
+      "val": "F.validation.n",
+      "sigma": "F.sigma"
+    }
+  },
+  {
+    "name": "Floor lower-bound example",
+    "path": "paper/dimer_floor_ru.tex",
+    "start": "\\paragraph{Пример.}",
+    "end": "Средняя ошибка по другому распределению",
+    "pattern": "При\\s*\\$J=(?P<J><N>)\\$,\\s*\\$k=(?P<k><N>)\\$,\\s*\\$\\\\nu=(?P<kappa><N>)\\$\\s*и\\s*\\$B=(?P<B><N>)\\$\\s*времена равны\\s*\\$(?P<minus><N>)\\$\\s*и\\s*\\$(?P<plus><N>)\\$\\.\\s*Верхняя оценка расстояния\\s*по полной вариации меньше\\s*\\$(?P<tv><N>)\\$\\..*?нижнюю границу\\s*\\$(?P<lower><N>)\\$",
+    "fields": {
+      "J": "floor.J",
+      "k": "floor.k",
+      "kappa": "floor.kappa",
+      "B": "floor.B",
+      "minus": "floor.T_minus",
+      "plus": "floor.T_plus",
+      "lower": "floor.mae_lower_sharper"
+    },
+    "strict_upper_bounds": {
+      "tv": "floor.TV_upper_via_affinity"
+    }
+  }
+]

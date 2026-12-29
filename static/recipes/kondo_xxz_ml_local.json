@@ -1,0 +1,16 @@
+{
+  "system": {"fn": "system.two_qubit", "params": {"J": {"param": "J"}, "interaction": "XXZ"}},
+  "channels": [
+    {"fn": "channels.kondo_bath", "params": {"dim": 2, "kT": 0.2, "k_F": 1.0, "rho_J": 0.1, "spacing": {"param": "kF_d"}}},
+    {"fn": "channels.ou_modulation", "params": {"s": {"param": "ou_s"}, "tau": {"param": "ou_tau"}}}
+  ],
+  "initial": {"fn": "initial.random_pure", "params": {}},
+  "evolve": {"fn": "evolve.master_equation", "params": {}},
+  "observe": [{"fn": "observe.finite_shots", "params": {"n_shots": 1000, "settings": "local"}}],
+  "target": {"fn": "target.energy_basis_crossing", "params": {"threshold": 0.36787944117144233}},
+  "t_max": 800.0,
+  "dt": 1.0,
+  "sampler": {"fn": "samplers.uniform", "params": {"J": [0.4, 1.2], "kF_d": [0.0, 6.283185307179586], "ou_s": [0.0, 0.3], "ou_tau": [0.5, 2.0]}},
+  "seeds": "spawn",
+  "legacy_rng_offset": 0
+}

@@ -66,6 +66,10 @@ def _training_command_sites():
              "NoiseSweepCommand", "WindowSweepCommand")
     pattern = re.compile(r"\b(" + "|".join(names) + r")\s*\(")
     for path in sorted(EXPERIMENTS.rglob("*.py")):
+        # Results may retain complete frozen source trees, including command
+        # class declarations. Only executable experiment scripts are in scope.
+        if path.is_relative_to(EXPERIMENTS / "results"):
+            continue
         text = path.read_text()
         for m in pattern.finditer(text):
             i = m.end() - 1
@@ -96,3 +100,18 @@ def test_experiment_scripts_always_pass_a_seed_to_training_commands():
 def test_training_command_site_scan_finds_the_sites():
     """Otherwise the test above would hold vacuously."""
     assert len(list(_training_command_sites())) >= 10
+
+
+def test_training_command_scan_ignores_frozen_result_sources(tmp_path, monkeypatch):
+    experiments = tmp_path / "experiments"
+    experiments.mkdir()
+    (experiments / "run_current.py").write_text("AblationCommand(seed=7)\n")
+    snapshot = experiments / "results" / "study" / "source_snapshot" / "src"
+    snapshot.mkdir(parents=True)
+    (snapshot / "run_ablation.py").write_text("class AblationCommand(BaseCommand): pass\n")
+    monkeypatch.setitem(globals(), "EXPERIMENTS", experiments)
+
+    sites = list(_training_command_sites())
+    assert len(sites) == 1
+    assert sites[0][0] == "run_current.py"
+    assert re.search(r"\bseed\s*=", sites[0][3])

@@ -1,0 +1,210 @@
+\section{How many settings suffice?}
+\label{sec:counts}
+
+A design determines the time \emph{uniformly} on a class if every
+two allowed states giving the same exact joint laws have the same
+time. The generator and exposure are known. We assume $w(t)$ is strictly
+increasing and reaches $1/\lambda_s$, as it does for unit intensity.
+Table~\ref{tab:sharp} lists the minima. The word static refers to
+measurements at preparation. For mixed states one can also use free
+evolution before a second group of measurements.
+
+\begin{table*}[t]
+\centering
+\caption{Minimum number of cells for uniform determination with exact
+joint probabilities. The static counts equal the number of orientations.
+In the last two rows the delayed cells use a common $h$ with
+$\sin(\Delta h)\ne0$. All classes exclude zero initial coherence.
+Cartesian refers to the fixed Pauli axes $X,Y,Z$. We use
+$U=(X+Y)/\sqrt2$ and $V=(-X+Y)/\sqrt2$.}
+\label{tab:sharp}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{|l|c|l|l|}
+\hline
+Preparation and allowed times & Cells & At preparation & At $h$\\ \hline
+Pure, static & 3 & $XX,YY,ZZ$ & ---\\ \hline
+Unknown white admixture, static & 4 & $XX,YY,ZZ,UV$ & ---\\ \hline
+Unrestricted, static & 7 & $XY,YX,YZ,ZY,ZX,XZ,UV$ & ---\\ \hline
+Unknown white admixture, Cartesian, static & 5 & $XX,YY,ZZ,XY,YX$ & ---\\ \hline
+Unrestricted, Cartesian, static & 8 & $XY,YX,YZ,ZY,ZX,XZ,XX,YY$ & ---\\ \hline
+Unrestricted, Cartesian, multiple times & 6 & $XY,YZ,ZX$ & $XX,YY,YZ$\\ \hline
+Unrestricted, arbitrary axes, multiple times & 5 & $XY,YZ,ZX$ & $UV,YZ$\\ \hline
+\end{tabular}
+\end{table*}
+
+\subsection{The preparation determines the information needed}
+
+Let $p_m$ denote initial populations in the energy basis. The
+parallel settings yield $p_+=P^{ZZ}_{++}$, $p_-=P^{ZZ}_{--}$,
+\[
+ p_S=(1-C_{xx}-C_{yy}-C_{zz})/4,\qquad
+ p_0=1-p_S-p_+-p_- .
+\]
+Define the magnetization $M=(m_1+m_2)/2$, the difference
+$D=(m_1-m_2)/2$ and $A_i=(C_{j\ell}-C_{\ell j})/2$ for cyclic
+$(i,j,\ell)$. For a pure preparation,
+$\abs{\rho_{mn}}=\sqrt{p_mp_n}$. In Eq.~\eqref{eq:decay} the
+relative phase of $a,b$ enters only through
+\begin{equation}
+ 2\operatorname{Re}(ab^*)=
+ \tfrac12(M_x^2+M_y^2)-\abs a^2-\abs b^2 ,
+ \label{eq:pure}
+\end{equation}
+since $\abs{a+b}^2=(M_x^2+M_y^2)/2$. The three settings therefore
+determine the time without reconstructing the entire pure state.
+
+Now suppose
+\begin{equation}
+ \rho=(1-\epsilon)\ket{\psi}\bra{\psi}+\epsilon I/4,
+ \quad 0\le\epsilon\le\tfrac12 .
+ \label{eq:mixture}
+\end{equation}
+All off-diagonals scale by $1-\epsilon$. The relative time of
+$\ket\psi$ is unchanged, although the measured populations have
+changed. The fourth setting supplies the missing quantity
+\[
+ A_z=C_{uv}+(C_{xx}-C_{yy})/2 .
+\]
+The $S,0$ principal block is a rank-at-most-one matrix plus
+$\epsilon I_2/4$. Its smaller eigenvalue is exactly $\epsilon/4$.
+Using $4\abs{\rho_{S0}}^2=D_z^2+A_z^2$ gives
+\begin{equation}
+ \epsilon=2\left(p_S+p_0-
+ \sqrt{(p_S-p_0)^2+D_z^2+A_z^2}\right).
+ \label{eq:epsilon}
+\end{equation}
+Substitute $(p_m-\epsilon/4)/(1-\epsilon)$ and
+$M/(1-\epsilon)$ into the pure-state formula. The argument includes
+the case of a zero pure-state projection on the chosen block.
+
+For example, rotate one spin of the singlet around $(1,1,1)/\sqrt3$.
+A $\pi$ rotation with $\epsilon=0.1$ and a rotation by
+$\arccos(-0.95)$ with $\epsilon=0$ both give zero local means and
+$C_{ii}=0.3$. At $J=0.8,k=0.5$ the two times are 101.86 and 120.84.
+Thus the three parallel settings cannot distinguish them. The proof
+in Appendix~\ref{app:static} rules out \emph{every} choice of three
+fixed settings for unknown admixture and every choice of two for
+pure preparations.
+
+\subsection{An information criterion for unrestricted states}
+\label{sec:kernel}
+
+Consider the linear map from traceless Hermitian initial perturbations
+to all changes of the measured probabilities. Its kernel must consist
+entirely of matrices diagonal in the chosen energy basis, and this
+condition suffices. Sufficiency follows directly from
+Eq.~\eqref{eq:decay}. For necessity write a kernel element as
+$H_0=H_{\rm diag}+B+L$. Here $B$ comprises the fast modes $z$ and
+$a=-b$, and $L$ comprises the slower singlet--triplet entries and
+$a=b$. All components include their Hermitian conjugates.
+
+If $B$ and $L$ are both nonzero, compare
+$I/4-\delta B$ and $I/4+\delta(H_{\rm diag}+L)$ for sufficiently
+small $\delta>0$. Both are physical and coherent. Their laws agree,
+yet the first decays at $\lambda_2$ and the second has a strictly
+longer lifetime. If only $B$ is present off diagonal, add the same
+small singlet--triplet coherence to $I/4$ and $I/4+\delta H_0$.
+The fast part then strictly shortens the second time. If only $L$
+is present, use a common $z$ coherence instead. In these last two constructions
+the common term and the perturbation contribute to disjoint
+summands in Eq.~\eqref{eq:decay}. The normalized signal is a
+positive weighted average of two curves with strictly different
+crossings. This proves necessity without assigning a lifetime to
+a diagonal state.
+
+Equivalently, the row space must contain the entire twelve-dimensional
+off-diagonal sector. Full tomography would identify three more real
+coordinates. In Pauli coordinates the twelve are
+\begin{equation}
+ \begin{aligned}
+ &M_x,M_y,\quad D_x,D_y,D_z,\quad A_x,A_y,A_z,\\
+ &Q_{xy},Q_{yz},Q_{zx},\quad C_{xx}-C_{yy},
+ \end{aligned}
+ \label{eq:coords}
+\end{equation}
+where $Q_{ij}=(C_{ij}+C_{ji})/2$ for $i\ne j$.
+They are independent and vanish on diagonal states. The three
+nuisance coordinates can be chosen as $M_z$, $\Tr C$ and
+$C_{xx}+C_{yy}-2C_{zz}$.
+
+\subsection{One observation time}
+
+At preparation the three $A_i$, the three $Q_{ij}$ and
+$C_{xx}-C_{yy}$ span a seven-dimensional correlation subspace
+with both local means zero. Each cell gives only one linear
+functional on this subspace. At preparation take all six
+unlike Cartesian pairs and $UV$. The first six give every local
+mean and all off-axis correlations. The last recovers the missing
+difference through $C_{uv}=A_z-(C_{xx}-C_{yy})/2$.
+The bound is attained. With only Cartesian axes at preparation
+the minima are three, five and eight for the three state classes
+(Appendix~\ref{app:cartesian}). For unrestricted states at a common
+finite delay the known linear evolution is invertible and preserves the diagonal and off-diagonal
+subspaces. The seven-setting result for general axes still applies.
+
+\subsection{Two observation times}
+
+The operators $(Z\otimes I-I\otimes Z)/2$ and $(XY-YX)/2$
+map $\ket{0_T}$ to $\ket S$ and $\ii\ket S$, respectively.
+Both vanish on $\ket{+}$ and $\ket{-}$. Hence
+$D_z+\ii A_z=2\rho_{S0}$, which acquires the factor
+$E_s\ee^{\ii\Delta h}$ during free evolution. Cyclic permutations
+give the other two components. With $\phi=\Delta h$ and $E_j$ evaluated at
+$w(h)$, the Pauli equations give
+\begin{equation}
+ \begin{aligned}
+ M(h)&=E_1 M,\\
+ D(h)&=E_s(\cos\phi\,D-\sin\phi\,A),\\
+ A(h)&=E_s(\sin\phi\,D+\cos\phi\,A).
+ \end{aligned}
+ \label{eq:rotation}
+\end{equation}
+The three $Q_{ij}$ and $C_{xx}-C_{yy}$ simply scale by $E_2$.
+The initial $XY,YZ,ZX$ cells give $M,D$ and one correlation from
+each cyclic pair. Subtract the known $M(h)$ from the delayed
+marginals, accounting for the spin sign. In $UV,YZ$ the measured
+directions span three-space, so they determine $D(h)$. For
+$\sin\phi\ne0$, Eq.~\eqref{eq:rotation} yields $A$ and $A(h)$.
+Subtract $A$ from the cyclic correlations to get $Q_{ij}$. Finally
+$C_{uv}(h)$ and $A_z(h)$ give the last coordinate. The design has
+five cells but only four distinct orientations, since $YZ$ is
+repeated. Small $\abs{\sin\phi}$ amplifies sampling error.
+When $\sin\phi=0$, a change in $A_z$ can be cancelled in $XY$
+by adjusting $Q_{xy}$ and in delayed $UV$ by adjusting
+$C_{xx}-C_{yy}$. No other datum detects these changes.
+
+Four cells would have to contribute twelve independent rows, all
+free of diagonal components. Every marginal with a nonzero $z$
+component sees $M_z$ with nonzero weight at finite time. Thus all
+axes would be equatorial. Such pairs miss $Q_{xz}$ and $Q_{yz}$,
+which remain in the same tensor components for all delays. Five
+cells are necessary. Independently of the number of delays, at least
+four orientations are needed because the four fast off-diagonal
+quadrupole coordinates have a common decay factor. Each orientation
+supplies only one projection on them.
+
+\paragraph{Cartesian restriction.}
+For Pauli axes, at least one cross setting from each of $xy,yz,zx$
+is needed to sense its symmetric part. At least two parallel cells
+are needed for $C_{xx}-C_{yy}$ because a single parallel correlation
+also contains an unknown scalar diagonal component. With five cells
+there would be exactly three crosses and two parallels. On traceless
+diagonal perturbations the scalar part scales as
+$\ee^{-(d+3u)w}$ and the axial quadrupole as $E_2$ with coefficients
+proportional to $(1,1,-2)$. A transverse parallel cell and $ZZ$
+cannot cancel both nuisance components, by their opposite axial
+signs. Two copies of the same transverse axis cannot separate the
+difference from the axial component, which has its decay rate.
+Only $XX,YY$ remain possible.
+Their two delays must coincide to cancel both nuisance components,
+since $d+3u\ne\lambda_2$ in our parameter range.
+
+The two cross settings involving $z$ then supply only two local
+$z$ means to resolve $D_z,A_z$ in the presence of $M_z$. The
+single $xy$ correlation cannot help, since its change can always
+be absorbed by the otherwise unmeasured $Q_{xy}$. At least one
+off-diagonal direction is therefore missed. Six cells suffice by
+replacing $UV$ at $h$ with $XX,YY$. Their difference directly
+measures the missing quadrupole, and the delayed marginals again
+span three-space.

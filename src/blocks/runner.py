@@ -17,6 +17,7 @@ random block shares ``default_rng(seed + recipe.legacy_rng_offset)``.
 """
 from __future__ import annotations
 
+import dataclasses
 import inspect
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -36,6 +37,7 @@ from src.blocks.recipe import (
     observe_role,
 )
 from src.blocks.target import Target
+from src.physics import kondo_diagnostics
 
 _SAMPLER_STREAM = (0,)
 _TRAJECTORY_STREAM = 1
@@ -58,6 +60,8 @@ class Run:
         states: The states, only if ``keep_states`` was set.
         record: The measurement record of a ``sequential_record`` recipe,
             else None.
+        diagnostics: Worst-case Kondo-Davies indicators, or None for recipes
+            without ``channels.kondo_bath``.
     """
 
     index: int
@@ -69,6 +73,7 @@ class Run:
     target: Target | None
     states: evolve.States | None = field(default=None)
     record: evolve.Record | None = field(default=None)
+    diagnostics: dict[str, float | bool] | None = field(default=None)
 
 
 def _resolve_value(value: Any, params: dict[str, Any]) -> Any:
@@ -268,6 +273,32 @@ def _execute(
         result_target = _call(
             recipe.target, params, {**produced, "system": system})
     jump = next((b for b in recipe.channels if b.fn == "channels.jump"), None)
+    kondo = next((b for b in recipe.channels
+                  if b.fn == "channels.kondo_bath"), None)
+    diagnostics = None
+    if kondo is not None:
+        kondo_params = _resolved(kondo, params)
+        # Kondo producers have unit rates. Modifiers retain one common
+        # intensity in Channel.rate, so its maximum on this solver grid is
+        # the actual worst-case multiplier for this trajectory.
+        # At rho_J=0 the physical Kondo constructor correctly returns no
+        # collapse operators.  Its diagnostic is the zero-coupling limit,
+        # not an attempt to inspect a non-existent representative channel.
+        if channels:
+            rate = channels[0].rate
+            gamma_max = max(float(rate(t)) if callable(rate) else float(rate)
+                            for t in times)
+        else:
+            # diagnose() treats gamma as a positive intensity multiplier.
+            # With rho_J=0 all physical rates are zero independently of it,
+            # so the nominal unmodulated value carries that limit through.
+            gamma_max = 1.0
+        diagnostics = dataclasses.asdict(kondo_diagnostics.diagnose(
+            system.H, system.spin_ops,
+            system.positions * kondo_params.get("spacing", 1.0),
+            rho_J=kondo_params["rho_J"], kT=kondo_params["kT"],
+            k_F=kondo_params["k_F"], dim=kondo_params["dim"],
+            gamma_max=gamma_max))
     return Run(
         index=index,
         params=dict(params),
@@ -279,6 +310,7 @@ def _execute(
         target=result_target,
         states=states if keep_states else None,
         record=record,
+        diagnostics=diagnostics,
     )
 
 

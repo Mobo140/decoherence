@@ -162,7 +162,8 @@ def save_dataset(
     arrays: dict[str, Any] = {
         name: getattr(dataset, name) for name in (
             "sequences", "t_obs", "t_decoh_abs", "remaining_time",
-            "risk_labels", "train_idx", "val_idx", "test_idx", "censored")}
+            "risk_labels", "train_idx", "val_idx", "test_idx", "censored",
+            "trajectory_id")}
     arrays["feature_names"] = np.array(dataset.feature_names)
     arrays["metadata"] = np.array(json.dumps(
         {**dataset.metadata, **extra_metadata}, default=_plain))
