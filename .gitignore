@@ -66,6 +66,10 @@ paper/paper_1/main.pdf
 paper/paper_2/main.pdf
 paper/description_ru.pdf
 
+# Keep the short note for the advisor local.
+/paper/advisor_summary_ru.pdf
+/paper/advisor_summary_ru.tex
+
 # Local runs, exports, checkpoints and credentials
 /experiments/results/
 /output/

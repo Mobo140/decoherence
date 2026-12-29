@@ -7,6 +7,16 @@ How much can early, noisy measurements tell us about the coherence lifetime of a
 
 The target is the first time coherence reaches its initial value divided by *e*. The simulator computes this label from the state. Predictors use measurement outcomes on a schedule fixed in advance. Filtering windows by the unknown lifetime would change the population being evaluated. The fixed-window studies below avoid that filter and keep trajectories separate across splits.
 
+## Read the drafts
+
+| Document | PDF | Source |
+| --- | --- | --- |
+| When do fitted decay features improve single-qubit coherence-time prediction? | [10 pages](paper/drafts/single-qubit.pdf) | [LaTeX](paper/paper_1/main.tex) |
+| Local measurements and calibration for the coherence lifetime of an exchange-coupled spin pair | [27 pages](paper/drafts/spin-pair.pdf) | [LaTeX](paper/paper_2/main.tex) |
+| Время когерентности одного кубита и пары взаимодействующих спинов | [164 страницы](paper/drafts/technical-report-ru.pdf) | [LaTeX](paper/description_ru.tex) |
+
+These are working drafts based on simulated measurements. The PDFs are reading copies from 20 December 2026. Local builds with `make pdf` and `make pdf-ru` write to separate paths.
+
 ## Run a first experiment
 
 Use Python 3.12 and a CPU. Run these commands in a shell on macOS or Linux.
@@ -128,7 +138,7 @@ python -m scripts.dimer_joint_budget --phase final \
 | [src/](src/) | Physics, measurement simulation, datasets, model registry, training and evaluation |
 | [scripts/](scripts/) | Study drivers, numerical checks and figure generation |
 | [experiments/](experiments/) | Earlier experiments, including historical window-selection protocols. Use the fixed-window commands above for current comparisons. |
-| [paper/](paper/) | Manuscript sources, figure inputs and compact plotting tables |
+| [paper/](paper/) | Manuscript drafts, sources, figure inputs and compact plotting tables |
 | [notes/](notes/) | Study protocols, notation and numerical references |
 
 Generated trajectories, prediction archives, model checkpoints, caches and local exports stay outside version control. Use `output/` for new runs. Some older scripts write to `experiments/results/`. Small CSV tables under `notes/research_20261215/` provide reference values for the [Kondo bath checks](notes/research_20261215/bath_sources/README.md). The small files in [scripts/golden_cache/](scripts/golden_cache/) are regression fixtures for the golden checks. They are independent of the training runs above.

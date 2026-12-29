@@ -6,7 +6,6 @@
     "ru": "paper/dimer_joint_budget_ru.tex",
     "cal": "paper/dimer_calibration_ru.tex",
     "conclusion": "paper/report_current_discussion_ru.tex",
-    "advisor": "paper/advisor_summary_ru.tex",
     "ke": "paper/paper_2/dimer_paid_vs_target.tex",
     "kr": "paper/dimer_paid_vs_target_ru.tex",
     "roadmap": "paper/experiment_path_ru.tex",
@@ -672,105 +671,6 @@
       ]
     },
     {
-      "doc": "advisor",
-      "anchor": "При конечном числе повторов.",
-      "checks": [
-        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
-        [
-          "67.0",
-          {
-            "percent": "I.budgets.63000.parameter_estimation.single.overall.k.boundary_fraction"
-          }
-        ],
-        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
-        ["2520", "IM.allocation_and_shots_time.63000.overall.seven.reference_01"],
-        ["22680", "IM.allocation_and_shots_time.63000.overall.seven.reference_00"],
-        ["160", "IM.plan.overall.delay"],
-        [
-          "288",
-          {
-            "mul": [
-              "IP.design.n_per_bin",
-              9
-            ]
-          }
-        ]
-      ]
-    },
-    {
-      "doc": "advisor",
-      "anchor": "Семь настроек, 2592 состояния",
-      "checks": [
-        ["2592", "I.budgets.63000.methods.full7.n"],
-        ["63000", "IM.allocation_and_shots_time.63000.overall.seven.total"],
-        ["1.105", "I.budgets.63000.methods.full7.mae"],
-        [
-          "37800",
-          {
-            "mul": [
-              7,
-              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
-            ]
-          }
-        ],
-        ["1.421", "I.budgets.63000.methods.known_reduced7.mae"],
-        [
-          "37800",
-          {
-            "mul": [
-              7,
-              "IM.allocation_and_shots_time.63000.overall.seven.target_per_cell"
-            ]
-          }
-        ],
-        ["25200", "IM.allocation_and_shots_time.63000.overall.seven.single_reference_total"],
-        ["1.898", "I.budgets.63000.methods.paid7.mae"]
-      ]
-    },
-    {
-      "doc": "advisor",
-      "anchor": "Из суммарного прироста ошибки",
-      "checks": [
-        ["0.794", "I.budgets.63000.contrasts.paid7_minus_full7.estimate"],
-        ["0.725", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.0"],
-        ["0.864", "I.budgets.63000.contrasts.paid7_minus_full7.ci95.1"],
-        ["0.316", "I.budgets.63000.contrasts.known_reduced7_minus_full7.estimate"],
-        ["0.478", "I.budgets.63000.contrasts.paid7_minus_known_reduced7.estimate"]
-      ]
-    },
-    {
-      "doc": "advisor",
-      "anchor": "Одна калибровка на четыре состояния.",
-      "checks": [
-        ["648", "B.final.blocks"],
-        ["252000", "JM.budget_per_block"],
-        ["1.934", "J.methods.stable.L.mae"],
-        ["1.548", "J.methods.stable.S.mae"],
-        [
-          "19.95",
-          {
-            "abs_percent_change": [
-              "J.methods.stable.S.mae",
-              "J.methods.stable.L.mae"
-            ]
-          }
-        ],
-        ["1.917", "J.methods.drift.L.mae"],
-        ["2.944", "J.methods.drift.S.mae"]
-      ]
-    },
-    {
-      "doc": "advisor",
-      "anchor": "Как выбрать способ обработки.",
-      "checks": [
-        ["864", "P.selection.stable.blocks"],
-        ["44", "P.selection.stable.choose_L_blocks"],
-        ["626", "P.selection.drift.choose_L_blocks"],
-        ["1.614", "P.methods.stable.H.mae"],
-        ["1.918", "P.methods.drift.H.mae"]
-      ]
-    },
-    {
       "doc": "roadmap",
       "anchor": "Сколько стоит знание генератора.",
       "checks": [
@@ -1031,21 +931,6 @@
         ["1296", "KC.rows"],
         ["2.861", "K.methods.R20.mae"],
         ["30.174", "K.methods.T20.mae"],
-        ["1195", "KD.R20_strictly_better"],
-        ["1296", "KC.rows"]
-      ]
-    },
-    {
-      "doc": "advisor",
-      "anchor": "Сравнение с измерениями без эталона.",
-      "checks": [
-        ["1296", "KC.rows"],
-        ["63000", "KM.budget"],
-        ["30.174", "K.methods.T20.mae"],
-        ["2.861", "K.methods.R20.mae"],
-        ["27.313", "K.contrasts.T20_minus_R20.estimate"],
-        ["25.560", "K.contrasts.T20_minus_R20.interval_95.0"],
-        ["29.083", "K.contrasts.T20_minus_R20.interval_95.1"],
         ["1195", "KD.R20_strictly_better"],
         ["1296", "KC.rows"]
       ]
