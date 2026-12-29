@@ -18,6 +18,11 @@ from src.application import run_ablation
 from src.domain.value_objects import PredictorVariant
 
 EXPERIMENTS = Path(__file__).resolve().parents[2] / "experiments"
+CHAMPION_CSV_NAMES = frozenset({
+    "e6_ablation_improved.csv", "e7b_tau_sweep.csv",
+    "e7a_transformer_cross.csv", "e8c_cross_system.csv",
+    "e11a_cross_system.csv", "e11b_cross_system.csv",
+})
 
 
 def _defaults(func):
@@ -131,22 +136,16 @@ def test_replications_write_only_their_own_results():
 
     Mentioning one in a docstring is fine; naming it in code is not.
     """
-    champions = {
-        "e6_ablation_improved.csv", "e7b_tau_sweep.csv",
-        "e7a_transformer_cross.csv", "e8c_cross_system.csv",
-        "e11a_cross_system.csv", "e11b_cross_system.csv",
-    }
     for probe in ("paper2/r1_multiseed_ablation.py",
                   "checks/r2_multiseed_tau.py",
                   "paper2/r3_multiseed_scaling.py"):
         used = _code_strings(EXPERIMENTS / probe)
-        clash = used & champions
+        clash = used & CHAMPION_CSV_NAMES
         assert not clash, f"{probe} names champion CSV(s) in code: {clash}"
 
 
 def test_the_champion_names_are_current():
     """Guards the test above from passing because the names went stale."""
-    from src.application.experiment_catalog import RESULTS_DIR
-    for name in ("e6_ablation_improved.csv", "e7b_tau_sweep.csv",
-                 "e11a_cross_system.csv", "e11b_cross_system.csv"):
-        assert (RESULTS_DIR / name).exists(), f"{name} no longer exists"
+    from src.application.experiment_catalog import CATALOG
+    declared = {name for entry in CATALOG for name in entry.csv_globs}
+    assert CHAMPION_CSV_NAMES <= declared

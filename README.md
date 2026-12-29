@@ -116,7 +116,7 @@ python -m scripts.dimer_joint_budget --phase final \
 
 ## Tests, workbench and papers
 
-* Run `python -m pytest -q -rs` for the [test suite](tests/README.md). Two checks of historical predictions and nested splits require the original local archives and are skipped in a clean checkout. Table consistency checks use a compact numerical reference. Install `catboost` separately to test the optional tabular predictor.
+* Run `python -m pytest -q -rs` for the [test suite](tests/README.md). Checks of historical predictions, nested splits and the original evidence manifests require local archives and are skipped in a clean checkout. Table consistency checks use a compact numerical reference. Install `catboost` separately to test the optional tabular predictor.
 * Run `python -m uvicorn src.application.workbench_server:create_app --factory --host 127.0.0.1 --port 7860` and open [the workbench](http://127.0.0.1:7860). The historical catalog has no stored results on a fresh checkout.
 * Explore the historical [pipeline notebook](notebooks/pipeline.ipynb) and [Kondo constructor](notebooks/kondo_ml_constructor.ipynb) with a Jupyter kernel using the same environment. Jupyter is optional.
 * Build the [one-qubit manuscript](paper/paper_1/main.tex) and [spin-pair manuscript](paper/paper_2/main.tex) with `make pdf`. Build the [Russian technical report](paper/description_ru.tex) with `make pdf-ru`. These targets require latexmk and a TeX installation with Russian language support.
